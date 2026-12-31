@@ -1,7 +1,7 @@
 # STATUS.md — Thrive Trilogy Stack Optimizer
 **Master memory file.** Read this first, in any new session, before doing anything else. This is the single source of truth for *where things stand* — not what the product does (that's the three governance docs below) but what's actually built, deployed, and decided so far.
 
-**Owner:** Ziad Meras. **Last updated:** December 31, 2026 (five user-facing bugs fixed on a branch, not yet deployed; three new sentences await founder sign-off — see §7 and §9).
+**Owner:** Ziad Meras. **Last updated:** December 31, 2026 (five user-facing bugs fixed on a branch, not yet deployed; their three new report sentences founder-approved — see §7).
 
 > Keep this file current. Every time a real decision gets made or infrastructure changes, add a line here before moving on — that's the entire point of this file existing.
 
@@ -175,8 +175,8 @@ Existing pages on the root site to bring onto the app subdomain: About, Affiliat
 
 ## 9. Open items — needs a decision or action
 
-- [ ] **SIGN-OFF — three new report sentences (2026-12-31).** Listed under "Pending founder sign-off" in `CLAIMS_COMPLIANCE.md` §9.
-- [ ] **CONFIRM — the even split of the monthly spend range** across items with no price (`TECH_DOCS.md` §2 Step 0).
+- [x] ~~**SIGN-OFF — three new report sentences.**~~ **APPROVED by the founder as written, 2026-12-31** (`CLAIMS_COMPLIANCE.md` §9). The approval covers the sentence stating that the monthly spend range is split evenly across items with no price (`TECH_DOCS.md` §2 Step 0); the split was raised with it and no change was requested.
+- [ ] **DEPLOY — merge the five-bug branch** `claude/blissful-knuth-qumre1`, then check one real report on the live app.
 - [ ] **BUG — the score explanation can say "Every dose you entered sits inside the range" when one does not.** Reproduced 2026-12-31 with NMN 200 mg + Berberine 1000 mg: the same report lists NMN as 20% below its range. It happens when the evidence ceiling is lower than the dosing score, because `scoreConstraints()` only asks whether dosing *limited the score*, not whether the dose was in range. Not fixed: the sentence is founder-approved copy, and §4f defines the rule.
 - [ ] **BUG — sample data can appear as the user's own stack.** If `POST /intake` fails, `extractStack` in `frontend/src/lib/data.ts` falls back to the sample stack even when the backend is configured. Seen in the code, not reproduced.
 - [x] ~~**Evidence-tier ceiling values** (100/80/60/40 in `TECH_DOCS.md` §2)~~ — **CONFIRMED/locked 2026-07-12**

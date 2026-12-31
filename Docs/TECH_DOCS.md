@@ -185,7 +185,7 @@ No stated price, no range            unknown — the item has no weight and no w
 - The report says when a share was used (`spend_share_note`).
 - Two ends of the range options are assumptions of ours: "$250+" is calculated with an upper end of $400, and "Under $25" starts at $0.
 
-**The even split is an assumption awaiting founder confirmation.**
+The even split is our assumption, not something the user told us, so the report always says so. The founder approved the sentence that states it on 2026-12-31 (`CLAIMS_COMPLIANCE.md` §9).
 
 ### Step 1 — Per-compound sub-score
 

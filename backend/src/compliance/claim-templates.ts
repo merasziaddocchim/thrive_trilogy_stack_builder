@@ -193,7 +193,7 @@ export function coverageSentence(params: { scored: number; total: number }): str
  *
  * Two different causes, because each asks something different of the reader:
  *   nothing reviewed  — ours. Reuses the founder-approved Preview sentence verbatim.
- *   no readable dose  — theirs to fix. PENDING FOUNDER SIGN-OFF (§11.3), written 2026-12-31.
+ *   no readable dose  — theirs to fix. Founder-approved copy (2026-12-31). Do not reword.
  */
 export function nothingScoredNote(params: { recognized: number; reviewed: number }): string | null {
   if (params.recognized === 0) return null;
@@ -206,7 +206,7 @@ export function nothingScoredNote(params: { recognized: number; reviewed: number
  * not give. The even split is our assumption, not something they told us, so it is stated beside
  * the figures it produced.
  *
- * PENDING FOUNDER SIGN-OFF (§11.3), written 2026-12-31.
+ * Founder-approved copy (2026-12-31), inserted verbatim. Do not reword.
  */
 export function spendShareNote(): string {
   return `Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose.`;
@@ -220,7 +220,7 @@ export function spendShareNote(): string {
  * It says plainly that the report does NOT check medications, because the app never asks which
  * one. It repeats the question's own words and infers nothing further about the person.
  *
- * PENDING FOUNDER SIGN-OFF (§11.3), written 2026-12-31.
+ * Founder-approved copy (2026-12-31), inserted verbatim. Do not reword.
  */
 export function clinicianNote(): { heading: string; body: string } {
   return {

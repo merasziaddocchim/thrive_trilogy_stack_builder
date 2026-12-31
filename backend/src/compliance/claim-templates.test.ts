@@ -17,6 +17,7 @@
 // =============================================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   doseComparison,
   withinRangeNote,
@@ -310,4 +311,27 @@ test('ANTI-VACUITY: the disclosure stays ABSENT on an exact outcome match', () =
     }),
     null,
   );
+});
+
+test('the copy approved on 2026-12-31 renders word for word, and matches CLAIMS_COMPLIANCE §9', () => {
+  const approved = [
+    [
+      nothingScoredNote({ recognized: 2, reviewed: 1 }),
+      'None of the compounds we have reviewed came with a dose we could read, so nothing here is scored.',
+    ],
+    [
+      spendShareNote(),
+      'Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose.',
+    ],
+    [clinicianNote().heading, 'Talk to a physician before changing your stack'],
+    [
+      clinicianNote().body,
+      'You told us you take a medication or have a condition that could affect supplement safety. This report does not check your stack against medications or conditions, so go over it with a physician before you start, stop, or change anything.',
+    ],
+  ] as const;
+  const doc = readFileSync(new URL('../../../Docs/CLAIMS_COMPLIANCE.md', import.meta.url), 'utf8');
+  for (const [rendered, text] of approved) {
+    assert.equal(rendered, text);
+    assert.ok(doc.includes(text), `missing from CLAIMS_COMPLIANCE.md: ${text}`);
+  }
 });
