@@ -179,6 +179,14 @@ export const PREVIEW_DOSES_MISSING_BODY =
   'We recognized your compounds and their evidence tiers above. To turn that into a score and a dollar figure, we need a dose for each item — with a unit, like 500 mg.';
 export const PREVIEW_DOSES_MISSING_BUTTON = 'Add doses';
 
+/** Confirm screen: a corrected name could not be looked up. Interface copy, not a claim. */
+export const CONFIRM_LOOKUP_FAILED =
+  'We couldn\'t look up the name you changed. If you continue, that item is left out of your score.';
+
+/** Report: the waste card when we do not know what the scored compounds cost. */
+export const WASTE_NOT_ESTIMATED =
+  'Not estimated. We don\'t have a monthly spend for the compounds we scored.';
+
 
 // =============================================================================
 // APPROVED COPY — Stack Report action sections (CLAIMS_COMPLIANCE §4d).

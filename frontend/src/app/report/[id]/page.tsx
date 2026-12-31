@@ -13,6 +13,7 @@ import { StartSection } from '@/components/report/StartSection';
 import { NotYetReviewed } from '@/components/report/NotYetReviewed';
 import { RelatedReading } from '@/components/report/RelatedReading';
 import { SafetyFlag } from '@/components/report/SafetyFlag';
+import { ClinicianNote } from '@/components/report/ClinicianNote';
 import { Disclaimer } from '@/components/compliance/Disclaimer';
 import { Button, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
@@ -112,6 +113,14 @@ export default function ReportPage({ params }: { params: { id: string } }) {
         <Disclaimer />
       </div>
 
+      {/* Before anything else, and outside the empty check: the Safety screen promised this
+          whatever the stack turned out to hold. */}
+      {report.clinician_note && (
+        <div className="mt-4">
+          <ClinicianNote note={report.clinician_note} />
+        </div>
+      )}
+
       {report.safety_flag && (
         <div className="mt-4">
           <SafetyFlag />
@@ -122,7 +131,8 @@ export default function ReportPage({ params }: { params: { id: string } }) {
         <div className="mt-8 rounded-lg border border-border bg-surface p-8 text-center">
           <p className="font-700 text-headline">No findings to show yet</p>
           <p className="mt-2 text-sm text-body">
-            Once your stack is scored, your Stop, Adjust, Keep, and Start sections appear here.
+            {report.not_scored_note ??
+              'Once your stack is scored, your Stop, Adjust, Keep, and Start sections appear here.'}
           </p>
           <Button href="/assessment" variant="secondary" className="mt-5">
             Start an audit
@@ -140,9 +150,14 @@ export default function ReportPage({ params }: { params: { id: string } }) {
               waste={report.total_estimated_annual_waste}
               interpretation={report.interpretation_note}
               coverage={report.coverage_note}
+              spendShare={report.spend_share_note}
+              notScored={report.not_scored_note}
             />
           </div>
-          <StopKeepStart report={report} />
+          {/* With nothing scored, all three sections would be empty and their empty-state lines
+              would be findings nobody made: "Nothing in your stack looks like wasted spend" is
+              not something we can say about compounds we never assessed. */}
+          {report.composite_score !== null && <StopKeepStart report={report} />}
           {/* Roundup articles render INSIDE the Start section only (CLAIMS §6 extension);
               educational articles + general hubs render in their own Related reading block. */}
           <StartSection

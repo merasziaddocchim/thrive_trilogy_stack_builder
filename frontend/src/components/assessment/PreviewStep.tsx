@@ -4,8 +4,8 @@
 //     comparisons (Tier A/B only), plus a real-looking SEI + Annual Waste RANGE.
 //   STATE B (insufficient — the common V1 case): NO fabricated SEI or waste figure; a
 //     friendly nudge to add monthly spend instead. Designed as a nudge, not an error.
-// Which state renders is decided by whether spend was captured (audit-state predicate),
-// mirroring how the real backend would decide server-side. Includes loading/error/empty.
+// Which state renders, and which missing input State B names, are decided by the backend
+// (`sufficient_for_scoring`, `blocked_by`). Includes loading/error/empty.
 import { useEffect, useState } from 'react';
 import { getPreview } from '@/lib/data';
 import { hasSufficientSpend, type AuditState } from './audit-state';
@@ -43,11 +43,15 @@ export function PreviewStep({
   state,
   assessmentId,
   onBack,
+  onAddDoses,
   onContinue,
 }: {
   state: AuditState;
   assessmentId: string;
+  /** To the Spend step. */
   onBack: () => void;
+  /** To the Confirm step, the only screen where a dose can be entered. */
+  onAddDoses: () => void;
   onContinue: () => void;
 }) {
   const [data, setData] = useState<PreviewResponse | null>(null);
@@ -109,9 +113,6 @@ export function PreviewStep({
   }
 
   const stateA = data.sufficient_for_scoring;
-  // Which input is actually missing. Read from the state the user has in hand, since the
-  // Preview response reports only that scoring was blocked, not by what.
-  const dosesMissing = state.extracted.some((i) => (i.canonicalName || i.compoundId) && !i.dose);
 
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
@@ -159,6 +160,9 @@ export function PreviewStep({
           )}
           {data.coverage_note && (
             <p className="mt-2 text-sm text-muted">{data.coverage_note}</p>
+          )}
+          {data.spend_share_note && (
+            <p className="mt-2 text-sm text-muted">{data.spend_share_note}</p>
           )}
         </Card>
       )}
@@ -247,20 +251,22 @@ export function PreviewStep({
       {/* ---------- STATE B: insufficient — nudge, NOT a fabricated number ----------
           The card must name the input that is ACTUALLY missing. A user who had already chosen
           "$120–$250 / month" two screens earlier was told to "Add monthly spend", because the
-          single State-B card was worded for spend regardless of why scoring was blocked. Doses
-          are checked first: an item with no dose cannot be scored at any spend. */}
-      {!stateA && dosesMissing && (
+          single State-B card was worded for spend regardless of why scoring was blocked.
+
+          `blocked_by: 'review'` renders NO card. Nothing the user could add would unlock a score
+          for compounds we have not reviewed, and the headline above already says so. */}
+      {data.blocked_by === 'dose' && (
         <Card className="mt-8 border-accent bg-accent-soft">
           <p className="font-700 text-headline">{PREVIEW_DOSES_MISSING_HEADING}</p>
           <p className="mt-2 text-sm text-body">{PREVIEW_DOSES_MISSING_BODY}</p>
-          <Button onClick={onBack} variant="secondary" className="mt-4">
+          <Button onClick={onAddDoses} variant="secondary" className="mt-4">
             {PREVIEW_DOSES_MISSING_BUTTON}
           </Button>
         </Card>
       )}
 
-      {/* Unchanged spend-worded card. Fires ONLY when monthly spend is genuinely absent. */}
-      {!stateA && !dosesMissing && (
+      {/* Spend-worded card. Fires ONLY when monthly spend is genuinely absent. */}
+      {data.blocked_by === 'spend' && (
         <Card className="mt-8 border-accent bg-accent-soft">
           <p className="font-700 text-headline">
             Add monthly spend to unlock your {TERMS.sei} and {TERMS.annualWaste}

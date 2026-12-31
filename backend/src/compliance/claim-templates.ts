@@ -186,6 +186,53 @@ export function coverageSentence(params: { scored: number; total: number }): str
 }
 
 /**
+ * §4e — why there is no Spend Efficiency Index, shown in the place the number would have been.
+ *
+ * Until 2026-12-31 the report rendered "0/100" whenever nothing was scored: a stack of creatine,
+ * vitamin D3 and magnesium looked like a failing grade when no judgement had been made at all.
+ *
+ * Two different causes, because each asks something different of the reader:
+ *   nothing reviewed  — ours. Reuses the founder-approved Preview sentence verbatim.
+ *   no readable dose  — theirs to fix. PENDING FOUNDER SIGN-OFF (§11.3), written 2026-12-31.
+ */
+export function nothingScoredNote(params: { recognized: number; reviewed: number }): string | null {
+  if (params.recognized === 0) return null;
+  if (params.reviewed === 0) return recognizedSummaryNoneReviewed(params.recognized);
+  return `None of the compounds we have reviewed came with a dose we could read, so nothing here is scored.`;
+}
+
+/**
+ * TECH_DOCS §2 Step 0 — disclosed wherever a monthly spend RANGE stood in for prices the user did
+ * not give. The even split is our assumption, not something they told us, so it is stated beside
+ * the figures it produced.
+ *
+ * PENDING FOUNDER SIGN-OFF (§11.3), written 2026-12-31.
+ */
+export function spendShareNote(): string {
+  return `Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose.`;
+}
+
+/**
+ * §11.4 — shown when the user answered YES to the medication-or-condition question. That screen
+ * promises the report "will highlight when a conversation with a qualified clinician may be
+ * appropriate", and until 2026-12-31 nothing did: the answer was dropped at the API.
+ *
+ * It says plainly that the report does NOT check medications, because the app never asks which
+ * one. It repeats the question's own words and infers nothing further about the person.
+ *
+ * PENDING FOUNDER SIGN-OFF (§11.3), written 2026-12-31.
+ */
+export function clinicianNote(): { heading: string; body: string } {
+  return {
+    heading: 'Talk to a physician before changing your stack',
+    body:
+      'You told us you take a medication or have a condition that could affect supplement safety. ' +
+      'This report does not check your stack against medications or conditions, so go over it with ' +
+      'a physician before you start, stop, or change anything.',
+  };
+}
+
+/**
  * §4e: a bundle that contains a compound we have not reviewed says so, beside the contents.
  * STATIC — a property of the bundle, not of the reader. It does not depend on what is in any
  * given stack, so it renders whenever the bundle renders.

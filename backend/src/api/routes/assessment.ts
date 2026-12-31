@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { createAssessmentSession, getAssessmentSession } from '../services/session-repository.js';
-import { assembleAssessment, type StoredStackItem } from '../services/assessment-service.js';
+import { assembleAssessment, SAFETY_ANSWERS, type StoredIntake } from '../services/assessment-service.js';
 import { dbEvidenceProvider } from '../services/repository.js';
 import { ClaimComplianceError } from '../../compliance/claim-guard.js';
 import { GOAL_TAGS, isGoalTag } from '../../db/goals.js';
@@ -26,7 +26,7 @@ const stackItemSchema = z.object({
   monthly_price: z.number().nullable().optional(),
 });
 
-const assessmentSchema = z.object({
+export const assessmentSchema = z.object({
   stack_items: z.array(stackItemSchema),
   user_profile: z
     .object({
@@ -44,6 +44,16 @@ const assessmentSchema = z.object({
         })
         .nullable()
         .optional(),
+      // zod strips what is not listed here, WITHOUT an error. These two were missing until
+      // 2026-12-31, so the answers to two of the audit's questions were collected, sent, and
+      // discarded. `routine` and `audit_focus` are still sent and still stripped: nothing in the
+      // report uses them.
+      monthly_spend: z
+        .object({ low: z.number().nonnegative(), high: z.number().positive() })
+        .refine((r) => r.low <= r.high, { message: 'monthly_spend.low must not exceed high' })
+        .nullable()
+        .optional(),
+      safety_flag: z.enum(SAFETY_ANSWERS).nullable().optional(),
     })
     .partial()
     .optional(),
@@ -71,26 +81,36 @@ export function toMg(dose: { amount: number; unit: string } | null | undefined):
   return null; // 'iu' or unrecognized → not expressible in mg; do not guess.
 }
 
+/**
+ * The validated body as the intake that gets stored. Separate from the handler so a test can
+ * check that every answer survives the trip without needing a database.
+ */
+export function toStoredIntake(body: z.infer<typeof assessmentSchema>): StoredIntake {
+  const profile = body.user_profile;
+  return {
+    stackItems: body.stack_items.map((s) => ({
+      compoundId: s.compound_id ?? null,
+      labelDoseMg: toMg(s.dose),
+      deliveryFormat: s.delivery_format ?? null,
+      pricePaid: s.monthly_price ?? null,
+    })),
+    // No stated outcome priority stays NULL. It used to default to the string 'general', which is
+    // not a goal_tag, matched nothing, and was indistinguishable downstream from a real goal that
+    // simply had no parameter row.
+    goalTag: profile?.priority_goal ?? null,
+    monthlySpend: profile?.monthly_spend ?? null,
+    safetyAnswer: profile?.safety_flag ?? null,
+  };
+}
+
 // POST /assessment -> { assessment_id }
 assessmentRouter.post('/', async (req, res) => {
   const parsed = assessmentSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'invalid_body', issues: parsed.error.issues });
   }
-  const stackItems: StoredStackItem[] = parsed.data.stack_items.map((s) => ({
-    compoundId: s.compound_id ?? null,
-    labelDoseMg: toMg(s.dose),
-    deliveryFormat: s.delivery_format ?? null,
-    pricePaid: s.monthly_price ?? null,
-  }));
   try {
-    const assessmentId = await createAssessmentSession({
-      stackItems,
-      // No stated outcome priority stays NULL. It used to default to the string 'general',
-      // which is not a goal_tag, matched nothing, and was indistinguishable downstream from a
-      // real goal that simply had no parameter row.
-      goalTag: parsed.data.user_profile?.priority_goal ?? null,
-    });
+    const assessmentId = await createAssessmentSession(toStoredIntake(parsed.data));
     return res.status(201).json({ assessment_id: assessmentId });
   } catch {
     // The durable save failed (DB unreachable / pool exhausted). Never pretend it succeeded —

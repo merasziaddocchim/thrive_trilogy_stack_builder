@@ -77,9 +77,9 @@ test('§4f: the live 2026-08-06 stack renders the evidence-binds sentence', asyn
 
   assert.equal(preview.spend_efficiency_index, 60, 'the score that produced the false sentence');
   assert.equal(preview.interpretation_note, S.EVIDENCE);
-  assert.equal(
-    report.total_estimated_annual_waste.low + report.total_estimated_annual_waste.high,
-    0,
+  assert.deepEqual(
+    report.total_estimated_annual_waste,
+    { low: 0, high: 0 },
     'no waste — corroborating that nothing is outside its range',
   );
   assert.notEqual(

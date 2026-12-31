@@ -339,6 +339,16 @@ asserts a scope it does not have. Naming one surface is not sufficient: this
 paragraph originally named the report alone, and the Preview rendered the same
 unqualified score for as long as it did.
 
+An item the app could not recognize at all is also a compound the user entered.
+It is excluded from the score, so it counts in that total. (Added 2026-12-31.)
+
+**Where nothing is scored, no score is shown (added 2026-12-31).** The Spend
+Efficiency Index is absent, not zero, and Estimated Annual Waste is absent, not
+$0. A 0 is a grade, and a stack made up of compounds we have not reviewed was
+rendering as 0/100. The reason takes the number's place. Stop, Adjust and Keep
+are not rendered either, because their empty-state lines ("Nothing in your stack
+looks like wasted spend") would be findings nobody made.
+
 ## 4f. Score interpretation (originated 2026-08-06)
 
 The sentence rendered beside the Spend Efficiency Index is a claim about why
@@ -529,6 +539,22 @@ Parameterized, pre-approved sentence structures. Copy and code should draw from 
 **Evidence-tier disclosure (always appended where a tier is shown):**
 > "Evidence tier: {tier}. {tier_rationale}. Last reviewed {date} by {reviewer_name}."
 
+### Pending founder sign-off (§11.3) — written 2026-12-31
+
+In the code, and not yet approved. Do not treat these as precedent until they are.
+
+**Nothing scored, although a reviewed compound was entered:**
+> "None of the compounds we have reviewed came with a dose we could read, so nothing here is scored."
+
+**A monthly spend range stood in for missing prices** (method: `TECH_DOCS.md` §2 Step 0):
+> "Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose."
+
+**The user said they take a medication or have a condition** (§11 item 4; rendered at the top of the report whenever the answer is "yes", whatever the stack holds):
+> **Talk to a physician before changing your stack**
+> "You told us you take a medication or have a condition that could affect supplement safety. This report does not check your stack against medications or conditions, so go over it with a physician before you start, stop, or change anything."
+
+The last one is not a finding. It must not be styled as one, and it is separate from the interaction flag above, which reports two compounds in the stack.
+
 ---
 
 ## 10. Banned words and patterns
@@ -563,6 +589,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2026-07-24 | **§7 disclosure sentence corrected — the doc was justifying an overclaim the app had already fixed.** The prescribed "This report was generated using AI…" language was withdrawn: the report is produced by deterministic scoring software, not a language model. §7 now separates the three pipeline roles (deterministic scoring · AI extraction + credentialed human verification · deterministic, user-confirmed intake matching) and carries the approved disclosure text verbatim, with the app's `AI_ROLE_NOTE` constant bound to follow this section rather than define it. §8's Colorado posture bullet updated to match. No app copy changed — the shipped text was already accurate (PR #15); this closes the doc-vs-reality gap in the owning document | Drift found reviewing the four governing docs against the repo, 2026-07-24; founder-directed correction the same day |
 | 2026-07-29 | **Added §4a: the Evidence Tier assignment rule.** Replaces per-source founder judgment, which did not scale, with a stated three-step derivation (design ceiling, outcome-proximity demotion, RCT-only replication restoration) that applies to batch 2 onward and retroactively to batch 1, because the SEI compares compounds against one another and judgment-derived and rule-derived tiers are not comparable. Records the batch-1 assignments it yields, the three that change, and one open refinement that has not been adopted. Direction of evidence is held separately from tier and may never be rendered as one. §4's tier→language mapping is unaffected; its "Definition" column still describes the pre-§4a derivation and is flagged for reconciliation when §4a is applied | Founder decision, 2026-07-29. Written down only — no tier value, schema or seed record changed; implementation and production verification tracked in `TECH_DOCS.md` §1 and `STATUS.md` |
 | 2026-07-19 | §5b corrections: (1) analytics fact corrected — Google Analytics is NOT yet implemented anywhere (planned, not active); disclosure reworded to current-reality + planned addition, with the functional-opt-out/same-change rule now binding at GA's future tagging; (2) added §5b.5a — `support@thrivetrilogy.com` confirmed as the single contact address for everything (general + DMCA), `hello@` placeholder removed | Founder corrections, 2026-07-19 |
+| 2026-12-31 | §4e extended: no score or waste figure where nothing is scored, and unrecognized items count among the compounds entered. §9 gains three sentences **pending founder sign-off** (nothing scored with a reviewed compound present; monthly range used for missing prices; talk to a physician after a "yes" on the medication question) | Five-bug fix, 2026-12-31. The report showed 0/100 for unreviewed stacks, and the medication answer never reached it |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*
 

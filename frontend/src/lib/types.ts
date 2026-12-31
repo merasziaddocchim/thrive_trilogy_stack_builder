@@ -39,6 +39,12 @@ export interface ExtractedItem {
   doseState: DoseState;
   /** True when the user (not the extractor) created or edited this row. */
   userEdited?: boolean;
+  /**
+   * True when the name was changed and has not been matched again yet. The compound id belongs to
+   * the OLD name at that point, so it is cleared: scoring it would score what the user just said
+   * they do not take.
+   */
+  needsMatch?: boolean;
 }
 
 export type DeliveryFormat =
@@ -91,6 +97,14 @@ export interface OverlapFlag {
 // State A vs State B (prompt §5) is expressed by `sufficient_for_scoring`.
 export interface PreviewResponse {
   sufficient_for_scoring: boolean;
+  /**
+   * The one input whose absence keeps the score from showing, or null when it shows:
+   *   review — nothing recognized has been reviewed; no input would change that.
+   *   dose   — a reviewed compound is present, but none has a usable dose.
+   *   spend  — only the spend is missing.
+   * Decided by the backend, which knows which compounds are reviewed. This page does not.
+   */
+  blocked_by: 'review' | 'dose' | 'spend' | null;
   recognized_compounds: RecognizedCompound[];
   evidence_tier_summary: Record<EvidenceTier, number>;
   overlap_flags: OverlapFlag[];
@@ -100,6 +114,8 @@ export interface PreviewResponse {
    * rendering it unconditionally would raise a doubt that does not exist.
    */
   coverage_note: string | null;
+  /** Says that a monthly range stood in for missing prices. Null when none was needed. */
+  spend_share_note: string | null;
   /**
    * Present ONLY when sufficient_for_scoring is true. Never fabricate these in
    * State B — the UI must not imply a calculated financial number exists.
@@ -180,7 +196,8 @@ export interface ArticleLinks {
 export interface StopRow extends EvidenceMeta {
   compound: string;
   reason: string;
-  est_monthly_waste: number;
+  /** Null when the user gave no price for this item. */
+  est_monthly_waste: number | null;
   /** Educational further-reading link. Never a roundup (CLAIMS_COMPLIANCE §6). */
   learn_more?: ArticleLink;
 }
@@ -194,7 +211,8 @@ export interface StopRow extends EvidenceMeta {
 export interface AdjustRow extends EvidenceMeta {
   compound: string;
   reason: string;
-  monthly_cost: number;
+  /** Null when the user gave no price for this item. */
+  monthly_cost: number | null;
   /** Educational further-reading link. Never a roundup (CLAIMS_COMPLIANCE §6). */
   learn_more?: ArticleLink;
 }
@@ -202,7 +220,8 @@ export interface AdjustRow extends EvidenceMeta {
 export interface KeepRow extends EvidenceMeta {
   compound: string;
   note: string;
-  monthly_cost: number;
+  /** Null when the user gave no price for this item. */
+  monthly_cost: number | null;
   /** Educational further-reading link. Never a roundup (CLAIMS_COMPLIANCE §6). */
   learn_more?: ArticleLink;
 }
@@ -249,8 +268,14 @@ export interface StartSectionData {
 }
 
 export interface ReportResponse {
-  composite_score: number; // Spend Efficiency Index, 0–100
+  /** Spend Efficiency Index, 0–100. NULL when nothing was scored — which is not a score of 0. */
+  composite_score: number | null;
+  /** Why there is no score. Null whenever there is one. */
+  not_scored_note: string | null;
+  /** An "avoid" interaction between two compounds in the stack. */
   safety_flag: boolean | null;
+  /** Shown when the user said they take a medication or have a condition. */
+  clinician_note: { heading: string; body: string } | null;
   stop: StopRow[];
   /** §4d, rendered BETWEEN Stop and Keep. */
   adjust: AdjustRow[];
@@ -269,7 +294,10 @@ export interface ReportResponse {
    * backend so the wording lives in one place.
    */
   not_yet_reviewed: NotYetReviewed;
-  total_estimated_annual_waste: { low: number; high: number };
+  /** NULL when nothing was scored or the spend is unknown — which is not $0 of waste. */
+  total_estimated_annual_waste: { low: number; high: number } | null;
+  /** Says that a monthly range stood in for missing prices. Null when none was needed. */
+  spend_share_note: string | null;
   /** §4f interpretation of the composite, keyed on the binding constraint. */
   interpretation_note: string | null;
   /** §4e coverage statement, or null when the score covers every compound entered. */

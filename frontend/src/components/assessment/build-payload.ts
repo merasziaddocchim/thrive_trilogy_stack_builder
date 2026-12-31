@@ -6,8 +6,10 @@ import type { AuditState } from './audit-state';
 export function buildAssessmentPayload(state: AuditState): AssessmentPayload {
   return {
     stack_items: state.extracted
-      // Only send items the user kept that resolved to (or were named as) a compound.
-      .filter((i) => i.canonicalName || i.compoundId)
+      // Everything the user kept, INCLUDING items we could not recognize. Those are never scored,
+      // but the monthly spend range covers them too, so the backend has to know they exist before
+      // it divides that range up. A blank row the user added and never filled in is not an item.
+      .filter((i) => i.compoundId || i.canonicalName?.trim() || i.rawText.trim())
       .map((i) => ({
         compound_id: i.compoundId,
         canonical_name: i.canonicalName,

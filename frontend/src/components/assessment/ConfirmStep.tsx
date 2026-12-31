@@ -5,7 +5,12 @@
 // user can confirm as-is, correct a match, remove an item, or add one manually. Reviewing
 // is enough to continue — editing is optional. This step is what makes the §5 Preview
 // honesty rule trustworthy.
-import { useState } from 'react';
+//
+// A CORRECTED NAME IS MATCHED AGAIN. Until 2026-12-31 editing the name changed only the text on
+// screen: the item kept the compound id of the wrong guess, so the report scored exactly what the
+// user had just said they do not take. Items added by hand never got an id at all.
+import { useEffect, useState } from 'react';
+import { matchName } from '@/lib/data';
 import { StepShell } from './StepShell';
 import { Button } from '@/components/ui/primitives';
 import { IconPencil, IconTrash, IconPlus, IconAlert, IconCheck } from '@/components/ui/Icon';
@@ -16,6 +21,7 @@ import {
   CONFIRM_NO_DOSE_BADGE,
   CONFIRM_NO_DOSE_BODY,
   CONFIRM_UNCERTAIN_BADGE,
+  CONFIRM_LOOKUP_FAILED,
   unitInferredNote,
 } from '@/lib/constants';
 
@@ -32,11 +38,45 @@ const DOSE_UNITS: Array<{ value: string; label: string }> = [
   { value: 'iu', label: 'IU' },
 ];
 
-/** A dose only exists when BOTH parts are present. No unit means no dose — never a default. */
-function composeDose(amount: string | number, unit: string): ExtractedItem['dose'] {
-  const value = typeof amount === 'number' ? amount : Number(amount);
-  if (amount === '' || Number.isNaN(value) || !unit) return null;
+/**
+ * A dose only exists when BOTH parts are present. No unit means no dose — never a default.
+ * "1,000" is one thousand: Number() rejects it, which silently dropped the dose.
+ */
+function composeDose(amount: string, unit: string): ExtractedItem['dose'] {
+  const value = Number(amount.trim().replace(/,(?=\d{3}(?!\d))/g, ''));
+  if (!Number.isFinite(value) || value <= 0 || !unit) return null;
   return { amount: value, unit };
+}
+
+/** The fields a dose edit changes. A dose the user typed or confirmed is no longer inferred. */
+function doseEdit(amount: string, unit: string): Partial<ExtractedItem> {
+  const dose = composeDose(amount, unit);
+  return { dose, doseState: dose ? 'explicit' : 'missing', userEdited: true };
+}
+
+/**
+ * Look up an item's edited name, or null when the lookup failed.
+ *
+ * An INFERRED unit came from the old compound's default, so it cannot survive the correction
+ * (CLAIMS_COMPLIANCE §4b: only the matched compound's own default may supply one). The bare
+ * amount is sent along with the new name and the unit is inferred again, or not at all.
+ */
+function lookUpName(item: ExtractedItem): Promise<ExtractedItem | null> {
+  const name = item.canonicalName?.trim() ?? '';
+  return matchName(item.doseState === 'assumed' && item.dose ? `${name} ${item.dose.amount}` : name);
+}
+
+/** Apply a lookup to the item as it is NOW, keeping a dose the user typed while it ran. */
+function applyMatch(item: ExtractedItem, found: ExtractedItem): ExtractedItem {
+  return {
+    ...item,
+    rawText: found.rawText,
+    canonicalName: found.canonicalName ?? item.canonicalName,
+    compoundId: found.compoundId,
+    confidence: found.confidence,
+    needsMatch: false,
+    ...(item.doseState === 'explicit' ? {} : { dose: found.dose, doseState: found.doseState }),
+  };
 }
 
 function blankItem(): ExtractedItem {
@@ -63,6 +103,14 @@ function blankItem(): ExtractedItem {
  * as a problem told the user we were unsure of something we were not unsure of.
  */
 function ItemFlag({ item }: { item: ExtractedItem }) {
+  // Edited, not looked up yet. Neither recognized nor "not recognized": nobody has checked.
+  if (item.needsMatch) {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-2 py-0.5 text-xs font-600 text-body">
+        Not matched yet
+      </span>
+    );
+  }
   if (item.confidence === 'unmatched') {
     return (
       <span className="inline-flex items-center gap-1 rounded-pill bg-tier-c-soft px-2 py-0.5 text-xs font-600 text-tier-c">
@@ -95,20 +143,25 @@ function ItemFlag({ item }: { item: ExtractedItem }) {
 function ItemRow({
   item,
   onChange,
+  onRematch,
   onRemove,
 }: {
   item: ExtractedItem;
   onChange: (next: ExtractedItem) => void;
+  /** Look the edited name up. Does nothing when the name has not changed. */
+  onRematch: () => void;
   onRemove: () => void;
 }) {
-  const [editing, setEditing] = useState(item.confidence !== 'high' && !item.canonicalName);
+  const [editing, setEditing] = useState(!item.canonicalName);
   // Held locally so a half-entered dose ("250", no unit yet) survives a re-render without
   // being written to state as a dose. Only composeDose() promotes the pair to a real dose.
   const [amountDraft, setAmountDraft] = useState(item.dose ? String(item.dose.amount) : '');
   const [unitDraft, setUnitDraft] = useState(item.dose?.unit ?? '');
   // The yellow border marks an uncertain MATCH only. A recognized compound waiting on a dose is
   // not a problem to flag — it is a field to fill.
-  const flagged = item.confidence !== 'high';
+  const flagged = item.confidence !== 'high' && !item.needsMatch;
+  // The draft, or the stored amount when it came from somewhere else (a dose typed in the name).
+  const amountText = amountDraft || (item.dose ? String(item.dose.amount) : '');
 
   return (
     <li
@@ -145,11 +198,24 @@ function ItemRow({
             </>
           ) : (
             <div className="mt-3 space-y-3">
+              {/* An unrecognized item opens here with an empty name, so without this line the
+                  user is asked to fix an entry the screen does not show them. */}
+              {item.rawText && <p className="text-xs text-muted">You typed: “{item.rawText}”</p>}
               <div>
                 <label className="text-xs font-600 text-muted">Compound name</label>
                 <input
                   value={item.canonicalName ?? ''}
-                  onChange={(e) => onChange({ ...item, canonicalName: e.target.value, userEdited: true })}
+                  onChange={(e) =>
+                    onChange({
+                      ...item,
+                      canonicalName: e.target.value,
+                      compoundId: null,
+                      confidence: 'unmatched',
+                      needsMatch: true,
+                      userEdited: true,
+                    })
+                  }
+                  onBlur={onRematch}
                   placeholder="e.g. Resveratrol"
                   className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-headline focus:border-accent"
                 />
@@ -166,10 +232,10 @@ function ItemRow({
                   <label className="text-xs font-600 text-muted">Dose</label>
                   <input
                     inputMode="decimal"
-                    value={item.dose?.amount ?? amountDraft}
+                    value={amountText}
                     onChange={(e) => {
                       setAmountDraft(e.target.value);
-                      onChange({ ...item, dose: composeDose(e.target.value, unitDraft), userEdited: true });
+                      onChange({ ...item, ...doseEdit(e.target.value, item.dose?.unit ?? unitDraft) });
                     }}
                     placeholder="250"
                     className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-headline focus:border-accent"
@@ -181,11 +247,7 @@ function ItemRow({
                     value={item.dose?.unit ?? unitDraft}
                     onChange={(e) => {
                       setUnitDraft(e.target.value);
-                      onChange({
-                        ...item,
-                        dose: composeDose(item.dose?.amount ?? amountDraft, e.target.value),
-                        userEdited: true,
-                      });
+                      onChange({ ...item, ...doseEdit(amountText, e.target.value) });
                     }}
                     className="mt-1 min-h-[44px] w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-headline focus:border-accent"
                   >
@@ -255,17 +317,64 @@ export function ConfirmStep({
   onContinue: () => void;
 }) {
   const [items, setItems] = useState<ExtractedItem[]>(state.extracted);
+  const [checking, setChecking] = useState(false);
+  const [lookupFailed, setLookupFailed] = useState(false);
 
-  const update = (next: ExtractedItem[]) => {
-    setItems(next);
-    patch({ extracted: next });
+  // Saved from an effect, not alongside each setItems: a lookup finishes after other edits may
+  // have been made, so every update is applied to the latest list rather than a captured one.
+  useEffect(() => patch({ extracted: items }), [items, patch]);
+
+  const replace = (next: ExtractedItem) =>
+    setItems((list) => list.map((i) => (i.clientId === next.clientId ? next : i)));
+
+  const isPending = (i: ExtractedItem) => Boolean(i.needsMatch && i.canonicalName?.trim());
+
+  /** Look one item up and show the result, unless its name changed again in the meantime. */
+  const lookUp = async (item: ExtractedItem): Promise<ExtractedItem | null> => {
+    const found = await lookUpName(item);
+    if (!found) return null;
+    setItems((list) =>
+      list.map((i) =>
+        i.clientId === item.clientId && i.needsMatch && i.canonicalName === item.canonicalName
+          ? applyMatch(i, found)
+          : i,
+      ),
+    );
+    return applyMatch(item, found);
+  };
+
+  /** Look up every name still waiting. Returns the full list as it stands afterwards. */
+  const lookUpPending = async (): Promise<{ list: ExtractedItem[]; allSure: boolean }> => {
+    const pending = items.filter(isPending);
+    setChecking(true);
+    const results = await Promise.all(pending.map(lookUp));
+    setChecking(false);
+    setLookupFailed(results.includes(null));
+    return {
+      list: items.map((i) => results[pending.indexOf(i)] ?? i),
+      allSure: results.every((r) => r?.confidence === 'high'),
+    };
+  };
+
+  // Names still waiting are looked up before moving on. If any is not a sure match, stay here
+  // once so the user sees the result; pressing Continue again accepts it.
+  const handleContinue = async () => {
+    let list = items;
+    if (items.some(isPending) && !lookupFailed) {
+      const result = await lookUpPending();
+      if (!result.allSure) return;
+      list = result.list;
+    }
+    // Saved explicitly: leaving unmounts this screen, and the effect above may not run again.
+    patch({ extracted: list, reviewedExtraction: true });
+    onContinue();
   };
 
   // Counts genuinely uncertain MATCHES only. It used to count `confidence !== 'high'`, which
   // — because a doseless item was demoted to 'low' — announced "2 items need a quick look"
   // over two compounds we had matched exactly. Items awaiting a dose are prompted on the row
   // itself and are not counted here; at zero the banner does not render at all.
-  const uncertainCount = items.filter((i) => i.confidence !== 'high').length;
+  const uncertainCount = items.filter((i) => i.confidence !== 'high' && !i.needsMatch).length;
 
   return (
     <StepShell
@@ -273,11 +382,9 @@ export function ConfirmStep({
       title="Here's what we found — anything to fix?"
       subtext="We read your entry and matched it to compounds in our database. Check the flagged items, then continue. You don't have to change anything."
       onBack={onBack}
-      onContinue={() => {
-        patch({ extracted: items, reviewedExtraction: true });
-        onContinue();
-      }}
-      continueLabel="Looks right — continue"
+      onContinue={() => void handleContinue()}
+      continueDisabled={checking}
+      continueLabel={checking ? 'Checking…' : 'Looks right — continue'}
       footnote={
         <p className="text-xs text-muted">{INTAKE_METHOD_NOTE}</p>
       }
@@ -286,7 +393,7 @@ export function ConfirmStep({
         <div className="mb-4 flex items-start gap-2 rounded-md bg-tier-c-soft px-3 py-2 text-sm text-tier-c">
           <IconAlert className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            {uncertainCount} item{uncertainCount > 1 ? 's' : ''} need a quick look — we
+            {uncertainCount} item{uncertainCount > 1 ? 's need' : ' needs'} a quick look — we
             weren&apos;t confident about {uncertainCount > 1 ? 'them' : 'it'}.
           </span>
         </div>
@@ -297,18 +404,37 @@ export function ConfirmStep({
           <ItemRow
             key={item.clientId}
             item={item}
-            onChange={(next) => update(items.map((i) => (i.clientId === item.clientId ? next : i)))}
-            onRemove={() => update(items.filter((i) => i.clientId !== item.clientId))}
+            onChange={(next) => {
+              setLookupFailed(false);
+              replace(next);
+            }}
+            onRematch={() => {
+              if (isPending(item)) void lookUp(item);
+            }}
+            onRemove={() => setItems((list) => list.filter((i) => i.clientId !== item.clientId))}
           />
         ))}
       </ul>
 
       <button
-        onClick={() => update([...items, blankItem()])}
+        onClick={() => setItems((list) => [...list, blankItem()])}
         className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-dashed border-border px-4 py-2 text-sm font-600 text-accent hover:border-accent"
       >
         <IconPlus className="h-4 w-4" /> Add something we missed
       </button>
+
+      {lookupFailed && (
+        <div role="alert" className="mt-4 text-sm font-600 text-stop">
+          <p>{CONFIRM_LOOKUP_FAILED}</p>
+          <button
+            onClick={() => void lookUpPending()}
+            disabled={checking}
+            className="min-h-[44px] underline underline-offset-4"
+          >
+            Try again
+          </button>
+        </div>
+      )}
     </StepShell>
   );
 }

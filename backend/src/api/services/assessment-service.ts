@@ -14,6 +14,7 @@ import {
   buildReport,
   type CompoundContext,
   type OverlapGroup,
+  type PreviewBlocker,
   type PreviewResponse,
   type RecognizedCompound,
   type ReportResponse,
@@ -35,8 +36,21 @@ export interface StoredStackItem {
   pricePaid: number | null;
 }
 
+/** The Safety screen's answer. The app never asks which medication or condition. */
+export const SAFETY_ANSWERS = ['yes', 'no', 'prefer_not_to_say'] as const;
+export type SafetyAnswer = (typeof SAFETY_ANSWERS)[number];
+
 export interface StoredIntake {
   stackItems: StoredStackItem[];
+  /**
+   * The monthly spend RANGE chosen on the Spend screen, or null when none was chosen.
+   *
+   * This and `safetyAnswer` were sent by the frontend and silently stripped by the API until
+   * 2026-12-31. Optional because sessions are stored as JSON for 48 hours: one saved before the
+   * change is read by the code after it, and has neither.
+   */
+  monthlySpend?: { low: number; high: number } | null;
+  safetyAnswer?: SafetyAnswer | null;
   /**
    * The user's stated priority as a CANONICAL GOAL TAG (db/goals.ts), never a display label.
    * Null when the user stated no outcome priority — "Not sure yet" and "Simplifying my stack"
@@ -116,6 +130,33 @@ function percentDelta(effectiveDose: number, low: number | null, high: number | 
   return Math.round(((effectiveDose - high) / high) * 100);
 }
 
+/** The price the user gave for this item, or null. "$0" is not a price anyone paid. */
+function statedPrice(item: StoredStackItem): number | null {
+  return item.pricePaid != null && item.pricePaid > 0 ? item.pricePaid : null;
+}
+
+/**
+ * What one item WITHOUT a price is taken to cost, from the monthly range (TECH_DOCS §2 Step 0).
+ *
+ * Stated prices are facts and are used as given; only what is left of the range is shared, and
+ * evenly, because nothing the user told us favours one item over another. It is shared across
+ * EVERY unpriced item — unreviewed and unrecognized ones included — because the range was their
+ * whole supplement spend. Dividing by the scored items alone would charge the entire bill to
+ * whichever few compounds we happen to have reviewed, and inflate their waste.
+ *
+ * Null when there is no range, nothing to share it among, or nothing left of it.
+ */
+function unpricedShare(intake: StoredIntake): { low: number; high: number } | null {
+  const range = intake.monthlySpend;
+  if (range == null) return null;
+  const unpriced = intake.stackItems.filter((s) => statedPrice(s) == null).length;
+  if (unpriced === 0) return null;
+  const stated = intake.stackItems.reduce((sum, s) => sum + (statedPrice(s) ?? 0), 0);
+  const high = (range.high - stated) / unpriced;
+  if (high <= 0) return null;
+  return { low: Math.max(0, (range.low - stated) / unpriced), high };
+}
+
 export async function assembleAssessment(
   intake: StoredIntake,
   provider: EvidenceProvider,
@@ -186,6 +227,8 @@ export async function assembleAssessment(
   // Scorable items: a matched compound, an interpretable dose, and resolved evidence.
   const inputs: ScoredCompoundInput[] = [];
   const evForInput: ResolvedEvidence[] = [];
+  const priceForInput: Array<number | null> = [];
+  const share = unpricedShare(intake);
   for (const item of intake.stackItems) {
     if (!item.compoundId || item.labelDoseMg == null) continue;
     const ev = evidence.get(item.compoundId);
@@ -195,7 +238,9 @@ export async function assembleAssessment(
       canonicalName: ev.canonicalName,
       labelDoseMg: item.labelDoseMg,
       deliveryFormat: item.deliveryFormat ?? 'standard_capsule',
-      dollarsSpent: item.pricePaid ?? 0,
+      // The midpoint of the item's share weights the composite; the ends of the share set the
+      // ends of the waste range, below.
+      dollarsSpent: statedPrice(item) ?? (share ? (share.low + share.high) / 2 : 0),
       rangeLowMg: ev.rangeLowMg,
       rangeHighMg: ev.rangeHighMg,
       bioavailabilityAdjustmentFactor: ev.bioavailabilityAdjustmentFactor,
@@ -207,10 +252,31 @@ export async function assembleAssessment(
       sharedIngredientKey: item.compoundId,
     });
     evForInput.push(ev);
+    priceForInput.push(statedPrice(item));
   }
 
   const interactions = await provider.interactions(compoundIds);
-  const result = scoreStack(inputs, interactions);
+  const midpoint = scoreStack(inputs, interactions);
+  const usesShare = share != null && priceForInput.some((p) => p == null);
+
+  // With a spend RANGE the waste range has to span it: the low end is the waste if they spend the
+  // least the range allows, the high end if they spend the most. Scoring at each end reuses the
+  // engine's own waste rules instead of restating them here.
+  const wasteWithShareAt = (dollars: number) =>
+    scoreStack(
+      inputs.map((input, i) => (priceForInput[i] == null ? { ...input, dollarsSpent: dollars } : input)),
+      interactions,
+    ).waste;
+  const result = usesShare
+    ? {
+        ...midpoint,
+        waste: {
+          ...midpoint.waste,
+          annualLow: wasteWithShareAt(share.low).annualLow,
+          annualHigh: wasteWithShareAt(share.high).annualHigh,
+        },
+      }
+    : midpoint;
 
   const scored: ScoredItem[] = inputs.map((item, i) => ({ item, sub: result.subScores[i] }));
   const redundant = redundantItems(scored);
@@ -220,6 +286,7 @@ export async function assembleAssessment(
     return {
       input: s.item,
       sub: s.sub,
+      statedPrice: priceForInput[i],
       isRedundant: redundant.has(s),
       tierRationale: ev.tierRationale,
       lastReviewed: ev.lastReviewed,
@@ -233,22 +300,27 @@ export async function assembleAssessment(
 
   // Overlap groups: same compound appearing in >1 product.
   const overlaps: OverlapGroup[] = [];
-  const byKey = new Map<string, ScoredItem[]>();
-  for (const s of scored) {
-    const key = s.item.sharedIngredientKey ?? s.item.compoundId;
-    (byKey.get(key) ?? byKey.set(key, []).get(key)!).push(s);
+  const byKey = new Map<string, CompoundContext[]>();
+  for (const c of contexts) {
+    const key = c.input.sharedIngredientKey ?? c.input.compoundId;
+    (byKey.get(key) ?? byKey.set(key, []).get(key)!).push(c);
   }
   for (const group of byKey.values()) {
     if (group.length < 2) continue;
+    // The sentence says what they ARE spending, so it takes stated prices only. One product
+    // without a price makes the total unknown, not smaller.
+    const prices = group.map((c) => c.statedPrice).filter((p): p is number => p != null);
     overlaps.push({
-      sharedIngredient: group[0].item.canonicalName,
+      sharedIngredient: group[0].input.canonicalName,
       productCount: group.length,
-      approxMonthlyCost: group.reduce((sum, s) => sum + Math.max(0, s.item.dollarsSpent), 0),
+      approxMonthlyCost: prices.length === group.length ? prices.reduce((a, b) => a + b, 0) : null,
     });
   }
 
-  const totalSpend = inputs.reduce((sum, i) => sum + Math.max(0, i.dollarsSpent), 0);
-  const sufficientForScoring = totalSpend > 0 && inputs.length > 0;
+  // Spend is known for the scored compounds when any of them carries a price or a share.
+  const spendKnown = inputs.some((i) => i.dollarsSpent > 0);
+  const blockedBy: PreviewBlocker | null =
+    inputs.length === 0 ? (evidence.size === 0 ? 'review' : 'dose') : spendKnown ? null : 'spend';
 
   // Start section: keyed off the compounds PRESENT IN THE REPORT (the scored contexts), each
   // with its established evidence tier. The affiliate-engine only selects founder-reviewed
@@ -275,17 +347,26 @@ export async function assembleAssessment(
   const articleLinks = buildArticleLinks(recognizedForArticles);
 
   // §4e coverage. `scored` counts DISTINCT compounds behind the SEI, not stack items, so two
-  // products of one compound do not inflate it. `total` is every compound we could name —
-  // reviewed and unreviewed alike. Anything excluded from the score (unreviewed, or recognized
-  // with no interpretable dose) makes scored < total and triggers the coverage sentence.
+  // products of one compound do not inflate it. `total` is every compound the user ENTERED,
+  // which is what the sentence says: reviewed, unreviewed, and the ones we could not recognize.
+  // Unrecognized items used to be dropped before they got here, so a stack of NMN plus two things
+  // we do not know was scored on NMN alone with nothing said about the other two.
   const scoredCompoundIds = new Set(contexts.map((c) => c.input.compoundId));
-  const coverage = { scored: scoredCompoundIds.size, total: recognized.length };
+  const unrecognized = intake.stackItems.filter(
+    (s) => s.compoundId == null || !recognizedMap.has(s.compoundId),
+  ).length;
+  const coverage = { scored: scoredCompoundIds.size, total: recognized.length + unrecognized };
 
   return {
-    preview: buildPreview(recognized, contexts, result, overlaps, {
-      sufficientForScoring,
+    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare }),
+    report: buildReport(contexts, result, startSection, articleLinks, {
+      notYetReviewed,
       coverage,
+      recognizedCount: recognized.length,
+      reviewedCount: recognized.filter((r) => r.evidence_tier != null).length,
+      spendKnown,
+      usesShare,
+      safetyAnswer: intake.safetyAnswer ?? null,
     }),
-    report: buildReport(contexts, result, startSection, articleLinks, notYetReviewed, coverage),
   };
 }

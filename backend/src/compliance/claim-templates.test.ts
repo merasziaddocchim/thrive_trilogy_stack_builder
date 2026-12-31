@@ -35,6 +35,9 @@ import {
   pluralCompounds,
   coverageSentence,
   coverageSentenceFor,
+  nothingScoredNote,
+  spendShareNote,
+  clinicianNote,
 } from './claim-templates.js';
 import * as templates from './claim-templates.js';
 import { SEED_SCORING_PARAMETERS, SEED_SOURCES, SEED_COMPOUNDS } from '../db/seed-data.js';
@@ -117,6 +120,13 @@ const RENDERED: Array<{ name: string; text: string }> = [
     name: 'coverageSentenceFor',
     text: coverageSentenceFor({ scored: 1, total: 2 }) ?? '',
   },
+  {
+    // Rendered in the missing-dose state; the other reuses recognizedSummaryNoneReviewed above.
+    name: 'nothingScoredNote',
+    text: nothingScoredNote({ recognized: 3, reviewed: 1 }) ?? '',
+  },
+  { name: 'spendShareNote', text: spendShareNote() },
+  { name: 'clinicianNote', text: `${clinicianNote().heading}. ${clinicianNote().body}` },
   {
     name: 'tierDisclosure',
     // rationale is DATA, not template text — audited separately in db/tier-inputs.test.ts.
