@@ -100,6 +100,7 @@ export default function AssessmentPage() {
           state={state}
           assessmentId={assessmentId}
           onBack={() => goto('spend')}
+          onAddDoses={() => goto('confirm')}
           onContinue={next}
         />
       );

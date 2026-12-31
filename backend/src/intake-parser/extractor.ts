@@ -40,6 +40,37 @@ const TWICE_RE = /(?:2x|2 x|twice)\b/i;
 const THRICE_RE = /(?:3x|3 x|three times|thrice)\b/i;
 // A price like "$45", "$45/mo", "about $45".
 const PRICE_RE = /\$\s?(\d+(?:\.\d+)?)/;
+// A comma used as a THOUSANDS SEPARATOR — "1,000 mg", "50,000 IU", "$1,200" — as opposed to one
+// separating two list entries. Commas also delimit compounds here, so before 2026-12-31
+// "NMN 1,000 mg" was split into "NMN 1" + "000 mg", rejoined as "NMN 1 000 mg", and read as a
+// dose of 0 mg: a zero dosing score and a full-price waste figure for a correctly typed dose.
+//
+// What has to hold for a comma to be a separator, and why:
+//   • exactly three digits after it, no fourth — "NMN 500,1000 mg" is a list, not a number.
+//   • no letter or digit welded to the front — "B12,500 mcg" is B12 at 500 mcg.
+//   • not the number in a name that is written with a space or hyphen — "omega 3,500mg",
+//     "MK-7,100 mcg", "CoQ 10,100 mg" are a name and then a dose.
+//   • a three-digit leading group only with ,000 after it — "100,000 IU" is one dose, while
+//     "250,500" is far likelier to be two.
+const GROUPED_NUMBER_RE =
+  /(?<![\d.,A-Za-z])(?<!\b(?:omega|mk|coq)[\s-]*)(?:\d{1,2}(?:,\d{3})+|\d{3}(?:,000)+)(?!\d)/gi;
+
+// A number that is part of the NAME but written apart from it: "Omega-3", "KSM-66", "vitamin b 12".
+// The number stands alone, so BARE_NUMBER_RE took it for a dose: "Omega-3" was read as 3 mg.
+// Listed rather than inferred, because "vitamin d 3" is a name and "vitamin d 50" is a dose, and
+// only knowing the names tells them apart. A unit right after it makes it a dose: "omega 3 g".
+const NAME_NUMBER_RE =
+  /\b(?:omega[\s-]+[3679]|mk[\s-]+[47]|co?q[\s-]+10|ksm[\s-]+66|vitamin\s+b[\s-]+\d{1,2}|vitamin\s+d[\s-]+[23]|vitamin\s+k[\s-]+[12])\b(?!\s*(?:mg|mcg|µg|g|iu)\b)/gi;
+
+/** Join such a number to its name ("omega3"), where the `\b` in BARE_NUMBER_RE cannot see it. */
+function joinNameNumbers(line: string): string {
+  return line.replace(NAME_NUMBER_RE, (n) => n.replace(/[\s-]+(\d+)$/, '$1'));
+}
+
+/** Remove thousands separators so every numeric pattern below sees one number, not two. */
+function stripThousandsSeparators(text: string): string {
+  return text.replace(GROUPED_NUMBER_RE, (n) => n.replace(/,/g, ''));
+}
 
 // Closed lexicon of "filler" words: grammar/stopwords, uncertainty/hedges, and dose nouns.
 // Used only to tell a trailing COMMENTARY fragment ("not sure of the dose") apart from a
@@ -85,11 +116,22 @@ export class HeuristicExtractor implements Extractor {
     const rawParts: string[] = [];
     let buf = '';
     let parenDepth = 0;
-    for (const ch of text) {
+    // Positions of commas inside a grouped number. Tracked by position rather than by rewriting
+    // the text, so each segment — and therefore `rawText`, which the Confirm screen quotes back
+    // as "You typed: …" — keeps exactly what the user typed.
+    const separatorCommas = new Set<number>();
+    for (const m of text.matchAll(GROUPED_NUMBER_RE)) {
+      for (let i = 0; i < m[0].length; i++) {
+        if (m[0][i] === ',') separatorCommas.add(m.index + i);
+      }
+    }
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
       if (ch === '(') parenDepth++;
       else if (ch === ')') parenDepth = Math.max(0, parenDepth - 1);
       const isTopLevelDelimiter =
-        parenDepth === 0 && (ch === ',' || ch === ';' || ch === '\n' || ch === '\r');
+        parenDepth === 0 &&
+        ((ch === ',' && !separatorCommas.has(i)) || ch === ';' || ch === '\n' || ch === '\r');
       if (isTopLevelDelimiter) {
         const trimmed = buf.trim();
         if (trimmed) rawParts.push(trimmed);
@@ -170,16 +212,20 @@ export class HeuristicExtractor implements Extractor {
       .replace(/\b\d+\s*x\b|\btwice\b|\bthree times\b|\bthrice\b/gi, ' ')
       .replace(COUNT_RE, ' ');
     const m = stripped.match(BARE_NUMBER_RE);
-    return m ? Number(m[1]) : null;
+    return m && Number(m[1]) > 0 ? Number(m[1]) : null;
   }
 
-  private parseLine(line: string): RawCandidate {
+  private parseLine(rawText: string): RawCandidate {
+    const line = joinNameNumbers(stripThousandsSeparators(rawText));
     let dose: RawCandidate['dose'] = null;
     let unitlessAmount: number | null = null;
     const doseMatch = line.match(DOSE_RE);
     if (doseMatch) {
+      // Nobody takes 0 mg. A zero here means the number was misread, so it is reported as a
+      // missing dose — which asks the user — rather than scored as a dose of nothing.
+      const amount = Number(doseMatch[1]);
       const unit = doseMatch[2].toLowerCase().replace('µg', 'mcg');
-      dose = { amount: this.perDay(Number(doseMatch[1]), line), unit };
+      if (amount > 0) dose = { amount: this.perDay(amount, line), unit };
     } else {
       const bare = this.bareAmount(line);
       if (bare != null) unitlessAmount = this.perDay(bare, line);
@@ -216,7 +262,7 @@ export class HeuristicExtractor implements Extractor {
       nameGuess = nameGuess.replace(BARE_NUMBER_RE, ' ').replace(/\s+/g, ' ').trim();
     }
 
-    return { rawText: line, nameGuess, dose, unitlessAmount, deliveryFormat, monthlyPrice };
+    return { rawText, nameGuess, dose, unitlessAmount, deliveryFormat, monthlyPrice };
   }
 }
 

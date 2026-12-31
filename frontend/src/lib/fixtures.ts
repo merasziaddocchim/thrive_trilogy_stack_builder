@@ -126,6 +126,8 @@ export const FIXTURE_EXTRACTION: ExtractedItem[] = [
 // Shown only when the user supplied enough (recognized compounds + monthly spend).
 export const FIXTURE_PREVIEW_STATE_A: PreviewResponse = {
   sufficient_for_scoring: true,
+  blocked_by: null,
+  spend_share_note: null,
   recognized_compounds: [
     // §4e: recognized, no scoring parameter, therefore NO tier. Kept in the fixture so the
     // sample Preview exercises the null-tier badge rather than only the happy path.
@@ -179,6 +181,8 @@ export const FIXTURE_PREVIEW_STATE_A: PreviewResponse = {
 // NO Annual Waste are fabricated. Financial fields are null; the UI shows a nudge.
 export const FIXTURE_PREVIEW_STATE_B: PreviewResponse = {
   sufficient_for_scoring: false,
+  blocked_by: 'spend',
+  spend_share_note: null,
   recognized_compounds: [
     { compound_id: 'cmp_nmn', canonical_name: 'NMN (Nicotinamide Mononucleotide)', evidence_tier: 'B', outcome_mismatch_note: null },
     { compound_id: 'cmp_resveratrol', canonical_name: 'Resveratrol', evidence_tier: 'C', outcome_mismatch_note: null },
@@ -202,7 +206,10 @@ export const FIXTURE_PREVIEW_STATE_B: PreviewResponse = {
 // ---- FULL STACK REPORT (post email-capture) ---------------------------------
 export const FIXTURE_REPORT: ReportResponse = {
   composite_score: 58,
+  not_scored_note: null,
   safety_flag: false,
+  clinician_note: null,
+  spend_share_note: null,
   stop: [
     {
       compound: 'NR (Nicotinamide Riboside)',

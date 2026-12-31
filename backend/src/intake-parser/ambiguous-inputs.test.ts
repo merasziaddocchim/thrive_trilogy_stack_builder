@@ -32,16 +32,26 @@ test('every ambiguous input is demoted to low confidence, with its best guess in
   }
 });
 
-test('ANTI-VACUITY: each ambiguous input WOULD have auto-accepted without the list', () => {
-  // The demotion above proves nothing unless the raw similarity actually clears the high
-  // threshold. If a future alias change dropped these below 0.9 the guard would still pass
-  // while protecting nothing — this fails in that case.
-  for (const input of AMBIGUOUS_INPUTS) {
-    const m = matchCompound(input, refs);
-    assert.ok(
-      m.similarity >= HIGH_CONFIDENCE_THRESHOLD,
-      `${input} scores ${m.similarity.toFixed(3)}; below ${HIGH_CONFIDENCE_THRESHOLD} the demotion is doing nothing`,
-    );
+test('ANTI-VACUITY: "betaine HCl" WOULD auto-accept without the list', () => {
+  // The demotion above proves nothing unless something else would have accepted the input. TMG's
+  // "Betaine" alias sits whole inside "betaine hcl", so raw similarity clears the threshold.
+  const m = matchCompound('betaine HCl', refs);
+  assert.ok(m.similarity >= HIGH_CONFIDENCE_THRESHOLD, `scores ${m.similarity.toFixed(3)}`);
+});
+
+test('ALA and AKG stay demoted even if someone declares them as aliases', () => {
+  // Until 2026-12-31 both cleared the high threshold on their own. They are now partial names
+  // ("ala" of "r ala"), which caps them anyway — so what the list still protects against is the
+  // alias being added. That is the case worth pinning, and it fails without the list.
+  const withAliases = refs.map((r) =>
+    r.canonicalName === 'Alpha-lipoic acid' ? { ...r, aliases: [...r.aliases, 'ALA'] }
+    : r.canonicalName === 'Ca-AKG' ? { ...r, aliases: [...r.aliases, 'AKG'] }
+    : r,
+  );
+  for (const input of ['ALA', 'AKG']) {
+    const m = matchCompound(input, withAliases);
+    assert.equal(m.similarity, 1, 'the alias is an exact match, so only the list can demote it');
+    assert.equal(m.confidence, 'low');
   }
 });
 

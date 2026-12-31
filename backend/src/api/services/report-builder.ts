@@ -19,6 +19,9 @@ import {
   coverageSentenceFor,
   scoreInterpretation,
   bundleUnreviewedNote,
+  nothingScoredNote,
+  spendShareNote,
+  clinicianNote,
   type ScoreConstraints,
   NOT_YET_REVIEWED_HEADING,
   NOT_YET_REVIEWED_DESCRIPTION,
@@ -34,6 +37,7 @@ import { routeFinding, type FindingSection } from '../../compliance/finding-rout
 import { EVIDENCE_CEILINGS } from '../../scoring-engine/constants.js';
 import type { ScoredCompoundInput, CompoundSubScore, StackScoreResult } from '../../scoring-engine/index.js';
 import type { EvidenceDirection } from '../../db/schema.js';
+import type { SafetyAnswer } from './assessment-service.js';
 // Type-only import — the Start section is COMPUTED by the affiliate-engine in assessment-service
 // and passed in; report-builder only places it into the response shape (no affiliate logic here).
 import type { StartSection, StartBundle } from '../../affiliate-engine/index.js';
@@ -51,6 +55,12 @@ const MAX_EVIDENCE_CEILING = Math.max(...Object.values(EVIDENCE_CEILINGS));
 export interface CompoundContext {
   input: ScoredCompoundInput;
   sub: CompoundSubScore;
+  /**
+   * The price the USER gave, or null. `input.dollarsSpent` can instead be a share of their
+   * monthly range (TECH_DOCS §2 Step 0): good enough to weight a score, but not a price to print
+   * beside a product as though they had told us.
+   */
+  statedPrice: number | null;
   isRedundant: boolean;
   tierRationale: string;
   lastReviewed: string; // ISO date
@@ -88,8 +98,17 @@ export interface ReportStartSection extends Omit<StartSection, 'tier3'> {
 export interface OverlapGroup {
   sharedIngredient: string;
   productCount: number;
-  approxMonthlyCost: number;
+  /** NULL when any product in the group has no stated price. */
+  approxMonthlyCost: number | null;
 }
+
+/**
+ * The one input whose absence keeps the Preview from showing a score, or null when it shows one:
+ *   review — no recognized compound has been reviewed. Nothing the user can add would change it.
+ *   dose   — a reviewed compound is present, but none came with a usable dose.
+ *   spend  — everything needed except what they spend.
+ */
+export type PreviewBlocker = 'review' | 'dose' | 'spend';
 
 // ---- Preview (GET /assessment/:id/preview) ----------------------------------
 // A compound the parser matched to the database, whether or not the user gave a dose.
@@ -116,6 +135,12 @@ export interface RecognizedCompound {
 
 export interface PreviewResponse {
   sufficient_for_scoring: boolean;
+  /**
+   * Which input is missing, null when sufficient. The Preview used to work this out from its own
+   * state and got it wrong: it told people who had chosen a spend range to add their spend, and
+   * offered "add spend to unlock your score" on stacks no amount of spend could unlock.
+   */
+  blocked_by: PreviewBlocker | null;
   recognized_compounds: RecognizedCompound[];
   evidence_tier_summary: Record<TierLetter, number>;
   overlap_flags: Array<{ shared_ingredient: string; product_count: number; approx_monthly_cost: number | null }>;
@@ -134,6 +159,8 @@ export interface PreviewResponse {
    * EXCLUDED, and stating "covers 2 of the 2" would raise a doubt that does not exist.
    */
   coverage_note: string | null;
+  /** Disclosure that a monthly range stood in for missing prices, or null when none was needed. */
+  spend_share_note: string | null;
   estimated_annual_waste: { low: number; high: number } | null;
   headline_finding: string;
   dose_comparisons: Array<{
@@ -191,9 +218,13 @@ export function buildPreview(
   contexts: CompoundContext[],
   result: StackScoreResult,
   overlaps: OverlapGroup[],
-  opts: { sufficientForScoring: boolean; coverage: { scored: number; total: number } },
+  opts: {
+    blockedBy: PreviewBlocker | null;
+    coverage: { scored: number; total: number };
+    usesShare: boolean;
+  },
 ): PreviewResponse {
-  const sufficient = opts.sufficientForScoring;
+  const sufficient = opts.blockedBy == null;
 
   const doseComparisons = sufficient
     ? contexts
@@ -229,7 +260,9 @@ export function buildPreview(
   // nothing was. Its own copy says "compounds" unconditionally, which is safe because that
   // state needs at least one of each and so is never singular.
   const reviewedCount = recognized.filter((r) => r.evidence_tier != null).length;
-  const costedOverlap = overlaps.find((o) => o.approxMonthlyCost > 0);
+  const costedOverlap = overlaps.find(
+    (o): o is OverlapGroup & { approxMonthlyCost: number } => o.approxMonthlyCost != null,
+  );
   const recognizedHeadline = (): string => {
     if (recognized.length === 0) return recognizedSummary(0);
     if (reviewedCount === recognized.length) return recognizedSummary(recognized.length);
@@ -247,6 +280,7 @@ export function buildPreview(
 
   return {
     sufficient_for_scoring: sufficient,
+    blocked_by: opts.blockedBy,
     recognized_compounds: recognized,
     evidence_tier_summary: tierSummary(recognized),
     overlap_flags: overlaps.map((o) => ({
@@ -260,6 +294,7 @@ export function buildPreview(
     // a fully scored stack. Also null when there is no score at all — a coverage claim about a
     // number that was not rendered would be meaningless.
     coverage_note: sufficient ? coverageSentenceFor(opts.coverage) : null,
+    spend_share_note: sufficient && opts.usesShare ? spendShareNote() : null,
     estimated_annual_waste: sufficient
       ? { low: result.waste.annualLow, high: result.waste.annualHigh }
       : null,
@@ -283,9 +318,19 @@ interface EvidenceMeta {
 type LearnMore = { learn_more?: Article };
 
 export interface ReportResponse {
-  composite_score: number;
+  /**
+   * NULL when nothing in the stack was scored. Never 0 in that case: 0/100 is a verdict, and no
+   * verdict was reached (§4e, "absence of review is not a finding").
+   */
+  composite_score: number | null;
+  /** Why there is no score. Null whenever there is one. */
+  not_scored_note: string | null;
+  /** True only for an "avoid" interaction BETWEEN two compounds in the stack. */
   safety_flag: boolean | null;
-  stop: Array<EvidenceMeta & LearnMore & { compound: string; reason: string; est_monthly_waste: number }>;
+  /** §11.4, for a "yes" to the medication-or-condition question. Independent of safety_flag. */
+  clinician_note: { heading: string; body: string } | null;
+  /** `est_monthly_waste` is null when the user gave no price for that item. */
+  stop: Array<EvidenceMeta & LearnMore & { compound: string; reason: string; est_monthly_waste: number | null }>;
   /**
    * §4d: the compound is supported, the amount is not the amount that was studied. Rendered
    * BETWEEN Stop and Keep.
@@ -294,9 +339,11 @@ export interface ReportResponse {
    * keeping, so labelling its spend "waste" on the row would contradict the section it sits
    * in. Nothing is hidden by this: an out-of-range dose still contributes its shortfall to
    * Estimated Annual Waste, which the report shows at the top.
+   *
+   * Null when the user gave no price for that item — not 0, which reads as "this is free".
    */
-  adjust: Array<EvidenceMeta & LearnMore & { compound: string; reason: string; monthly_cost: number }>;
-  keep: Array<EvidenceMeta & LearnMore & { compound: string; note: string; monthly_cost: number }>;
+  adjust: Array<EvidenceMeta & LearnMore & { compound: string; reason: string; monthly_cost: number | null }>;
+  keep: Array<EvidenceMeta & LearnMore & { compound: string; note: string; monthly_cost: number | null }>;
   /** Legacy per-compound "start" suggestions (unused; superseded by start_section). */
   start: Array<EvidenceMeta & { compound: string; reason: string; affiliate_link?: null }>;
   /**
@@ -321,7 +368,13 @@ export interface ReportResponse {
     description: string;
     compounds: Array<{ compound_id: string; compound: string }>;
   };
-  total_estimated_annual_waste: { low: number; high: number };
+  /**
+   * NULL when nothing was scored, or when we do not know what the scored compounds cost. "$0–$0"
+   * would claim there is no waste; the truth is that it could not be estimated.
+   */
+  total_estimated_annual_waste: { low: number; high: number } | null;
+  /** Disclosure that a monthly range stood in for missing prices, or null when none was needed. */
+  spend_share_note: string | null;
   /** §4f interpretation of the composite, keyed on the binding constraint. */
   interpretation_note: string | null;
   /** §4e coverage statement, or null when the score covers every compound entered. */
@@ -388,9 +441,19 @@ export function buildReport(
   result: StackScoreResult,
   startSection: StartSection,
   articleLinks: ArticleLinks,
-  notYetReviewed: ReadonlyArray<{ compoundId: string; canonicalName: string }> = [],
-  coverage: { scored: number; total: number } = { scored: 0, total: 0 },
+  opts: {
+    notYetReviewed: ReadonlyArray<{ compoundId: string; canonicalName: string }>;
+    coverage: { scored: number; total: number };
+    recognizedCount: number;
+    /** Recognized compounds that have an Evidence Tier, whether or not they could be scored. */
+    reviewedCount: number;
+    /** Whether we know what the scored compounds cost. */
+    spendKnown: boolean;
+    usesShare: boolean;
+    safetyAnswer: SafetyAnswer | null;
+  },
 ): ReportResponse {
+  const anythingScored = contexts.length > 0;
   const stop: ReportResponse['stop'] = [];
   const adjust: ReportResponse['adjust'] = [];
   const keep: ReportResponse['keep'] = [];
@@ -416,11 +479,11 @@ export function buildReport(
     if (section === 'stop') {
       // A redundant copy wastes its whole cost; anything else Stopped wastes the portion its
       // dosing shortfall accounts for. Unchanged from the previous implementation.
-      const wasted = c.isRedundant ? c.input.dollarsSpent : c.input.dollarsSpent * ((100 - c.sub.dosingAccuracy) / 100);
+      const wastedFraction = c.isRedundant ? 1 : (100 - c.sub.dosingAccuracy) / 100;
       stop.push({
         compound: c.input.canonicalName,
         reason: reasonFor(c, section),
-        est_monthly_waste: round2(wasted),
+        est_monthly_waste: c.statedPrice == null ? null : round2(c.statedPrice * wastedFraction),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),
       });
@@ -428,7 +491,7 @@ export function buildReport(
       adjust.push({
         compound: c.input.canonicalName,
         reason: reasonFor(c, section),
-        monthly_cost: round2(c.input.dollarsSpent),
+        monthly_cost: c.statedPrice == null ? null : round2(c.statedPrice),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),
       });
@@ -445,7 +508,7 @@ export function buildReport(
                 rangeHigh: c.input.rangeHighMg,
               })
             : reasonFor(c, section),
-        monthly_cost: round2(c.input.dollarsSpent),
+        monthly_cost: c.statedPrice == null ? null : round2(c.statedPrice),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),
       });
@@ -453,8 +516,14 @@ export function buildReport(
   }
 
   return {
-    composite_score: result.compositeScore,
+    composite_score: anythingScored ? result.compositeScore : null,
+    not_scored_note: anythingScored
+      ? null
+      : nothingScoredNote({ recognized: opts.recognizedCount, reviewed: opts.reviewedCount }),
     safety_flag: result.safetyFlag,
+    // Only for "yes". "Prefer not to say" and "no" are covered by the disclaimer at the top of
+    // every report, which already sends anyone with a medication or condition to a physician.
+    clinician_note: opts.safetyAnswer === 'yes' ? clinicianNote() : null,
     stop,
     adjust,
     keep,
@@ -476,11 +545,16 @@ export function buildReport(
     not_yet_reviewed: {
       heading: NOT_YET_REVIEWED_HEADING,
       description: NOT_YET_REVIEWED_DESCRIPTION,
-      compounds: notYetReviewed.map((u) => ({ compound_id: u.compoundId, compound: u.canonicalName })),
+      compounds: opts.notYetReviewed.map((u) => ({ compound_id: u.compoundId, compound: u.canonicalName })),
     },
-    total_estimated_annual_waste: { low: result.waste.annualLow, high: result.waste.annualHigh },
-    interpretation_note: contexts.length > 0 ? scoreInterpretation(scoreConstraints(contexts)) : null,
-    coverage_note: coverageSentenceFor(coverage),
+    total_estimated_annual_waste:
+      anythingScored && opts.spendKnown
+        ? { low: result.waste.annualLow, high: result.waste.annualHigh }
+        : null,
+    spend_share_note: anythingScored && opts.usesShare ? spendShareNote() : null,
+    interpretation_note: anythingScored ? scoreInterpretation(scoreConstraints(contexts)) : null,
+    // §4e: a statement of what the score covers has nothing to describe without a score.
+    coverage_note: anythingScored ? coverageSentenceFor(opts.coverage) : null,
   };
 }
 

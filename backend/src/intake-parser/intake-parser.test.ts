@@ -305,3 +305,99 @@ test('describeParser contains no banned capability-overclaim terms (CLAIMS §10)
   const banned = ['ai-verified', 'ai-powered', 'clinically proven', 'ai-reviewed', 'medically validated', 'clinically trained'];
   for (const term of banned) assert.ok(!desc.includes(term), `description must not contain "${term}"`);
 });
+
+// ---- thousands separators ----------------------------------------------------------------
+// "NMN 1,000 mg" was read as 0 mg: the comma split it into "NMN 1" and "000 mg", which rejoined
+// as "NMN 1 000 mg". A correctly typed dose scored zero and reported its whole cost as waste.
+test('a thousands separator does not split a dose', async () => {
+  for (const [line, amount, unit] of [
+    ['NMN 1,000 mg', 1000, 'mg'],
+    ['NMN 1,000mg', 1000, 'mg'],
+    ['NMN 1,500.5 mg', 1500.5, 'mg'],
+    ['NMN 50,000 IU', 50000, 'iu'],
+    ['NMN 100,000 IU', 100000, 'iu'],
+    ['NMN (1,000 mg)', 1000, 'mg'],
+    ['NMN 1,000 mg 2x day', 2000, 'mg'],
+  ] as const) {
+    const items = await parseIntake(line, COMPOUNDS);
+    assert.equal(items.length, 1, `${line}: one compound`);
+    assert.equal(items[0].compoundId, 'cmp_nmn', line);
+    assert.deepEqual(items[0].dose, { amount, unit }, line);
+    assert.equal(items[0].rawText, line, 'the user is shown exactly what they typed');
+  }
+});
+
+test('a thousands separator works without a unit, and in a price', async () => {
+  const [bare] = await parseIntake('TMG 1,000', COMPOUNDS);
+  assert.deepEqual(bare.dose, { amount: 1000, unit: 'mg' });
+  assert.equal(bare.doseState, 'assumed');
+
+  const [priced] = await parseIntake('NMN 500mg $1,200', COMPOUNDS);
+  assert.equal(priced.monthlyPrice, 1200);
+  assert.deepEqual(priced.dose, { amount: 500, unit: 'mg' });
+});
+
+test('ANTI-VACUITY: commas that separate list entries still split', async () => {
+  // Each of these has a digit beside the comma and is a LIST. If the separator rule were just
+  // "a comma between digits", every one would collapse.
+  const doses = async (line: string) =>
+    (await parseIntake(line, COMPOUNDS)).map((i) => [i.compoundId, i.dose?.amount ?? null]);
+
+  assert.deepEqual(await doses('NMN 1,000mg, Berberine 1,500mg, TMG 500'), [
+    ['cmp_nmn', 1000], ['cmp_berberine', 1500], ['cmp_tmg', 500],
+  ]);
+  assert.deepEqual(await doses('NMN 500,TMG 500'), [['cmp_nmn', 500], ['cmp_tmg', 500]]);
+  assert.deepEqual(await doses('NMN 250,500mg TMG'), [['cmp_nmn', 250], ['cmp_tmg', 500]]);
+});
+
+test('a comma after a number that belongs to the NAME is not a separator', async () => {
+  const refs: CompoundRef[] = [
+    { compoundId: 'b12', canonicalName: 'Vitamin B12', aliases: [], defaultUnit: 'mcg' },
+    { compoundId: 'o3', canonicalName: 'Omega-3', aliases: [], defaultUnit: 'mg' },
+    { compoundId: 'k2', canonicalName: 'Vitamin K2', aliases: ['MK-7'], defaultUnit: 'mcg' },
+  ];
+  for (const [line, id, dose] of [
+    ['vitamin B12,500 mcg', 'b12', { amount: 500, unit: 'mcg' }],
+    ['omega 3,500mg', 'o3', { amount: 500, unit: 'mg' }],
+    ['MK-7,100 mcg', 'k2', { amount: 100, unit: 'mcg' }],
+  ] as const) {
+    const [item] = await parseIntake(line, refs);
+    assert.equal(item.compoundId, id, line);
+    assert.deepEqual(item.dose, dose, line);
+  }
+});
+
+test('a dose of zero is a misread, so it is asked for rather than scored', async () => {
+  for (const line of ['NMN 0 mg', 'NMN 0', 'NMN 1 000 mg']) {
+    const [item] = await parseIntake(line, COMPOUNDS);
+    assert.equal(item.dose, null, line);
+    assert.equal(item.doseState, 'missing', line);
+  }
+});
+
+test('a number that is part of the name is not read as the dose', async () => {
+  // "Omega-3" came back as a 3 mg dose, on one of the most common supplements there is.
+  const refs: CompoundRef[] = [
+    { compoundId: 'o3', canonicalName: 'Omega-3', aliases: ['fish oil'], defaultUnit: 'mg' },
+    { compoundId: 'ash', canonicalName: 'Ashwagandha', aliases: ['KSM-66'], defaultUnit: 'mg' },
+    { compoundId: 'b12', canonicalName: 'Vitamin B12', aliases: [], defaultUnit: 'mcg' },
+    { compoundId: 'd3', canonicalName: 'Vitamin D3', aliases: ['vitamin D'], defaultUnit: 'iu' },
+  ];
+  for (const [line, id, dose] of [
+    ['Omega-3', 'o3', null],
+    ['omega 3 1000', 'o3', { amount: 1000, unit: 'mg' }],
+    ['omega-3 2 g', 'o3', { amount: 2, unit: 'g' }],
+    ['KSM-66', 'ash', null],
+    ['ksm 66 600mg', 'ash', { amount: 600, unit: 'mg' }],
+    ['vitamin b 12 1000', 'b12', { amount: 1000, unit: 'mcg' }],
+    ['vitamin d 3 5000', 'd3', { amount: 5000, unit: 'iu' }],
+    // ...and a number that is NOT part of the name still is the dose.
+    ['vitamin d 50', 'd3', { amount: 50, unit: 'iu' }],
+  ] as const) {
+    const [item] = await parseIntake(line, refs);
+    assert.equal(item.compoundId, id, line);
+    assert.equal(item.confidence, 'high', line);
+    assert.deepEqual(item.dose, dose, line);
+    assert.equal(item.rawText, line);
+  }
+});

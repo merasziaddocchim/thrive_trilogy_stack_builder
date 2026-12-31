@@ -105,6 +105,9 @@ V1 uses a single free-text field (not structured product entry) for initial stac
 **Architecture:** its own module, `backend/src/intake-parser/`, isolated from both `scoring-engine/` and `affiliate-engine/` — it feeds structured output *into* the scoring engine but does not live inside it, consistent with the firewall pattern in §4 (the firewall check covers this module). **Built and merged in PR #2, deployed, and matching free text against the live seeded database in production** (confirmed 2026-07-18). Behavior since built:
 - **The default extractor is deterministic, not an LLM.** `POST /intake` uses a heuristic regex/fuzzy extractor; an `LlmExtractor` is an optional injectable interface that is **not** wired in by default. This diverges from the original free-text + LLM-extraction decision above, and **which one ships as the V1 default is still an open founder decision** (§8; also `STATUS.md` §9). Two dependents ride on that decision: whether bare numbers like "TMG 500" are assumed `mg`, and the Privacy Policy's LLM-provider disclosure.
 - **Segmentation (PR #13):** input is split on newlines **and** commas/semicolons, parenthesis-aware, with trailing qualifier/commentary fragments merged back into the preceding compound while any fragment containing a real content word still surfaces as its own flagged row — so an unrecognized-but-real compound is never silently dropped.
+- **Numbers (2026-12-31):** a comma inside a grouped number ("1,000 mg") is a thousands separator, not a segment break. It used to split the line and leave a dose of 0. A number that belongs to a name written apart from it ("Omega-3", "KSM-66", "vitamin b 12") is never read as the dose. A dose of 0 is a missing dose. `rawText` always keeps exactly what the user typed.
+- **Matching (2026-12-31):** a guess that covers only part of a label is `low` confidence, never `high`, so it is confirmed by the user. Vitamin and code names are compared by their code, so B3 can never match D3. `NOT_IN_REGISTRY` in `matcher.ts` lists common names that closely resemble a registry compound but are a different substance (nicotinamide is not NMN); they come back unmatched. **When a compound is added to the registry, remove it from that list** — a test fails if a name is in both.
+- **Corrections are matched again (2026-12-31):** editing a name on the Confirm screen clears the old `compound_id` and re-runs the lookup. A failed lookup leaves the item unmatched and says so. It never falls back to sample data.
 
 **Compliance note:** disclosure is owned by `CLAIMS_COMPLIANCE.md` §7 — never "AI-verified" or similar overclaim, only a plain factual description of what happens. **While the heuristic extractor is the default, user-facing copy must not describe intake as "AI" at all** (§7's AI-washing rule cuts both ways; the confirmed fact lives in `CLAIMS_COMPLIANCE.md` §5b item 2, which also gates enabling any LLM extractor on updating the Privacy Policy *first*).
 
@@ -126,6 +129,9 @@ ASSESSMENT_SESSION
                                      session identifier — no second ID system is introduced.
 - data         jsonb NOT NULL     -- the assessment intake (stack items + profile). The report is
                                      DERIVED from this on read (single source of truth), not stored.
+                                     Since 2026-12-31 it also holds the chosen monthly spend range
+                                     and the medication/condition answer (yes / no / prefer not to say).
+                                     Same 48h limit, still tied to no identity.
 - created_at   timestamp NOT NULL
 - expires_at   timestamp NOT NULL -- created_at + 48 hours; nothing is retained past this
 - index on expires_at             -- speeds the expired-row sweep
@@ -163,6 +169,23 @@ separate, later concern; this section only covers anonymous session bridging.
 ## 2. Scoring methodology — the composite formula
 
 This section is the technical implementation of the ceiling principle agreed earlier: **weak evidence caps the achievable score regardless of dosing accuracy; dosing accuracy determines where you land within that cap.**
+
+### Step 0 — What each item costs (added 2026-12-31)
+
+```
+Stated price                         always used as given
+No stated price, spend range chosen  share = (range − Σ stated prices) / number of items with no price
+                                     the range has two ends, so the share does too
+No stated price, no range            unknown — the item has no weight and no waste figure
+```
+- The share is split across **every** unpriced item, including unreviewed and unrecognized ones. The user's range covers their whole stack, so giving it all to the scored items would overstate waste.
+- The midpoint of the share weights the composite (Step 2). Waste (Step 3) is computed at each end, so an uncertain spend gives a wider range.
+- If the stated prices already use up the range, there is no share left and unpriced items stay unknown.
+- Per-item prices shown in the report, and overlap totals, use **stated prices only**. A share is an assumption, and is never displayed as the price of a product.
+- The report says when a share was used (`spend_share_note`).
+- Two ends of the range options are assumptions of ours: "$250+" is calculated with an upper end of $400, and "Under $25" starts at $0.
+
+The even split is our assumption, not something the user told us, so the report always says so. The founder approved the sentence that states it on 2026-12-31 (`CLAIMS_COMPLIANCE.md` §9).
 
 ### Step 1 — Per-compound sub-score
 
@@ -273,20 +296,28 @@ This pipeline **is** the claim in CLAIMS_COMPLIANCE.md §7 ("extracted by AI, ve
 ```
 POST /assessment
   → { user_profile, stack_items[], labs?[] }
+      # read from user_profile: goals, monthly_spend {low, high}|null, safety_flag yes|no|prefer_not_to_say|null.
+      # stack_items includes items that were not recognized; they are never scored (§2 Step 0).
   → { assessment_id }
 
 GET /assessment/{id}/preview   (free tier — no email required)
   → { stack_waste_score: number, headline_finding: string,
       evidence_tier_summary: {A: n, B: n, C: n, D: n} }
+  # Also: sufficient_for_scoring; blocked_by: review|dose|spend|null — the ONE missing input that
+  # keeps the score from showing; spend_share_note, coverage_note, interpretation_note.
   # headline_finding must be built from a §9 template in CLAIMS_COMPLIANCE.md — no freehand text
 
 GET /assessment/{id}/report   (post email-capture)
-  → { composite_score: number, safety_flag: boolean|null,
-      stop: [{compound, reason, evidence_tier, source_ids[], est_monthly_waste}],
-      adjust: [{compound, reason, evidence_tier, source_ids[], monthly_cost}],
+  → { composite_score: number|null,          # null = nothing scored. NEVER 0 for that case.
+      not_scored_note: string|null,            # the reason, present only when the score is null
+      safety_flag: boolean|null,               # an "avoid" interaction between two compounds
+      clinician_note: {heading, body}|null,    # the user answered "yes" to the medication question
+      stop: [{compound, reason, evidence_tier, source_ids[], est_monthly_waste|null}],
+      adjust: [{compound, reason, evidence_tier, source_ids[], monthly_cost|null}],
       keep: [{compound, evidence_tier, source_ids[]}],
       start: [{compound, reason, evidence_tier, source_ids[], affiliate_link?}],
-      total_estimated_annual_waste: {low, high},
+      total_estimated_annual_waste: {low, high}|null,   # null = nothing scored or spend unknown
+      spend_share_note: string|null,
       article_links: {
         related_reading: [{compound_id, compound, articles: [{title, href}]}],  # educational
         start_roundups: [{compound_id, compound, articles: [{title, href}]}],   # Start ONLY

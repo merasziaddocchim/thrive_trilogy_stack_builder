@@ -55,6 +55,20 @@ export async function extractStack(rawText: string): Promise<ExtractedItem[]> {
   }
 }
 
+/**
+ * Match ONE name the user typed on the Confirm screen, using the same parser as the free-text
+ * entry. Null when the lookup itself failed: unlike extractStack this never falls back to the
+ * fixture, because a sample compound here would silently replace the user's own correction.
+ */
+export async function matchName(text: string): Promise<ExtractedItem | null> {
+  try {
+    return (await live.parseIntake(text))[0] ?? null;
+  } catch (err) {
+    logFallback('matchName', err);
+    return null;
+  }
+}
+
 /** POST /assessment. Falls back to a local demo id so the flow still advances offline. */
 export async function createAssessment(payload: AssessmentPayload): Promise<{ assessment_id: string }> {
   try {
