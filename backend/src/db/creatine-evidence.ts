@@ -1,11 +1,9 @@
 // =============================================================================
-// CREATINE EVIDENCE — prepared 2027-01-01, LOCKED until the founder signs it off.
+// CREATINE EVIDENCE — prepared and SIGNED OFF by the founder 2027-01-01.
 //
-// How the lock works: evidence-pack.ts.
-//
-// TO SIGN OFF: the founder checks the six papers. The wording and range are already approved
-// (CLAIMS_COMPLIANCE §9, 2027-01-01). Then set CREATINE_SIGN_OFF to that date, and nothing else, and run
-// `npm run db:add-creatine` against the live database.
+// The founder checked the six papers and approved the range, tiers, directions and wording
+// (CLAIMS_COMPLIANCE §9). It goes live with the deploy that carries the sign-off (load-evidence.ts). To
+// change anything here after that, write a correction script: the load never overwrites a row.
 //
 // Figures come from PubMed abstracts plus the parts of each paper named in its reviewNotes. A
 // value the paper does not give, or that was not read, is null. Nothing is estimated.
@@ -15,7 +13,7 @@ import { reviewState, type EvidencePack } from './evidence-pack.js';
 import { BATCH2_COMPOUND_IDS } from './seed-data.js';
 
 /** The day the founder finished checking the papers. Null = not signed off. */
-export const CREATINE_SIGN_OFF: Date | null = null;
+export const CREATINE_SIGN_OFF: Date | null = new Date('2027-01-01');
 
 const creatine = BATCH2_COMPOUND_IDS.creatine;
 

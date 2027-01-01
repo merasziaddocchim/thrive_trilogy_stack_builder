@@ -2,8 +2,8 @@
 //
 // Everything in seed-data.ts was checked by the founder against the primary papers, and the site says
 // only human-reviewed records feed the score (CLAIMS_COMPLIANCE §7). A pack holds evidence that has
-// been prepared and NOT yet checked. While `signOff` is null the seed skips it and its load script
-// refuses to run, so the compound stays "Not yet reviewed" (§4e) everywhere.
+// been prepared and NOT yet checked. While `signOff` is null the seed and the load command skip it,
+// so the compound stays "Not yet reviewed" (§4e) everywhere.
 import type { sources, doseRecords, scoringParameters } from './schema.js';
 
 export interface EvidencePack {

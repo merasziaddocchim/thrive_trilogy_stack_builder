@@ -6,16 +6,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { assertSignedOff, NotSignedOffError } from './evidence-pack.js';
-import { CREATINE } from './creatine-evidence.js';
-import { MAGNESIUM } from './magnesium-evidence.js';
-import { VITAMIN_D3 } from './vitamin-d3-evidence.js';
+import { EVIDENCE_PACKS as PACKS } from './evidence-packs.js';
+import { loadPack } from './load-evidence-pack.js';
 import { SEED_DOSE_RECORDS, SEED_SCORING_PARAMETERS, SEED_SOURCES } from './seed-data.js';
 import { deriveTier, type ContributingSource } from './derive-tier.js';
 import { deriveDirection } from './derive-direction.js';
 import { sourceLinks } from '../compliance/source-links.js';
 import { studyContextNote } from '../compliance/study-context.js';
-
-const PACKS = [CREATINE, MAGNESIUM, VITAMIN_D3];
 
 test('nothing unsigned can be loaded, and the review marks follow the sign-off', () => {
   for (const pack of PACKS) {
@@ -29,17 +26,24 @@ test('nothing unsigned can be loaded, and the review marks follow the sign-off',
   }
 });
 
-test('each real script refuses before sign-off, without opening a database', async () => {
+test('the loader refuses an unsigned compound before it opens a database', async () => {
+  // No DATABASE_URL is needed: reaching the client would fail with a different error.
+  for (const pack of PACKS) await assert.rejects(loadPack({ ...pack, signOff: null }), NotSignedOffError);
+});
+
+test('a load that fails stops the deploy', async () => {
+  const script = fileURLToPath(new URL('./load-evidence.ts', import.meta.url));
   const env = { ...process.env, DATABASE_URL: 'postgres://nobody@127.0.0.1:1/none' };
-  await Promise.all(
-    PACKS.filter((p) => p.signOff == null).map(async (pack) => {
-      const script = fileURLToPath(new URL(`./corrections/2027-01-01-add-${pack.name}.ts`, import.meta.url));
-      await assert.rejects(
-        promisify(execFile)(process.execPath, ['--import', 'tsx', script], { env }),
-        (err: { code: number; stderr: string }) => err.code === 1 && /has not been signed off/.test(err.stderr) && err.stderr.includes(pack.name),
-      );
-    }),
+  await assert.rejects(
+    promisify(execFile)(process.execPath, ['--import', 'tsx', script], { env, timeout: 30_000 }),
+    (err: { code: number; stderr: string }) => err.code === 1 && err.stderr.trim().length > 0,
   );
+});
+
+test('the command in Render\'s Build Command still exists and loads every compound', () => {
+  // Render runs `yarn db:add-magnesium` on every deploy. Removing that name stops every deploy.
+  const { scripts } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  for (const name of ['db:add-magnesium', 'db:load-evidence']) assert.equal(scripts[name], 'tsx src/db/load-evidence.ts');
 });
 
 test('no id is used twice, across the first five compounds and every pack', () => {

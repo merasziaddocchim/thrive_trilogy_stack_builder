@@ -694,7 +694,7 @@ Parameterized, pre-approved sentence structures. Copy and code should draw from 
 - The redundancy flag above may not be used for this pair. They do not contain the same ingredient.
 - The last sentence becomes false the day a study of both is added. A test fails when that happens, and new wording then needs founder approval. Any other pair needs its own approved wording too.
 
-**Creatine (founder-approved 2027-01-01; not visible to anyone until the evidence is signed off):**
+**Creatine (founder-approved 2027-01-01; papers signed off the same day):**
 
 The condition of its trials, shown on every creatine result (Preview, report and email), in the open and never behind a tap:
 > "Most of these trials paired creatine with resistance training. Without exercise, one pooled analysis found no gain in lean mass."
