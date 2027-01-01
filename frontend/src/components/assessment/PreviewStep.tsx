@@ -13,6 +13,7 @@ import type { PreviewResponse, EvidenceTier } from '@/lib/types';
 import { Button, Card, Eyebrow, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { TierBadge } from '@/components/ui/EvidenceTier';
+import { PathwayOverlaps } from '@/components/report/PathwayOverlap';
 import { IconLayers, IconAlert, IconArrowRight } from '@/components/ui/Icon';
 import {
   TERMS,
@@ -200,9 +201,10 @@ export function PreviewStep({
       </section>
 
       {/* Overlap flags (State A shows costed overlaps). */}
-      {data.overlap_flags.length > 0 && (
+      {(data.overlap_flags.length > 0 || (data.pathway_overlaps?.length ?? 0) > 0) && (
         <section className="mt-8">
           <h2 className="text-lg font-700 text-headline">Potential overlap</h2>
+          <PathwayOverlaps overlaps={data.pathway_overlaps} />
           {data.overlap_flags.map((f) => (
             <div
               key={f.shared_ingredient}

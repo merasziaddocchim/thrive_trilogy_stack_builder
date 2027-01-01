@@ -73,6 +73,13 @@ export interface AssessmentPayload {
   };
 }
 
+/** Two different compounds that feed the same pathway. Finished, approved sentences (§9). */
+export interface PathwayOverlap {
+  heading: string;
+  body: string;
+  source_ids: string[];
+}
+
 // ---- GET /assessment/{id}/preview -------------------------------------------
 export interface RecognizedCompound {
   compound_id: string;
@@ -105,6 +112,8 @@ export interface PreviewResponse {
    * Decided by the backend, which knows which compounds are reviewed. This page does not.
    */
   blocked_by: 'review' | 'dose' | 'spend' | null;
+  /** Different compounds on one pathway. Absent from a backend older than 2027-01-01. */
+  pathway_overlaps?: PathwayOverlap[];
   recognized_compounds: RecognizedCompound[];
   evidence_tier_summary: Record<EvidenceTier, number>;
   overlap_flags: OverlapFlag[];
@@ -276,6 +285,8 @@ export interface ReportResponse {
   not_scored_note: string | null;
   /** An "avoid" interaction between two compounds in the stack. */
   safety_flag: boolean | null;
+  /** Different compounds on one pathway. Absent from a backend older than 2027-01-01. */
+  pathway_overlaps?: PathwayOverlap[];
   /** Shown when the user said they take a medication or have a condition. */
   clinician_note: { heading: string; body: string } | null;
   stop: StopRow[];

@@ -140,14 +140,18 @@ export const FIXTURE_PREVIEW_STATE_A: PreviewResponse = {
     { compound_id: 'cmp_spermidine', canonical_name: 'Spermidine', evidence_tier: 'C', outcome_mismatch_note: null },
   ],
   evidence_tier_summary: { A: 1, B: 3, C: 2, D: 0 },
-  overlap_flags: [
-    { shared_ingredient: 'NAD+ precursor (NMN + NR)', product_count: 2, approx_monthly_cost: 72 },
+  overlap_flags: [],
+  pathway_overlaps: [
+    {
+      heading: 'NMN and NR overlap',
+      body: "Your body uses both NMN and NR to make NAD+, through the same pathway (Covarrubias AJ, et al.). Together they cost you about $72 a month. Our reviewed research includes no study of the two taken together, so we can't say whether taking both does more than taking one.",
+      source_ids: ['src_covarrubias_2021'],
+    },
   ],
   spend_efficiency_index: 58,
   estimated_annual_waste: { low: 340, high: 520 },
-  // Built from CLAIMS_COMPLIANCE §9 redundancy template — no freehand text.
   headline_finding:
-    "You're taking 2 products that each contain a NAD+ precursor. Combined, you're spending approximately $72/month on overlapping sources.",
+    'We recognized 7 compounds in your stack. We have matched an evidence tier to 6 of them; the rest have not been reviewed yet.',
   dose_comparisons: [
     {
       compound: 'NMN',

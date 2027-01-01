@@ -5,7 +5,6 @@ import {
   scoreStack,
   redundantItems,
   type ScoredCompoundInput,
-  type StackInteraction,
   type ScoredItem,
   type DeliveryFormat,
 } from '../../scoring-engine/index.js';
@@ -23,6 +22,7 @@ import { tierLetter, outcomeMismatchNote } from '../../compliance/claim-template
 // The affiliate-engine is firewalled from scoring; the orchestrator (this file) is the seam that
 // composes scoring output with the affiliate Start section — affiliate never feeds the score.
 import { buildStartSection, type RecognizedForStart } from '../../affiliate-engine/index.js';
+import { findPathwayOverlaps, type EvidenceInteraction } from './pathway-overlap.js';
 // Same seam for article cross-links: the article-engine is firewalled from scoring, and this
 // orchestrator composes its output with the scored report. Articles never feed the score.
 import { buildArticleLinks, type RecognizedForArticles } from '../../article-engine/index.js';
@@ -114,7 +114,7 @@ export interface EvidenceProvider {
    */
   unreviewed(compoundIds: string[]): Promise<UnreviewedCompound[]>;
   /** Interactions among the given compounds (from interaction_records). */
-  interactions(compoundIds: string[]): Promise<StackInteraction[]>;
+  interactions(compoundIds: string[]): Promise<EvidenceInteraction[]>;
 }
 
 export interface AssessmentOutputs {
@@ -247,8 +247,9 @@ export async function assembleAssessment(
       evidenceTier: ev.evidenceTier,
       contributingSourceIds: ev.contributingSourceIds,
       // Same compound bought as two products = shared active ingredient (redundancy).
-      // NOTE/FLAG: cross-compound pathway redundancy (e.g. NMN vs NR) is not grouped here —
-      // it needs a shared-ingredient tag or the redundant_pathway interaction; future work.
+      // Two different compounds on one pathway (NMN and NR) are deliberately NOT grouped here:
+      // that would count one of them as waste, which no reviewed study supports. The overlap is
+      // stated instead. See pathway-overlap.ts.
       sharedIngredientKey: item.compoundId,
     });
     evForInput.push(ev);
@@ -256,6 +257,11 @@ export async function assembleAssessment(
   }
 
   const interactions = await provider.interactions(compoundIds);
+  // Keyed on the compounds entered, not on the ones scored: an overlap does not need a dose.
+  const pathwayOverlaps = findPathwayOverlaps(
+    interactions,
+    intake.stackItems.map((item) => ({ compoundId: item.compoundId, statedPrice: statedPrice(item) })),
+  );
   const midpoint = scoreStack(inputs, interactions);
   const usesShare = share != null && priceForInput.some((p) => p == null);
 
@@ -358,7 +364,7 @@ export async function assembleAssessment(
   const coverage = { scored: scoredCompoundIds.size, total: recognized.length + unrecognized };
 
   return {
-    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare }),
+    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare, pathwayOverlaps }),
     report: buildReport(contexts, result, startSection, articleLinks, {
       notYetReviewed,
       coverage,
@@ -367,6 +373,7 @@ export async function assembleAssessment(
       spendKnown,
       usesShare,
       safetyAnswer: intake.safetyAnswer ?? null,
+      pathwayOverlaps,
     }),
   };
 }

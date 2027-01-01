@@ -570,6 +570,15 @@ Parameterized, pre-approved sentence structures. Copy and code should draw from 
 **Redundancy flag:**
 > "You're taking {n} products that each contain {shared_ingredient}. Combined, you're spending approximately ${amount}/month on overlapping sources."
 
+**Pathway overlap, NMN + NR only (founder-approved 2027-01-01):**
+> **NMN and NR overlap**
+> "Your body uses both NMN and NR to make NAD+, through the same pathway ({source_short_name}). Together they cost you about ${amount} a month. Our reviewed research includes no study of the two taken together, so we can't say whether taking both does more than taking one."
+
+- The cost sentence is left out unless every NMN and NR product has a stated price.
+- **It must never be presented as waste, and it never changes the score or the section either compound is placed in.** No reviewed source tests the two together, so "you are paying twice" would claim more than we know. §4d keeps Stop for two products of the same compound.
+- The redundancy flag above may not be used for this pair. They do not contain the same ingredient.
+- The last sentence becomes false the day a study of both is added. A test fails when that happens, and new wording then needs founder approval. Any other pair needs its own approved wording too.
+
 **Interaction flag (informational, not a warning of harm unless severity = avoid):**
 > "{compound_a} and {compound_b} act on related pathways ({mechanism_note}, {source_short_name}). Consider discussing this combination with a physician."
 
@@ -631,6 +640,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§5b item 4 rewritten: report email built.** The email screen that stood in front of the report promised to send it and did nothing. It is gone; the report opens directly and offers an optional copy. Names MailerSend and MailerLite, and states what each receives | Founder decision, 2027-01-01 ("Build the email"). Privacy Policy text approved by the founder the same day |
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
+| 2027-01-01 | §9 gains the NMN + NR pathway-overlap finding, with its limits | Founder approval, 2027-01-01. Evidence: the reviewed `redundant_pathway` record (Covarrubias 2021) |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*
 
