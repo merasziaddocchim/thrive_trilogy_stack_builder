@@ -183,6 +183,24 @@ export const MAX_STACK_CHARS = 5000;
 /** The largest dose the backend accepts. Past it, the number is a typing mistake. */
 export const MAX_DOSE_AMOUNT = 10_000_000;
 
+/**
+ * Confirm screen: what a magnesium dose counts (CLAIMS_COMPLIANCE §4g). PENDING FOUNDER APPROVAL.
+ * Shown only once magnesium has reviewed evidence, so nobody sees it before then.
+ */
+export const elementalQuestion = (dose: string) => `Is ${dose} the magnesium itself?`;
+export const elementalUsed = (mg: number) => `We’ll use ${mg} mg of magnesium.`;
+export const ELEMENTAL_HELP =
+  'Studies count only the magnesium, not the whole compound, such as magnesium glycinate. On the label, look for the “Magnesium” line in the Supplement Facts box.';
+export const ELEMENTAL_ANSWERS = {
+  elemental: 'Yes, it’s the magnesium itself',
+  compound: 'No, it’s the whole compound',
+  unsure: 'I’m not sure',
+} as const;
+export const ELEMENTAL_AMOUNT_LABEL = 'Magnesium you take a day, in mg, from that line';
+export const ELEMENTAL_SKIP = 'No label nearby? Leave this empty. We’ll leave magnesium out of your score.';
+export const ELEMENTAL_OPEN =
+  'One question about your magnesium is still open. Answer it to have it scored, or continue again to leave it out.';
+
 /** Confirm screen: a corrected name could not be looked up. Interface copy, not a claim. */
 export const CONFIRM_LOOKUP_FAILED =
   'We couldn\'t look up the name you changed. If you continue, that item is left out of your score.';

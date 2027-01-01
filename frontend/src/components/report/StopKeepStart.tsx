@@ -9,6 +9,7 @@ import type { ArticleLink, EvidenceMeta, EvidenceTier, ReportResponse } from '@/
 import { SECTION_DESCRIPTIONS, SECTION_EMPTY_STATES } from '@/lib/constants';
 import { TierBadge, TierDisclosure } from '@/components/ui/EvidenceTier';
 import { ArticleDisclosure } from './AffiliateDisclosure';
+import { LimitNote } from './DoseNotice';
 
 // "Learn more" — an EDUCATIONAL article only (mechanism/dosing/delivery explainers). It carries
 // its own disclosure, because these articles include affiliate links (CLAIMS_COMPLIANCE §6) and
@@ -58,6 +59,7 @@ function ExpandableRow({
   learnMore,
   outcomeMismatchNote,
   studyContextNote,
+  limitNote,
   extra,
 }: {
   name: string;
@@ -75,6 +77,7 @@ function ExpandableRow({
   learnMore?: ArticleLink;
   outcomeMismatchNote: string | null;
   studyContextNote?: string | null;
+  limitNote?: EvidenceMeta['limit_note'];
   extra?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -102,6 +105,7 @@ function ExpandableRow({
 
       {/* §9: outside the expander, because "Keep" means less without it. */}
       {studyContextNote && <p className="px-4 pb-3 -mt-1 text-sm text-body">{studyContextNote}</p>}
+      <LimitNote note={limitNote} className="px-4 pb-3 -mt-1" />
 
       {/* CLAIMS_COMPLIANCE §4c: this row's Evidence Tier and dose range were established for a
           different outcome than the user chose. Rendered unconditionally with the row, not
@@ -198,6 +202,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
             studyContextNote={r.study_context_note}
+            limitNote={r.limit_note}
           />
         ))}
       </Section>
@@ -219,6 +224,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
             studyContextNote={r.study_context_note}
+            limitNote={r.limit_note}
           />
         ))}
       </Section>
@@ -239,6 +245,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
             studyContextNote={r.study_context_note}
+            limitNote={r.limit_note}
           />
         ))}
       </Section>

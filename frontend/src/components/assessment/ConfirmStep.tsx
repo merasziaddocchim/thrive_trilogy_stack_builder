@@ -13,6 +13,8 @@ import { useEffect, useState } from 'react';
 import { matchName } from '@/lib/data';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { StepShell } from './StepShell';
+import { composeDose } from './dose';
+import { ElementalQuestion } from './ElementalQuestion';
 import { Button } from '@/components/ui/primitives';
 import { IconPencil, IconTrash, IconPlus, IconAlert, IconCheck } from '@/components/ui/Icon';
 import { DELIVERY_LABELS, type AuditState } from './audit-state';
@@ -23,7 +25,7 @@ import {
   CONFIRM_NO_DOSE_BODY,
   CONFIRM_UNCERTAIN_BADGE,
   CONFIRM_LOOKUP_FAILED,
-  MAX_DOSE_AMOUNT,
+  ELEMENTAL_OPEN,
   unitInferredNote,
 } from '@/lib/constants';
 
@@ -40,20 +42,10 @@ const DOSE_UNITS: Array<{ value: string; label: string }> = [
   { value: 'iu', label: 'IU' },
 ];
 
-/**
- * A dose only exists when BOTH parts are present. No unit means no dose — never a default.
- * "1,000" is one thousand: Number() rejects it, which silently dropped the dose.
- */
-function composeDose(amount: string, unit: string): ExtractedItem['dose'] {
-  const value = Number(amount.trim().replace(/,(?=\d{3}(?!\d))/g, ''));
-  if (!(value > 0 && value <= MAX_DOSE_AMOUNT) || !unit) return null;
-  return { amount: value, unit };
-}
-
 /** The fields a dose edit changes. A dose the user typed or confirmed is no longer inferred. */
 function doseEdit(amount: string, unit: string): Partial<ExtractedItem> {
   const dose = composeDose(amount, unit);
-  return { dose, doseState: dose ? 'explicit' : 'missing', userEdited: true };
+  return { dose, doseState: dose ? 'explicit' : 'missing', doseBasis: null, userEdited: true };
 }
 
 /**
@@ -77,6 +69,8 @@ function applyMatch(item: ExtractedItem, found: ExtractedItem): ExtractedItem {
     compoundId: found.compoundId,
     confidence: found.confidence,
     needsMatch: false,
+    asksElemental: found.asksElemental,
+    doseBasis: null,
     ...(item.doseState === 'explicit' ? {} : { dose: found.dose, doseState: found.doseState }),
   };
 }
@@ -214,6 +208,8 @@ function ItemRow({
                       compoundId: null,
                       confidence: 'unmatched',
                       needsMatch: true,
+                      asksElemental: false,
+                      doseBasis: null,
                       userEdited: true,
                     })
                   }
@@ -304,6 +300,7 @@ function ItemRow({
           </button>
         </div>
       </div>
+      {!editing && <ElementalQuestion item={item} onChange={onChange} />}
     </li>
   );
 }
@@ -322,6 +319,7 @@ export function ConfirmStep({
   const [items, setItems] = useState<ExtractedItem[]>(state.extracted);
   const [checking, setChecking] = useState(false);
   const [lookupFailed, setLookupFailed] = useState(false);
+  const [reminded, setReminded] = useState(false);
 
   // Saved from an effect, not alongside each setItems: a lookup finishes after other edits may
   // have been made, so every update is applied to the latest list rather than a captured one.
@@ -331,6 +329,9 @@ export function ConfirmStep({
     setItems((list) => list.map((i) => (i.clientId === next.clientId ? next : i)));
 
   const isPending = (i: ExtractedItem) => Boolean(i.needsMatch && i.canonicalName?.trim());
+
+  /** Asked what the dose counts, and not answered. "Not sure" is an answer. */
+  const isOpenQuestion = (i: ExtractedItem) => Boolean(i.asksElemental && i.dose && !i.doseBasis);
 
   /** Look one item up and show the result, unless its name changed again in the meantime. */
   const lookUp = async (item: ExtractedItem): Promise<ExtractedItem | null> => {
@@ -367,6 +368,11 @@ export function ConfirmStep({
       const result = await lookUpPending();
       if (!result.allSure) return;
       list = result.list;
+    }
+    // Same once-only stop for an open magnesium question. Continuing again leaves it out.
+    if (!reminded && list.some(isOpenQuestion)) {
+      setReminded(true);
+      return;
     }
     // Saved explicitly: leaving unmounts this screen, and the effect above may not run again.
     patch({ extracted: list, reviewedExtraction: true });
@@ -431,6 +437,12 @@ export function ConfirmStep({
       >
         <IconPlus className="h-4 w-4" /> Add something we missed
       </button>
+
+      {reminded && items.some(isOpenQuestion) && (
+        <p role="alert" className="mt-4 text-sm font-600 text-headline">
+          {ELEMENTAL_OPEN}
+        </p>
+      )}
 
       {lookupFailed && (
         <div role="alert" className="mt-4 text-sm font-600 text-stop">

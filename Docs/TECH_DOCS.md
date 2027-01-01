@@ -111,6 +111,7 @@ V1 uses a single free-text field (not structured product entry) for initial stac
 - **Numbers (2026-12-31):** a comma inside a grouped number ("1,000 mg") is a thousands separator, not a segment break. It used to split the line and leave a dose of 0. A number that belongs to a name written apart from it ("Omega-3", "KSM-66", "vitamin b 12") is never read as the dose. A dose of 0 is a missing dose. `rawText` always keeps exactly what the user typed.
 - **Matching (2026-12-31):** a guess that covers only part of a label is `low` confidence, never `high`, so it is confirmed by the user. Vitamin and code names are compared by their code, so B3 can never match D3. `NOT_IN_REGISTRY` in `matcher.ts` lists common names that closely resemble a registry compound but are a different substance (nicotinamide is not NMN); they come back unmatched. **When a compound is added to the registry, remove it from that list** — a test fails if a name is in both.
 - **Corrections are matched again (2026-12-31):** editing a name on the Confirm screen clears the old `compound_id` and re-runs the lookup. A failed lookup leaves the item unmatched and says so. It never falls back to sample data.
+- **Mineral doses (2027-01-01, `CLAIMS_COMPLIANCE.md` §4g):** `POST /intake` marks an item `asksElemental` when it is a listed mineral (`src/compliance/elemental-dose.ts`, magnesium only) that has a scoring parameter. The Confirm screen then asks, and `POST /assessment` takes `dose_basis: elemental|compound|unsure|null` per item. Anything but `elemental` leaves that item unscored and sets `dose_notice`. No migration: the answer is stored in the session JSON.
 - **A failed `POST /intake` is an error, not a sample (2027-01-01):** the capture screen keeps what the user typed and asks them to try again. It used to show the sample stack as "what we found", with no notice. Sample data appears only when no backend is configured (a preview build), and the Confirm screen then says so. Preview and Report already worked this way.
 
 **Compliance note:** disclosure is owned by `CLAIMS_COMPLIANCE.md` §7 — never "AI-verified" or similar overclaim, only a plain factual description of what happens. **While the heuristic extractor is the default, user-facing copy must not describe intake as "AI" at all** (§7's AI-washing rule cuts both ways; the confirmed fact lives in `CLAIMS_COMPLIANCE.md` §5b item 2, which also gates enabling any LLM extractor on updating the Privacy Policy *first*).
@@ -329,6 +330,7 @@ GET /assessment/{id}/report    (opens directly from the Preview; no email needed
       not_scored_note: string|null,            # the reason, present only when the score is null
       safety_flag: boolean|null,               # an "avoid" interaction between two compounds
       pathway_overlaps: [{heading, body, source_ids[]}],   # also on the Preview; information only
+      dose_notice: {heading, body}|null,       # also on the Preview; a mineral left out (§4g)
       clinician_note: {heading, body}|null,    # the user answered "yes" to the medication question
       stop: [{compound, reason, evidence_tier, source_ids[], est_monthly_waste|null}],
       adjust: [{compound, reason, evidence_tier, source_ids[], monthly_cost|null}],
@@ -343,7 +345,7 @@ GET /assessment/{id}/report    (opens directly from the Preview; no email needed
         learn_more: {compound_id: {title, href}} } }                            # educational
   # plus email_options: {copy: bool, updates: bool} — what this backend is set up to send.
   # stop/adjust/keep rows also carry sources: [{label, url|null}], which is what users see
-  # (CLAIMS_COMPLIANCE §5). source_ids stays for the claim guard and is not displayed.
+  # (CLAIMS_COMPLIANCE §5), and limit_note: {text, source}|null (§4g). source_ids stays for the claim guard and is not displayed.
   # every object in stop/adjust/keep/start MUST include evidence_tier + source_ids — enforced
   # per §4; API layer rejects/logs any internally-generated object missing these fields
   # stop/keep rows may also carry an optional `learn_more` educational link (never a roundup).

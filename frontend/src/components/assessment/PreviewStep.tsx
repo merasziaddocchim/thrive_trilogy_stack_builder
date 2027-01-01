@@ -14,6 +14,7 @@ import { Button, Card, Eyebrow, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { TierBadge } from '@/components/ui/EvidenceTier';
 import { PathwayOverlaps } from '@/components/report/PathwayOverlap';
+import { DoseNotice, LimitNote } from '@/components/report/DoseNotice';
 import { IconLayers, IconAlert, IconArrowRight } from '@/components/ui/Icon';
 import {
   TERMS,
@@ -173,6 +174,8 @@ export function PreviewStep({
         {data.headline_finding}
       </p>
 
+      <DoseNotice notice={data.dose_notice} />
+
       {/* Recognized compounds + tier summary — shown in BOTH states. */}
       <section className="mt-8">
         <h2 className="text-lg font-700 text-headline">Recognized compounds</h2>
@@ -247,6 +250,7 @@ export function PreviewStep({
                 {d.study_context_note && (
                   <p className="mt-1.5 text-sm text-body">{d.study_context_note}</p>
                 )}
+                <LimitNote note={d.limit_note} className="mt-1.5" />
               </li>
             ))}
           </ul>

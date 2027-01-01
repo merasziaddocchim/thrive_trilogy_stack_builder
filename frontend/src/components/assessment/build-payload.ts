@@ -16,6 +16,7 @@ export function buildAssessmentPayload(state: AuditState): AssessmentPayload {
         dose: i.dose,
         delivery_format: i.deliveryFormat,
         monthly_price: i.monthlyPrice,
+        dose_basis: i.asksElemental ? i.doseBasis ?? null : null,
       })),
     user_profile: {
       // The TAG, not the label. Sending 'Healthy aging' here is what made every

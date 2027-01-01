@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { parseIntake, describeParser } from '../../intake-parser/index.js';
-import { loadCompoundRefs } from '../services/repository.js';
+import { loadCompoundRefs, scoredElementalIds } from '../services/repository.js';
 import { MAX_INTAKE_CHARS } from '../../shared/input-limits.js';
 
 // Intake parsing endpoint (TECH_DOCS §1a). Feeds the frontend "Confirm What We Found" screen
@@ -23,7 +23,12 @@ intakeRouter.post('/', async (req, res) => {
     // an LlmExtractor with a configured `complete()` — a provider integration left to config
     // (FLAGGED: model/provider not specified in the governing docs).
     const items = await parseIntake(parsed.data.text, compounds);
-    return res.json({ items, notice: describeParser() });
+    const asks = await scoredElementalIds(items.map((i) => i.compoundId));
+    return res.json({
+      // §4g: the Confirm screen asks what a mineral dose counts, only where the answer is used.
+      items: items.map((i) => ({ ...i, asksElemental: i.compoundId != null && asks.has(i.compoundId) })),
+      notice: describeParser(),
+    });
   } catch {
     return res.status(503).json({ error: 'intake_unavailable' });
   }

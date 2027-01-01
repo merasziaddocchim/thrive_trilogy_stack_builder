@@ -18,7 +18,8 @@ import {
   type RecognizedCompound,
   type ReportResponse,
 } from './report-builder.js';
-import { tierLetter, outcomeMismatchNote } from '../../compliance/claim-templates.js';
+import { tierLetter, outcomeMismatchNote, elementalDoseUnknownNote } from '../../compliance/claim-templates.js';
+import { elementalDose, limitNote, type DoseBasis } from '../../compliance/elemental-dose.js';
 import type { SourceLink } from '../../compliance/source-links.js';
 // The affiliate-engine is firewalled from scoring; the orchestrator (this file) is the seam that
 // composes scoring output with the affiliate Start section — affiliate never feeds the score.
@@ -35,6 +36,8 @@ export interface StoredStackItem {
   labelDoseMg: number | null;
   deliveryFormat: DeliveryFormat | null;
   pricePaid: number | null;
+  /** §4g: what the dose counts, for minerals only. Absent on sessions saved before 2027-01-01. */
+  doseBasis?: DoseBasis | null;
 }
 
 /** The Safety screen's answer. The app never asks which medication or condition. */
@@ -232,10 +235,16 @@ export async function assembleAssessment(
   const evForInput: ResolvedEvidence[] = [];
   const priceForInput: Array<number | null> = [];
   const share = unpricedShare(intake);
+  const unclearDose = new Set<string>();
   for (const item of intake.stackItems) {
     if (!item.compoundId || item.labelDoseMg == null) continue;
     const ev = evidence.get(item.compoundId);
     if (!ev) continue;
+    // §4g: a mineral dose counts only once the user has said it is the mineral itself.
+    if (elementalDose(item.compoundId) && item.doseBasis !== 'elemental') {
+      unclearDose.add(item.compoundId);
+      continue;
+    }
     inputs.push({
       compoundId: item.compoundId,
       canonicalName: ev.canonicalName,
@@ -290,6 +299,13 @@ export async function assembleAssessment(
   const scored: ScoredItem[] = inputs.map((item, i) => ({ item, sub: result.subScores[i] }));
   const redundant = redundantItems(scored);
 
+  // A published limit covers everything taken together, so products of one mineral are added up.
+  const totalMg = (id: string) => inputs.reduce((sum, x) => sum + (x.compoundId === id ? x.labelDoseMg : 0), 0);
+  const [unclearId] = unclearDose;
+  const doseNotice = unclearId
+    ? elementalDoseUnknownNote({ mineral: elementalDose(unclearId)!.mineral, partly: totalMg(unclearId) > 0 })
+    : null;
+
   const contexts: CompoundContext[] = scored.map((s, i) => {
     const ev = evForInput[i];
     return {
@@ -302,6 +318,10 @@ export async function assembleAssessment(
       reviewerName: ev.reviewerName,
       sourceShortName: ev.sourceShortName,
       sources: ev.sources ?? [],
+      // Once per mineral: on the copy §4d keeps, not on the duplicates it stops.
+      limitNote: redundant.has(s)
+        ? null
+        : limitNote(s.item.compoundId, totalMg(s.item.compoundId), unclearDose.has(s.item.compoundId)),
       percentDelta: percentDelta(s.sub.effectiveDoseMg, s.item.rangeLowMg, s.item.rangeHighMg),
       outcomeMismatchNote: mismatchFor(ev),
       directionOfEvidence: ev.directionOfEvidence,
@@ -368,7 +388,7 @@ export async function assembleAssessment(
   const coverage = { scored: scoredCompoundIds.size, total: recognized.length + unrecognized };
 
   return {
-    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare, pathwayOverlaps }),
+    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare, pathwayOverlaps, doseNotice }),
     report: buildReport(contexts, result, startSection, articleLinks, {
       notYetReviewed,
       coverage,
@@ -378,6 +398,7 @@ export async function assembleAssessment(
       usesShare,
       safetyAnswer: intake.safetyAnswer ?? null,
       pathwayOverlaps,
+      doseNotice,
     }),
   };
 }

@@ -41,7 +41,7 @@ type Finding = ReportResponse['stop'][number] | ReportResponse['adjust'][number]
 function row(f: Finding, sentence: string, cost: string | null): Row {
   return {
     title: f.compound,
-    lines: [sentence, ...(f.study_context_note ? [f.study_context_note] : []), ...(cost ? [cost] : [])],
+    lines: [sentence, ...[f.study_context_note, f.limit_note?.text].filter((x): x is string => !!x), ...(cost ? [cost] : [])],
     // CLAIMS §9: the tier is never shown without its rationale, date and reviewer. On the page
     // these sit behind a tap; an email has nothing to tap, so they are printed.
     // The outcome note comes first: its approved wording says the Evidence Tier is "below".
@@ -77,6 +77,7 @@ function blocks(r: ReportResponse, reportUrl: string): Block[] {
     for (const note of [r.coverage_note, r.spend_share_note]) if (note) out.push({ kind: 'p', text: note });
   }
 
+  if (r.dose_notice) out.push({ kind: 'heading', text: r.dose_notice.heading }, { kind: 'p', text: r.dose_notice.body });
   for (const o of r.pathway_overlaps) {
     out.push({ kind: 'heading', text: o.heading }, { kind: 'p', text: o.body });
   }

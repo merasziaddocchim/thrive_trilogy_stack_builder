@@ -36,6 +36,7 @@ import {
 import { routeFinding, type FindingSection } from '../../compliance/finding-routing.js';
 import { studyContextNote } from '../../compliance/study-context.js';
 import type { SourceLink } from '../../compliance/source-links.js';
+import type { LimitNote } from '../../compliance/elemental-dose.js';
 import { EVIDENCE_CEILINGS } from '../../scoring-engine/constants.js';
 import type { ScoredCompoundInput, CompoundSubScore, StackScoreResult } from '../../scoring-engine/index.js';
 import type { EvidenceDirection } from '../../db/schema.js';
@@ -55,6 +56,11 @@ import type { PathwayOverlap } from './pathway-overlap.js';
 // written as 100, so a future ceiling change cannot silently make "evidence caps this" false.
 const MAX_EVIDENCE_CEILING = Math.max(...Object.values(EVIDENCE_CEILINGS));
 
+export interface DoseNotice {
+  heading: string;
+  body: string;
+}
+
 export interface CompoundContext {
   input: ScoredCompoundInput;
   sub: CompoundSubScore;
@@ -70,6 +76,8 @@ export interface CompoundContext {
   reviewerName: string;
   sourceShortName: string;
   sources: SourceLink[];
+  /** §4g, or null when the total is within the limit or the compound has none. */
+  limitNote: LimitNote | null;
   /** Signed % of effective dose vs studied range (negative = below). 0 when within/unknown. */
   percentDelta: number;
   /**
@@ -150,6 +158,8 @@ export interface PreviewResponse {
   overlap_flags: Array<{ shared_ingredient: string; product_count: number; approx_monthly_cost: number | null }>;
   /** Different compounds on one pathway (§9). Information only: never in the score or waste. */
   pathway_overlaps: PathwayOverlap[];
+  /** §4g: a mineral left out because we do not know what its dose counts. */
+  dose_notice: DoseNotice | null;
   spend_efficiency_index: number | null;
   /**
    * CLAIMS_COMPLIANCE §4f: why the score is what it is, keyed on the constraint that actually
@@ -180,6 +190,8 @@ export interface PreviewResponse {
     outcome_mismatch_note: string | null;
     /** §9: a condition of the trials the reader needs, or null for most compounds. */
     study_context_note: string | null;
+    /** §4g: the total is above a published upper limit for supplements. */
+    limit_note: LimitNote | null;
   }>;
 }
 
@@ -232,6 +244,7 @@ export function buildPreview(
     coverage: { scored: number; total: number };
     usesShare: boolean;
     pathwayOverlaps: PathwayOverlap[];
+    doseNotice: DoseNotice | null;
   },
 ): PreviewResponse {
   const sufficient = opts.blockedBy == null;
@@ -254,6 +267,7 @@ export function buildPreview(
           source_short_name: c.sourceShortName,
           outcome_mismatch_note: c.outcomeMismatchNote,
           study_context_note: studyContextNote(c.input.compoundId),
+          limit_note: c.limitNote,
         }))
     : [];
 
@@ -300,6 +314,7 @@ export function buildPreview(
       approx_monthly_cost: o.approxMonthlyCost,
     })),
     pathway_overlaps: opts.pathwayOverlaps,
+    dose_notice: opts.doseNotice,
     spend_efficiency_index: sufficient ? result.compositeScore : null,
     interpretation_note: sufficient ? scoreInterpretation(scoreConstraints(contexts)) : null,
     // §4e. Null whenever the score already covers everything, so the sentence never appears on
@@ -328,6 +343,8 @@ interface EvidenceMeta {
   outcome_mismatch_note: string | null;
   /** §9: a condition of the trials the reader needs, or null for most compounds. */
   study_context_note: string | null;
+  /** §4g: the total is above a published upper limit for supplements. */
+  limit_note: LimitNote | null;
 }
 
 /** Educational "further reading" link on a Stop/Keep row. Never a roundup (CLAIMS §6). */
@@ -347,6 +364,8 @@ export interface ReportResponse {
   clinician_note: { heading: string; body: string } | null;
   /** Different compounds on one pathway (§9). Information only: never in the score or waste. */
   pathway_overlaps: PathwayOverlap[];
+  /** §4g: a mineral left out because we do not know what its dose counts. */
+  dose_notice: DoseNotice | null;
   /** `est_monthly_waste` is null when the user gave no price for that item. */
   stop: Array<EvidenceMeta & LearnMore & { compound: string; reason: string; est_monthly_waste: number | null }>;
   /**
@@ -409,6 +428,7 @@ function meta(c: CompoundContext): EvidenceMeta {
     sources: c.sources,
     outcome_mismatch_note: c.outcomeMismatchNote,
     study_context_note: studyContextNote(c.input.compoundId),
+    limit_note: c.limitNote,
   };
   // CLAIMS §4 hard gate: refuse to emit a claim object missing tier or sources.
   assertClaimCompliant({ evidenceTier: c.input.evidenceTier, sourceIds: c.input.contributingSourceIds }, c.input.canonicalName);
@@ -472,6 +492,7 @@ export function buildReport(
     usesShare: boolean;
     safetyAnswer: SafetyAnswer | null;
     pathwayOverlaps: PathwayOverlap[];
+    doseNotice: DoseNotice | null;
   },
 ): ReportResponse {
   const anythingScored = contexts.length > 0;
@@ -543,6 +564,7 @@ export function buildReport(
       : nothingScoredNote({ recognized: opts.recognizedCount, reviewed: opts.reviewedCount }),
     safety_flag: result.safetyFlag,
     pathway_overlaps: opts.pathwayOverlaps,
+    dose_notice: opts.doseNotice,
     // Only for "yes". "Prefer not to say" and "no" are covered by the disclaimer at the top of
     // every report, which already sends anyone with a medication or condition to a physician.
     clinician_note: opts.safetyAnswer === 'yes' ? clinicianNote() : null,

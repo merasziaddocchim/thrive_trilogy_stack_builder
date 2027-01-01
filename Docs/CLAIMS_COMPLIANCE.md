@@ -409,6 +409,54 @@ The interpretation sentence accompanies the Spend Efficiency Index on every
 surface that presents it. A score shown without it leaves the reader to supply
 their own explanation for a number that does not explain itself.
 
+## 4g. Mineral doses: the mineral or the whole compound (2027-01-01, wording PENDING founder approval)
+
+Magnesium trials report elemental magnesium. Pure magnesium glycinate is about
+14% magnesium, so the same "1000 mg" can mean 1000 mg or about 141 mg. The
+entry does not say which.
+
+- Where a mineral has reviewed evidence, the Confirm screen asks what the dose
+  counts. Only "the mineral itself" may be compared with a studied range or
+  scored. No answer counts as not confirmed.
+- **Nothing is converted.** A percentage would be a guess: labels name blends,
+  hydrates and mixtures. US labels must give the mineral's own weight in the
+  Supplement Facts box (21 CFR 101.36), so the user is sent there.
+- A mineral left out for this reason is named, with the reason, on the Preview,
+  the report and the emailed copy. It is not a finding and is not styled as one.
+- Above the US upper limit for supplements, the row says so and links the
+  source. Products of one mineral are added up first. The note changes no score
+  and no section, and never tells anyone what to take (§4d).
+- This covers magnesium only. Zinc needs the same before it gets any evidence.
+- While magnesium has no evidence in the database, none of this is visible.
+
+**On the Confirm screen:**
+> **Is 400 mg the magnesium itself?**
+> Studies count only the magnesium, not the whole compound, such as magnesium glycinate. On the label, look for the “Magnesium” line in the Supplement Facts box.
+> - Yes, it’s the magnesium itself
+> - No, it’s the whole compound
+> - I’m not sure
+
+After "No" or "I'm not sure", a box for the number:
+> Magnesium you take a day, in mg, from that line
+> No label nearby? Leave this empty. We’ll leave magnesium out of your score.
+
+Once a number is typed, the last line becomes:
+> We’ll use 340 mg of magnesium.
+
+Once, if the question is skipped:
+> One question about your magnesium is still open. Answer it to have it scored, or continue again to leave it out.
+
+**When it was left out:**
+> **We left magnesium out of your score**
+> "Studies count only the magnesium in a supplement, and we don't know whether your dose does. Look for the "Magnesium" line in the Supplement Facts box on the label, then run the audit again with that amount."
+
+(With one product counted and another not, the heading says "some of your magnesium".)
+
+**Above the limit:**
+> "Your supplements add up to 400 mg of magnesium. That is above 350 mg, the US daily upper limit for magnesium from supplements and medicines. Going over it can cause diarrhea, nausea and cramping. The limit does not apply to magnesium a physician told you to take."
+
+(Source linked beside it: NIH Office of Dietary Supplements. "At least" is added when one product could not be counted.)
+
 ## 5. DSHEA / FDA structure-function boundary
 
 Source: 21 U.S.C. § 343(r)(6); 21 CFR 101.93(f)–(g); FDA Small Entity Compliance Guide on Structure/Function Claims.
@@ -664,6 +712,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
+| 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording **pending** | Magnesium preparation, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |
 | 2027-01-01 | §5: papers in a report are named by authors, journal and year with a link, never by title | Sources fix, 2027-01-01. Reports had shown internal ID codes and a registry page that does not exist |
 | 2027-01-01 | §9 gains the creatine training sentence and two tier rationales. The first approved version of the sentence said "These trials"; corrected to "Most of these trials" the same day, before anyone saw it | Founder approval, 2027-01-01. Kazeminasab 2025 |
 | 2027-01-01 | §9 gains the NMN + NR pathway-overlap finding, with its limits | Founder approval, 2027-01-01. Evidence: the reviewed `redundant_pathway` record (Covarrubias 2021) |
