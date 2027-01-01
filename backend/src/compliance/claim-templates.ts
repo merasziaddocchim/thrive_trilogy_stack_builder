@@ -166,7 +166,8 @@ export function magnesiumContextNote(): string {
 }
 
 /**
- * "No added benefit found" (§4h). PENDING FOUNDER APPROVAL; nobody can see any of it before
+ * "No added benefit found" (§4h). Founder-approved copy (2027-01-01), inserted verbatim. Do not
+ * reword, here or in the vitamin D3 texts below. Nobody can see any of it before
  * db/vitamin-d3-evidence.ts is signed off.
  */
 export const NO_EFFECT_HEADING = 'No added benefit found';
@@ -197,7 +198,7 @@ export function vitaminDNoEffect() {
   };
 }
 
-/** Above the US upper limit for vitamin D, which counts food as well (§4h). PENDING FOUNDER APPROVAL. */
+/** Above the US upper limit for vitamin D, which counts food as well (§4h). Founder-approved copy (2027-01-01). Do not reword. */
 export function vitaminDLimitNote(params: { totalIu: number; limitIu: number; atLeast: boolean }): string {
   return (
     `Your supplements add up to ${params.atLeast ? 'at least ' : ''}${params.totalIu} IU of vitamin D. ` +
