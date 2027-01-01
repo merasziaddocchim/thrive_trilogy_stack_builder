@@ -231,7 +231,7 @@ export interface StartRow extends EvidenceMeta {
   reason: string;
   /** Affiliate link is optional; when present the UI MUST render per-link disclosure. */
   affiliate_link?: { href: string; label: string } | null;
-  /** Educational article link — no disclosure needed (CLAIMS_COMPLIANCE §6). */
+  /** Educational article link — rendered with its disclosure (CLAIMS_COMPLIANCE §6). */
   educational_link?: { href: string; label: string } | null;
 }
 

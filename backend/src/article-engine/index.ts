@@ -2,7 +2,7 @@
 // to surface for a given stack, split by the compliance boundary that governs WHERE each kind
 // may appear (CLAIMS_COMPLIANCE §6 extension; BRAND_GUIDELINES §8):
 //
-//   educational → Stop/Keep rows, Evidence Tier content, "Related reading". No disclosure.
+//   educational → Stop/Keep rows, Evidence Tier content, "Related reading". Disclosed there.
 //   roundup     → Start section ONLY. Per-link disclosure, same treatment as an affiliate link.
 //   hub pages   → general placement only, never a per-compound Report slot.
 //
@@ -35,7 +35,7 @@ export interface ArticleGroup {
 }
 
 export interface ArticleLinks {
-  /** Educational, per compound. Safe anywhere in the Report (no disclosure). */
+  /** Educational, per compound. May appear anywhere in the Report, with its disclosure. */
   related_reading: ArticleGroup[];
   /** Roundups, per compound. START SECTION ONLY — per-link disclosure required. */
   start_roundups: ArticleGroup[];

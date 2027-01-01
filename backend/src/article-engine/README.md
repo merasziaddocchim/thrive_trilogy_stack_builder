@@ -16,9 +16,9 @@ may legally appear (CLAIMS_COMPLIANCE §6 extension):
 
 | Kind | May appear | Disclosure |
 |---|---|---|
-| **Educational** — explains a mechanism, dose, or delivery format; recommends no purchasable product | Anywhere, incl. Stop/Keep rows and Evidence Tier content | None — functionally a citation |
+| **Educational** — explains a mechanism, dose, or delivery format. Carries affiliate links | Anywhere, incl. Stop/Keep rows and Evidence Tier content | Beside each "Learn more" link, and once at the head of the Related reading list (§6) |
 | **Roundup** — ranks/recommends purchasable products and is itself affiliate-monetized. **Includes single-brand reviews** (founder decision) | **Start section only** | Per-link, same treatment as an affiliate link |
-| **Hub pages** — pillar pages | General placement only, never a per-compound Report slot | None |
+| **Hub pages** — pillar pages | General placement only, never a per-compound Report slot | Covered by the Related reading list's disclosure |
 
 Moving an article between `EDUCATIONAL` and `ROUNDUP` in `catalog.ts` changes where
 it may appear. Record the founder decision in `Docs/article-linking-structured.md`

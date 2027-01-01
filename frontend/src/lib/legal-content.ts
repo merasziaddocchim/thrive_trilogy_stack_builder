@@ -80,9 +80,9 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
         ],
       },
       {
-        heading: 'Educational links are different',
+        heading: 'Links to our own articles',
         paragraphs: [
-          'Links to educational or mechanism articles on thrivetrilogy.com (dosing protocols, bioavailability guides) are functionally citations, not product recommendations, and carry no commission. These may appear anywhere in a report without a paid-link disclosure.',
+          'A report also links to our own educational articles on thrivetrilogy.com, such as dosing protocols and bioavailability guides. Nobody pays us for those links, but the articles themselves include affiliate links to products, and we can earn a commission if you buy through them. These articles may appear anywhere in a report, and the report says this beside them.',
         ],
       },
     ],

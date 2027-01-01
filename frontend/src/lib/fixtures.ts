@@ -246,7 +246,7 @@ export const FIXTURE_REPORT: ReportResponse = {
       last_reviewed: REV_DATE,
       reviewer_name: REV,
       source_ids: ['src_resveratrol_bioavail', 'src_resveratrol_cohort'],
-      learn_more: { title: 'The Resveratrol Paradox: Why You Are Excreting 99% of Your Longevity Supplement', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
+      learn_more: { title: 'Resveratrol Bioavailability: Why So Little Reaches Your Blood Unchanged', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
     },
   ],
   keep: [
@@ -274,7 +274,7 @@ export const FIXTURE_REPORT: ReportResponse = {
       last_reviewed: REV_DATE,
       reviewer_name: REV,
       source_ids: ['src_tmg_rct'],
-      learn_more: { title: 'TMG vs Methylfolate: Molecular Side-by-Side Matrix', href: `${BLOG}/tmg-vs-methylfolate/` },
+      learn_more: { title: 'TMG vs Methylfolate: Which Lowers Homocysteine Better?', href: `${BLOG}/tmg-vs-methylfolate/` },
     },
   ],
   // Legacy per-compound start rows are superseded by start_section (below).
@@ -352,7 +352,7 @@ export const FIXTURE_REPORT: ReportResponse = {
         compound: 'NR (Nicotinamide Riboside)',
         articles: [
           { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: `${BLOG}/nmn-vs-nr-nad-precursor/` },
-          { title: 'The Salvage Pathway: Why Your Body Recycles NAD+', href: `${BLOG}/nad-salvage-pathway/` },
+          { title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+', href: `${BLOG}/nad-salvage-pathway/` },
           { title: 'NAD+ and Longevity: What This Molecule Actually Does to Your Cells', href: `${BLOG}/nad-longevity-molecule/` },
         ],
       },
@@ -360,7 +360,7 @@ export const FIXTURE_REPORT: ReportResponse = {
         compound_id: 'cmp_resveratrol',
         compound: 'Resveratrol',
         articles: [
-          { title: 'The Resveratrol Paradox: Why You Are Excreting 99% of Your Longevity Supplement', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
+          { title: 'Resveratrol Bioavailability: Why So Little Reaches Your Blood Unchanged', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
         ],
       },
       {
@@ -368,17 +368,17 @@ export const FIXTURE_REPORT: ReportResponse = {
         compound: 'Berberine',
         articles: [
           { title: 'Berberine vs Metformin: 5 Critical Differences a Chemist Actually Cares About', href: `${BLOG}/berberine-vs-metformin/` },
-          { title: 'Why Your Berberine Isn\u2019t Working \u2014 And What Dihydroberberine Actually Does', href: `${BLOG}/dihydroberberine-vs-berberine/` },
+          { title: 'Dihydroberberine vs Berberine: What One Human Trial Actually Showed', href: `${BLOG}/dihydroberberine-vs-berberine/` },
         ],
       },
       {
         compound_id: 'cmp_tmg',
         compound: 'TMG (Trimethylglycine)',
         articles: [
-          { title: 'TMG vs Methylfolate: Molecular Side-by-Side Matrix', href: `${BLOG}/tmg-vs-methylfolate/` },
-          { title: 'Methylation Supplements: The Biochemist\u2019s Complete Guide', href: `${BLOG}/methylation-supplements-guide/` },
-          { title: 'TMG and Methylation: Why You Need It With NMN', href: `${BLOG}/tmg-supplement-methylation-nmn/` },
-          { title: 'MTHFR Supplement Protocol: Chemist\u2019s Quick Verdict', href: `${BLOG}/mthfr-supplement-protocol/` },
+          { title: 'TMG vs Methylfolate: Which Lowers Homocysteine Better?', href: `${BLOG}/tmg-vs-methylfolate/` },
+          { title: 'Methylation Supplements: Who Needs Them and What the Trials Show', href: `${BLOG}/methylation-supplements-guide/` },
+          { title: 'TMG and Methylation: Do You Need TMG With NMN?', href: `${BLOG}/tmg-supplement-methylation-nmn/` },
+          { title: 'MTHFR Supplement Protocol: What Each Genotype Needs', href: `${BLOG}/mthfr-supplement-protocol/` },
         ],
       },
     ],
@@ -410,21 +410,21 @@ export const FIXTURE_REPORT: ReportResponse = {
         compound: 'TMG (Trimethylglycine)',
         articles: [
           { title: 'Best TMG Supplement 2026', href: `${BLOG}/best-tmg-supplement-2026/` },
-          { title: 'Best Methylation Supplement Stack 2026', href: `${BLOG}/best-methylation-supplement-2026/` },
+          { title: 'Best Methylation Supplement 2026', href: `${BLOG}/best-methylation-supplement-2026/` },
         ],
       },
     ],
     hubs: [
-      { title: 'NAD+ Precursors: The Biochemist\u2019s Complete Guide', href: `${BLOG}/nad-precursors/`, relevance: 'NMN + NR' },
-      { title: 'Methylation Supplements: The Biochemist\u2019s Analysis', href: `${BLOG}/methylation/`, relevance: 'TMG' },
-      { title: 'Longevity Compounds: Molecular Analysis by a Chemist', href: `${BLOG}/longevity-compounds/`, relevance: 'General' },
+      { title: 'NAD+ Precursors: A Chemist’s Complete Guide', href: `${BLOG}/nad-precursors/`, relevance: 'NMN + NR' },
+      { title: 'Methylation Supplements: A Chemist’s Guide to Folate, B12 and TMG', href: `${BLOG}/methylation/`, relevance: 'TMG' },
+      { title: 'Longevity Compounds: What the Human Evidence Says', href: `${BLOG}/longevity-compounds/`, relevance: 'General' },
       { title: 'Supplement Delivery Systems: Bioavailability Decoded', href: `${BLOG}/delivery-systems/`, relevance: 'General' },
     ],
     learn_more: {
       cmp_nr: { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: `${BLOG}/nmn-vs-nr-nad-precursor/` },
-      cmp_resveratrol: { title: 'The Resveratrol Paradox: Why You Are Excreting 99% of Your Longevity Supplement', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
+      cmp_resveratrol: { title: 'Resveratrol Bioavailability: Why So Little Reaches Your Blood Unchanged', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
       cmp_berberine: { title: 'Berberine vs Metformin: 5 Critical Differences a Chemist Actually Cares About', href: `${BLOG}/berberine-vs-metformin/` },
-      cmp_tmg: { title: 'TMG vs Methylfolate: Molecular Side-by-Side Matrix', href: `${BLOG}/tmg-vs-methylfolate/` },
+      cmp_tmg: { title: 'TMG vs Methylfolate: Which Lowers Homocysteine Better?', href: `${BLOG}/tmg-vs-methylfolate/` },
     },
   },
   // §4e: a plain list, no tier, no cost, no purchase link. Present in the fixture so the

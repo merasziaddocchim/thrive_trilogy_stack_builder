@@ -27,3 +27,21 @@ export function ContentLinkDisclosure() {
     </span>
   );
 }
+
+// Disclosure for links to our EDUCATIONAL articles (CLAIMS_COMPLIANCE §6, 2027-01-01). They were
+// treated as plain citations and the report said they "recommend no product", but every one of
+// them carries affiliate links. Not the roundup sentence: these explain a mechanism or a dose
+// and link to products, rather than being written to recommend them.
+// One sentence, two forms: beside a single link, and above the Related reading list.
+// Wording PENDING FOUNDER SIGN-OFF (§11.3), written 2027-01-01.
+export function ArticleDisclosure() {
+  return (
+    <span className="text-sm text-muted">
+      {' '}
+      This is our own article, and it includes links to products that can earn us a commission.
+    </span>
+  );
+}
+
+export const ARTICLE_LIST_DISCLOSURE =
+  'These are our own articles, and they include links to products that can earn us a commission.';

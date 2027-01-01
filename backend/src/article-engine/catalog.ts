@@ -1,5 +1,6 @@
 // Founder-reviewed article mapping — the SINGLE source of truth for Report article links,
-// transcribed verbatim from Docs/article-linking-structured.md. Do NOT re-derive this mapping
+// transcribed verbatim from Docs/article-linking-structured.md. Titles match the live articles as
+// of 2027-01-01; when an article is retitled on the blog, update that file and this one. Do NOT re-derive this mapping
 // from the blog, the content inventory in STATUS.md §5, or anywhere else, and do NOT edit the
 // paths — they are the live thrivetrilogy.com slugs exactly as the founder supplied them.
 //
@@ -8,9 +9,9 @@
 // compound UUIDs from the seed data purely to key articles to compounds — no scoring logic.
 //
 // CLASSIFICATION IS A COMPLIANCE BOUNDARY, NOT A STYLE CHOICE (CLAIMS_COMPLIANCE §6 extension):
-//   educational — explains a mechanism, dose, or delivery format; recommends no purchasable
-//                 product. Functionally a citation. Linkable ANYWHERE, incl. Stop/Keep/Evidence
-//                 Tier content, with no disclosure.
+//   educational — explains a mechanism, dose, or delivery format. Linkable ANYWHERE, incl.
+//                 Stop/Keep/Evidence Tier content. These articles DO carry affiliate links
+//                 (all 16 checked 2027-01-01), so the report discloses that beside them.
 //   roundup     — ranks or recommends specific purchasable products, and is itself affiliate-
 //                 monetized. Includes SINGLE-BRAND REVIEWS (founder decision, recorded in the
 //                 source file). Start section ONLY, with per-link disclosure.
@@ -41,7 +42,7 @@ export interface Article {
 
 const C = SEED_COMPOUND_IDS;
 
-// ---- EDUCATIONAL — linkable anywhere, incl. Stop/Keep/Evidence Tier, no disclosure ---------
+// ---- EDUCATIONAL — linkable anywhere, incl. Stop/Keep/Evidence Tier, with disclosure -------
 // Order is source order (the founder's file). Articles tagged under more than one compound are
 // listed under EACH of them, exactly as the source file lists them — that repetition is the
 // mapping, not an accident (task §1: dual-tagged articles appear under every compound).
@@ -53,19 +54,19 @@ export const EDUCATIONAL: Record<string, Article[]> = {
       primary: true, // founder-marked "highest relevance ... strong candidate for Stop/Keep row link"
     },
     {
-      title: 'The NMN Bioavailability Crisis: Why 90% of Supplements Are Dead on Arrival',
+      title: 'NMN Bioavailability: An Honest Chemical Audit of What Is Actually Known',
       href: blogUrl('/nmn-bioavailability-chemistry/'),
     },
     {
-      title: 'Liposomal NMN vs. Sublingual: A Chemist’s Guide to "Expensive Urine"',
+      title: 'Liposomal NMN vs Sublingual vs Capsules: An Honest Chemist’s Audit of the Absorption Claims',
       href: blogUrl('/liposomal-nmn-vs-capsules-bioavailability/'),
     },
     {
-      title: 'Sublingual vs Liposomal vs Capsule NMN: Delivery Matrix',
+      title: 'Sublingual NMN Bioavailability: What the First Human Comparison Found',
       href: blogUrl('/sublingual-nmn-bioavailability-liposomal-capsule/'),
     },
     {
-      title: 'NMN Stack 2026: Build the Honest NAD+ Longevity Protocol',
+      title: 'NMN Stack: Build Your Complete NAD+ Longevity Protocol',
       href: blogUrl('/nmn-stack-longevity-protocol/'),
     },
     // dual-tagged, also under NR
@@ -74,17 +75,17 @@ export const EDUCATIONAL: Record<string, Article[]> = {
       href: blogUrl('/nmn-vs-nr-nad-precursor/'),
     },
     {
-      title: 'NAD+ Nootropic vs Standard NMN',
+      title: 'NAD+ Nootropic vs NMN: Does Either One Help Your Brain?',
       href: blogUrl('/nad-nootropic-vs-nmn-brain-performance/'),
     },
     // dual-tagged, also under TMG
     {
-      title: 'TMG and Methylation: Why You Need It With NMN',
+      title: 'TMG and Methylation: Do You Need TMG With NMN?',
       href: blogUrl('/tmg-supplement-methylation-nmn/'),
     },
     // dual-tagged, also under NR
     {
-      title: 'The Salvage Pathway: Why Your Body Recycles NAD+',
+      title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+',
       href: blogUrl('/nad-salvage-pathway/'),
     },
     // dual-tagged, also under NR
@@ -95,7 +96,7 @@ export const EDUCATIONAL: Record<string, Article[]> = {
   ],
   [C.nr]: [
     { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: blogUrl('/nmn-vs-nr-nad-precursor/') },
-    { title: 'The Salvage Pathway: Why Your Body Recycles NAD+', href: blogUrl('/nad-salvage-pathway/') },
+    { title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+', href: blogUrl('/nad-salvage-pathway/') },
     {
       title: 'NAD+ and Longevity: What This Molecule Actually Does to Your Cells',
       href: blogUrl('/nad-longevity-molecule/'),
@@ -107,29 +108,29 @@ export const EDUCATIONAL: Record<string, Article[]> = {
       href: blogUrl('/berberine-vs-metformin/'),
     },
     {
-      title: 'Why Your Berberine Isn’t Working — And What Dihydroberberine Actually Does',
+      title: 'Dihydroberberine vs Berberine: What One Human Trial Actually Showed',
       href: blogUrl('/dihydroberberine-vs-berberine/'),
     },
   ],
   [C.resveratrol]: [
     {
-      title: 'The Resveratrol Paradox: Why You Are Excreting 99% of Your Longevity Supplement',
+      title: 'Resveratrol Bioavailability: Why So Little Reaches Your Blood Unchanged',
       href: blogUrl('/resveratrol-brick-dust-paradox/'),
     },
   ],
   [C.tmg]: [
-    { title: 'TMG vs Methylfolate: Molecular Side-by-Side Matrix', href: blogUrl('/tmg-vs-methylfolate/') },
+    { title: 'TMG vs Methylfolate: Which Lowers Homocysteine Better?', href: blogUrl('/tmg-vs-methylfolate/') },
     {
-      title: 'Methylation Supplements: The Biochemist’s Complete Guide',
+      title: 'Methylation Supplements: Who Needs Them and What the Trials Show',
       href: blogUrl('/methylation-supplements-guide/'),
     },
     // dual-tagged, also under NMN
     {
-      title: 'TMG and Methylation: Why You Need It With NMN',
+      title: 'TMG and Methylation: Do You Need TMG With NMN?',
       href: blogUrl('/tmg-supplement-methylation-nmn/'),
     },
     {
-      title: 'MTHFR Supplement Protocol: Chemist’s Quick Verdict',
+      title: 'MTHFR Supplement Protocol: What Each Genotype Needs',
       href: blogUrl('/mthfr-supplement-protocol/'),
     },
   ],
@@ -147,13 +148,13 @@ export const ROUNDUP: Record<string, Article[]> = {
     // dual-tagged, also under NR
     { title: 'Best NAD+ Supplements 2026', href: blogUrl('/5-best-nad-supplements-2026/') },
     {
-      title: 'Renue by Science vs DoNotAge vs ProHealth: A Chemist’s NMN Brand Comparison',
+      title: 'Renue by Science Review: DoNotAge and ProHealth Audited on the Actual Trial Data',
       href: blogUrl('/renue-by-science-review-vs-donotage-prohealth/'),
     },
     // single-brand review, treated as roundup per founder decision
     { title: 'NMNBio Review: A Chemist’s Verdict', href: blogUrl('/nmnbio-review/') },
     // single-brand review, treated as roundup per founder decision
-    { title: 'Renue by Science Lipo NMN Review', href: blogUrl('/renue-by-science-nmn-review/') },
+    { title: 'Renue by Science NMN Review 2026: What the Certificate Actually Proves', href: blogUrl('/renue-by-science-nmn-review/') },
   ],
   [C.nr]: [
     { title: 'Best NR Supplements 2026', href: blogUrl('/best-nr-supplements-2026/') },
@@ -168,7 +169,7 @@ export const ROUNDUP: Record<string, Article[]> = {
   ],
   [C.tmg]: [
     { title: 'Best TMG Supplement 2026', href: blogUrl('/best-tmg-supplement-2026/') },
-    { title: 'Best Methylation Supplement Stack 2026', href: blogUrl('/best-methylation-supplement-2026/') },
+    { title: 'Best Methylation Supplement 2026', href: blogUrl('/best-methylation-supplement-2026/') },
   ],
 };
 
@@ -185,17 +186,17 @@ export interface HubPage {
 
 export const HUB_PAGES: HubPage[] = [
   {
-    title: 'NAD+ Precursors: The Biochemist’s Complete Guide',
+    title: 'NAD+ Precursors: A Chemist’s Complete Guide',
     href: blogUrl('/nad-precursors/'),
     relevance: 'NMN + NR',
   },
   {
-    title: 'Methylation Supplements: The Biochemist’s Analysis',
+    title: 'Methylation Supplements: A Chemist’s Guide to Folate, B12 and TMG',
     href: blogUrl('/methylation/'),
     relevance: 'TMG',
   },
   {
-    title: 'Longevity Compounds: Molecular Analysis by a Chemist',
+    title: 'Longevity Compounds: What the Human Evidence Says',
     href: blogUrl('/longevity-compounds/'),
     relevance: 'General',
   },
