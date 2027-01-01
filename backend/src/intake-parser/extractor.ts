@@ -63,6 +63,15 @@ const GROUPED_NUMBER_RE =
 const NAME_NUMBER_RE =
   /\b(?:omega[\s-]+[3679]|mk[\s-]+[47]|co?q[\s-]+10|ksm[\s-]+66|vitamin\s+b[\s-]+\d{1,2}|vitamin\s+d[\s-]+[23]|vitamin\s+k[\s-]+[12])\b(?!\s*(?:mg|mcg|µg|g|iu)\b)/gi;
 
+// A name that is a letter-and-number code: "D3", "K2", "B12", "B-6", "Q10", "P5P". "x2" is a count.
+//
+// contentWords() strips digits and then ignores single letters, so until 2027-01-01 nothing was left of
+// these and the line was merged into the one above: "Berberine 1000 mg / D3 3000 IU" became one item,
+// and the vitamin D vanished without a word to the user.
+const CODE_NAME_RE = /\b(?!x-?\d)(?:[a-z]+\d+[a-z]*|[a-z]{1,2}-\d{1,2})\b/i;
+// A vitamin named by its letter alone, with a number right after it: "C 500 mg", "D 1000 IU".
+const LETTER_VITAMIN_RE = /^\s*[bcdek]\s+\d/i;
+
 const isPlausibleDose = (amount: number) => amount > 0 && amount <= MAX_DOSE_AMOUNT;
 
 /** Join such a number to its name ("omega3"), where the `\b` in BARE_NUMBER_RE cannot see it. */
@@ -165,6 +174,7 @@ export class HeuristicExtractor implements Extractor {
   // COMMENTARY_WORDS lexicon — means the fragment could be a real compound we don't recognize,
   // so it is kept and surfaced as a flagged row rather than silently absorbed.
   private mergesIntoPreceding(fragment: string): boolean {
+    if (CODE_NAME_RE.test(fragment) || LETTER_VITAMIN_RE.test(fragment)) return false;
     return this.contentWords(fragment).length === 0;
   }
 
@@ -182,9 +192,9 @@ export class HeuristicExtractor implements Extractor {
       .replace(/['’]/g, '') // fold contractions: "don't" -> "dont" so it matches the lexicon
       .toLowerCase()
       .split(/[^a-z]+/)
-      // A content word is ≥2 letters and not filler. Single letters (e.g. the "D" in
-      // "Vitamin D", stray plural/contraction artifacts) are ignored — no compound name is one
-      // character, so ignoring them cannot drop a real compound.
+      // A content word is ≥2 letters and not filler. Single letters (e.g. the "D" in "Vitamin D",
+      // stray plural/contraction artifacts) are ignored. Names that are ONLY a letter and a number
+      // ("D3", "C 500 mg") are caught before this, in mergesIntoPreceding.
       .filter((t) => t.length >= 2 && !COMMENTARY_WORDS.has(t));
   }
 
