@@ -91,6 +91,21 @@ function blocks(r: ReportResponse, reportUrl: string): Block[] {
   section('Adjust', r.adjust.map((f) => row(f, f.reason, monthly(f.monthly_cost, 'month'))));
   section('Keep', r.keep.map((f) => row(f, f.note, monthly(f.monthly_cost, 'month'))));
 
+  if (r.no_effect.items.length > 0) {
+    out.push(
+      { kind: 'heading', text: r.no_effect.heading },
+      { kind: 'p', text: r.no_effect.description },
+      {
+        kind: 'rows',
+        rows: r.no_effect.items.map((n) => ({
+          title: n.compound,
+          lines: [n.finding, n.context, n.limit_note?.text, monthly(n.monthly_cost, 'month')].filter((x): x is string => !!x),
+          small: [`Evidence Tier ${n.evidence_tier}. ${n.tier_rationale} Last reviewed ${n.last_reviewed} by ${n.reviewer_name}.`],
+        })),
+      },
+    );
+  }
+
   const unreviewed = r.not_yet_reviewed;
   if (unreviewed.compounds.length > 0) {
     out.push(

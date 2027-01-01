@@ -101,6 +101,8 @@ export interface RecognizedCompound {
   evidence_tier: EvidenceTier | null;
   /** CLAIMS_COMPLIANCE §4c disclosure, or null when the outcome matched. */
   outcome_mismatch_note: string | null;
+  /** §4h: says "no effect" beside the tier. Absent from older backends. */
+  finding_note?: string | null;
 }
 
 export interface OverlapFlag {
@@ -296,6 +298,22 @@ export interface StartSectionData {
   tier3: StartBundle[];
 }
 
+/** A nutrient whose trials found no effect of taking extra (§4h). Not scored, not an action. */
+export interface NoEffectEntry {
+  compound_id: string;
+  compound: string;
+  finding: string;
+  context: string;
+  reference: { label: string; url: string | null };
+  limit_note: EvidenceMeta['limit_note'];
+  monthly_cost: number | null;
+  evidence_tier: EvidenceTier;
+  tier_rationale: string;
+  last_reviewed: string;
+  reviewer_name: string;
+  sources: NonNullable<EvidenceMeta['sources']>;
+}
+
 export interface ReportResponse {
   /** Spend Efficiency Index, 0–100. NULL when nothing was scored — which is not a score of 0. */
   composite_score: number | null;
@@ -321,6 +339,8 @@ export interface ReportResponse {
   start_section: StartSectionData;
   /** Article cross-links — educational (anywhere), roundups (Start only), hubs (general). */
   article_links: ArticleLinks;
+  /** §4h: nutrients whose trials found no effect. Absent from older backends. */
+  no_effect?: { heading: string; description: string; items: NoEffectEntry[] };
   /**
    * §4e — compounds the registry recognises and the evidence review has not reached. A plain
    * list, NOT a fourth action section: Stop, Adjust and Keep each assert something about the

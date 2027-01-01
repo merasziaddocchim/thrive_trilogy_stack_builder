@@ -25,6 +25,9 @@ import {
   type ScoreConstraints,
   NOT_YET_REVIEWED_HEADING,
   NOT_YET_REVIEWED_DESCRIPTION,
+  NO_EFFECT_HEADING,
+  NO_EFFECT_DESCRIPTION,
+  NO_EFFECT_NOT_SCORED,
   doseComparison,
   withinRangeNote,
   preliminaryDoseNote,
@@ -36,11 +39,12 @@ import {
 import { routeFinding, type FindingSection } from '../../compliance/finding-routing.js';
 import { studyContextNote } from '../../compliance/study-context.js';
 import type { SourceLink } from '../../compliance/source-links.js';
-import type { LimitNote } from '../../compliance/elemental-dose.js';
+import type { LimitNote } from '../../compliance/supplement-limits.js';
+import type { NoEffectText } from '../../compliance/no-effect.js';
 import { EVIDENCE_CEILINGS } from '../../scoring-engine/constants.js';
 import type { ScoredCompoundInput, CompoundSubScore, StackScoreResult } from '../../scoring-engine/index.js';
 import type { EvidenceDirection } from '../../db/schema.js';
-import type { SafetyAnswer } from './assessment-service.js';
+import type { ResolvedEvidence, SafetyAnswer } from './assessment-service.js';
 // Type-only import — the Start section is COMPUTED by the affiliate-engine in assessment-service
 // and passed in; report-builder only places it into the response shape (no affiliate logic here).
 import type { StartSection, StartBundle } from '../../affiliate-engine/index.js';
@@ -55,6 +59,16 @@ import type { PathwayOverlap } from './pathway-overlap.js';
 // The best ceiling any tier can have. Read from the locked constants (TECH_DOCS §2) rather than
 // written as 100, so a future ceiling change cannot silently make "evidence caps this" false.
 const MAX_EVIDENCE_CEILING = Math.max(...Object.values(EVIDENCE_CEILINGS));
+
+/** §4h: a nutrient whose trials found no effect, with everything its entry needs. */
+export interface NoEffectItem {
+  compoundId: string;
+  evidence: ResolvedEvidence;
+  text: NoEffectText;
+  /** NULL when any product of it has no stated price. */
+  monthlyCost: number | null;
+  limitNote: LimitNote | null;
+}
 
 export interface DoseNotice {
   heading: string;
@@ -143,6 +157,8 @@ export interface RecognizedCompound {
    * disclosure has to travel with it.
    */
   outcome_mismatch_note: string | null;
+  /** §4h: says "no effect" beside the tier, which on its own would read as praise. Usually null. */
+  finding_note: string | null;
 }
 
 export interface PreviewResponse {
@@ -347,6 +363,16 @@ interface EvidenceMeta {
   limit_note: LimitNote | null;
 }
 
+/** One §4h entry. `context` and the limit are as much a part of it as the finding. */
+export interface NoEffectEntry extends Omit<EvidenceMeta, 'outcome_mismatch_note' | 'study_context_note'> {
+  compound_id: string;
+  compound: string;
+  finding: string;
+  context: string;
+  reference: SourceLink;
+  monthly_cost: number | null;
+}
+
 /** Educational "further reading" link on a Stop/Keep row. Never a roundup (CLAIMS §6). */
 type LearnMore = { learn_more?: Article };
 
@@ -391,6 +417,11 @@ export interface ReportResponse {
   /** Article cross-links (firewalled article-engine output). Roundups are Start-only. */
   article_links: ArticleLinks;
   /**
+   * §4h — nutrients whose trials found no effect of taking extra. Not an action section: it asks for
+   * nothing, and none of these is in the score or the waste figure.
+   */
+  no_effect: { heading: string; description: string; items: NoEffectEntry[] };
+  /**
    * CLAIMS_COMPLIANCE §4e — compounds the registry recognises and the evidence review has not
    * reached. A PLAIN LIST, deliberately not a fourth action section: Stop, Adjust and Keep each
    * assert something about the evidence, and §4e is explicit that "absence of review is not a
@@ -433,6 +464,26 @@ function meta(c: CompoundContext): EvidenceMeta {
   // CLAIMS §4 hard gate: refuse to emit a claim object missing tier or sources.
   assertClaimCompliant({ evidenceTier: c.input.evidenceTier, sourceIds: c.input.contributingSourceIds }, c.input.canonicalName);
   return m;
+}
+
+function noEffectEntry(n: NoEffectItem): NoEffectEntry {
+  const ev = n.evidence;
+  assertClaimCompliant({ evidenceTier: ev.evidenceTier, sourceIds: ev.contributingSourceIds }, ev.canonicalName);
+  return {
+    compound_id: n.compoundId,
+    compound: ev.canonicalName,
+    finding: n.text.finding,
+    context: n.text.context,
+    reference: n.text.reference,
+    limit_note: n.limitNote,
+    monthly_cost: n.monthlyCost == null ? null : round2(n.monthlyCost),
+    evidence_tier: tierLetter(ev.evidenceTier),
+    tier_rationale: ev.tierRationale,
+    last_reviewed: ev.lastReviewed,
+    reviewer_name: ev.reviewerName,
+    source_ids: ev.contributingSourceIds,
+    sources: ev.sources ?? [],
+  };
 }
 
 /**
@@ -493,6 +544,7 @@ export function buildReport(
     safetyAnswer: SafetyAnswer | null;
     pathwayOverlaps: PathwayOverlap[];
     doseNotice: DoseNotice | null;
+    noEffect: NoEffectItem[];
   },
 ): ReportResponse {
   const anythingScored = contexts.length > 0;
@@ -561,7 +613,9 @@ export function buildReport(
     composite_score: anythingScored ? result.compositeScore : null,
     not_scored_note: anythingScored
       ? null
-      : nothingScoredNote({ recognized: opts.recognizedCount, reviewed: opts.reviewedCount }),
+      : opts.noEffect.length > 0 && opts.noEffect.length === opts.reviewedCount
+        ? NO_EFFECT_NOT_SCORED
+        : nothingScoredNote({ recognized: opts.recognizedCount, reviewed: opts.reviewedCount }),
     safety_flag: result.safetyFlag,
     pathway_overlaps: opts.pathwayOverlaps,
     dose_notice: opts.doseNotice,
@@ -586,6 +640,11 @@ export function buildReport(
     // §4e. No claim-guard call here, and that is correct rather than an omission: the guard
     // (CLAIMS §4) requires an evidence tier and source ids on every claim object, and these
     // rows make no claim about a compound — they state only that we have not reviewed it.
+    no_effect: {
+      heading: NO_EFFECT_HEADING,
+      description: NO_EFFECT_DESCRIPTION,
+      items: opts.noEffect.map(noEffectEntry),
+    },
     not_yet_reviewed: {
       heading: NOT_YET_REVIEWED_HEADING,
       description: NOT_YET_REVIEWED_DESCRIPTION,

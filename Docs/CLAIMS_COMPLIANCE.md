@@ -287,6 +287,8 @@ best-dosed of those duplicates; when its Evidence Tier is D; or when its
 recorded direction of evidence is null or negative, meaning an adequate
 study looked and found no effect, or found harm. An absent direction of
 evidence means the value has not been derived and is never grounds for Stop.
+(§4h, pending, would take one group out of this rule: nutrients the body
+needs.)
 
 Adjust. The dose needs the user's attention. An item is placed here when its
 dose falls outside the range used in human research, or when no studied dose
@@ -467,6 +469,53 @@ Once, if the question is skipped:
 > "Your supplements add up to 400 mg of magnesium. That is above 350 mg, the US daily upper limit for magnesium from supplements and medicines. Going over it can cause diarrhea, nausea and cramping. The limit does not apply to magnesium a physician told you to take."
 
 (Source linked beside it: NIH Office of Dietary Supplements. "At least" is added when one product could not be counted.)
+
+## 4h. Nutrients with no added benefit found (2027-01-01, PENDING founder approval)
+
+§4d sends a null finding to Stop, because the spend is not buying anything. For
+a nutrient the body needs, that says more than the trials showed. They tested
+taking EXTRA, often in people who already had enough, and the app does not
+know the reader's level.
+
+- A compound listed in `backend/src/compliance/no-effect.ts` whose direction is
+  null goes to its own section, never to Stop, Adjust or Keep.
+- It is not scored and not counted as waste. Whether the money is wasted
+  depends on something the report cannot see. §4e's coverage sentence says so.
+- It asks for nothing and is not styled as an action. Who the trials did and
+  did not study is shown with the finding, never behind a tap.
+- On the Preview, its tier is never shown alone. "Tier A" means the result is
+  well supported, not that the compound worked (§4a).
+- Every compound needs its own approved sentences. A null finding on a compound
+  the body does not need still goes to Stop, and a negative one always does.
+- Only vitamin D3 is listed.
+
+**Section:**
+> **No added benefit found**
+> Studies of these found no effect on the outcomes named. They are left out of your score and waste estimate, because whether you need them depends on things this report cannot see.
+
+**Vitamin D3, always shown together:**
+> Pooled trials found no significant effect of vitamin D on bone fractures or on deaths from any cause.
+>
+> These trials tested taking extra. In the largest one we reviewed, nearly 9 in 10 people tested already had an adequate vitamin D level, and everyone could take up to 800 IU of their own. So this does not mean you can skip the amount official guidelines recommend, and it says little about a deficiency. One 2024 guideline also suggests vitamin D for some groups, including people aged 75 and over and during pregnancy. If a physician told you to take it, don't stop without asking them.
+>
+> (link: Endocrine Society guideline, 2024)
+
+**Vitamin D3, tier rationale:**
+> "Two meta-analyses of randomised trials and one trial of 25,871 people found no significant effect on their main outcomes, including fractures and deaths from any cause. These are health outcomes rather than markers, so nothing was taken off the rating. A high tier means the result is well supported, and here the result is no effect."
+
+**Vitamin D3, above the US upper limit** (source linked: NIH Office of Dietary Supplements):
+> Your supplements add up to 5000 IU of vitamin D. That is above 4000 IU, the US daily upper limit for vitamin D from food and supplements together. Too much can cause nausea, muscle weakness, confusion and kidney stones. A physician may set a higher dose for a time to treat a deficiency.
+
+("At least" is added when one product could not be counted.)
+
+**On the Preview, beside the tier:**
+> Studies found no effect. Your full report says what they tested.
+
+**When nothing else in the stack could be scored:**
+> Nothing here is scored, because studies found no effect for what we have reviewed in your stack. The details are below.
+
+Doses in IU are converted for vitamin D only, at 40 IU to 1 mcg (NIH). Every
+other compound's IU stays unconverted (§4b).
 
 ## 5. DSHEA / FDA structure-function boundary
 
@@ -736,6 +785,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
+| 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **pending** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
 | 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
 | 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording founder-approved | Founder approval, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |

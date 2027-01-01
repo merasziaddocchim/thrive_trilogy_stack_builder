@@ -10,6 +10,7 @@ import { SECTION_DESCRIPTIONS, SECTION_EMPTY_STATES } from '@/lib/constants';
 import { TierBadge, TierDisclosure } from '@/components/ui/EvidenceTier';
 import { ArticleDisclosure } from './AffiliateDisclosure';
 import { LimitNote } from './DoseNotice';
+import { SourceList } from './SourceList';
 import { IconChevronDown } from '@/components/ui/Icon';
 
 // "Learn more" — an EDUCATIONAL article only (mechanism/dosing/delivery explainers). It carries
@@ -136,24 +137,7 @@ function ExpandableRow({
             lastReviewed={lastReviewed}
             reviewer={reviewer}
           />
-          {sources && sources.length > 0 && (
-            <div className="mt-3 text-sm text-body">
-              <p className="font-700">Sources</p>
-              <ul>
-                {sources.map((s) => (
-                  <li key={s.label} className="py-1.5">
-                    {s.url ? (
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
-                        {s.label}
-                      </a>
-                    ) : (
-                      s.label
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <SourceList sources={sources} />
           {extra}
         </div>
       )}

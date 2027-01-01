@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 import { assembleAssessment, type EvidenceProvider, type ResolvedEvidence, type StoredStackItem } from '../api/services/assessment-service.js';
 import { assessmentSchema, toStoredIntake } from '../api/routes/assessment.js';
 import { renderReportEmail } from '../api/services/report-email.js';
-import { elementalDose, limitNote } from './elemental-dose.js';
+import { elementalDose } from './elemental-dose.js';
+import { limitNote } from './supplement-limits.js';
 import { elementalDoseUnknownNote, supplementLimitNote } from './claim-templates.js';
 import { BATCH2_COMPOUND_IDS, SEED_COMPOUND_IDS, SEED_SCORING_PARAMETERS } from '../db/seed-data.js';
 

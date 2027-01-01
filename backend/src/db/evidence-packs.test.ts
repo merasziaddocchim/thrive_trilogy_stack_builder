@@ -8,13 +8,14 @@ import { promisify } from 'node:util';
 import { assertSignedOff, NotSignedOffError } from './evidence-pack.js';
 import { CREATINE } from './creatine-evidence.js';
 import { MAGNESIUM } from './magnesium-evidence.js';
+import { VITAMIN_D3 } from './vitamin-d3-evidence.js';
 import { SEED_DOSE_RECORDS, SEED_SCORING_PARAMETERS, SEED_SOURCES } from './seed-data.js';
 import { deriveTier, type ContributingSource } from './derive-tier.js';
 import { deriveDirection } from './derive-direction.js';
 import { sourceLinks } from '../compliance/source-links.js';
 import { studyContextNote } from '../compliance/study-context.js';
 
-const PACKS = [CREATINE, MAGNESIUM];
+const PACKS = [CREATINE, MAGNESIUM, VITAMIN_D3];
 
 test('nothing unsigned can be loaded, and the review marks follow the sign-off', () => {
   for (const pack of PACKS) {
@@ -83,7 +84,8 @@ test('rationales name no other tier, say "mixed" where findings are, and are rec
       if (p.directionOfEvidence === 'mixed') assert.match(p.evidenceTierRationale!, /^Findings are mixed/);
       assert.ok(rules.includes(`"${p.evidenceTierRationale}"`), `not in §9: ${pack.name}|${p.goalTag}`);
     }
-    assert.ok(rules.includes(`"${studyContextNote(pack.compoundId)}"`), `context note not in §9: ${pack.name}`);
+    const note = studyContextNote(pack.compoundId);
+    if (note) assert.ok(rules.includes(`"${note}"`), `context note not in §9: ${pack.name}`);
   }
 });
 
@@ -91,7 +93,7 @@ test('every paper can be named and linked for the reader', () => {
   for (const pack of PACKS) {
     const stored = new Map(pack.sources.map((s) => [s.sourceId!, { citation: s.citation, doiOrUrl: s.doiOrUrl ?? null }]));
     for (const link of sourceLinks(pack.sources.map((s) => s.sourceId!), stored)) {
-      assert.match(link.label, /^[A-Z][A-Za-z]+ [A-Z]{1,3}, et al\. [A-Z][A-Za-z ]+\. \d{4};\S+\d$/);
+      assert.match(link.label, /^[A-Z][A-Za-zé]+ [A-Z]{1,3}, et al\. [A-Z][A-Za-z ]+\. \d{4};\S+\d$/);
       assert.match(link.url!, /^https:\/\/doi\.org\//);
     }
   }
