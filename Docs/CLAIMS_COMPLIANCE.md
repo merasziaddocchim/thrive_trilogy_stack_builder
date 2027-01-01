@@ -195,13 +195,18 @@ containing either compound. That is a live, user-visible change. It must be
 verified in production rather than assumed from a merge, and it is not
 applied by the change that introduces this rule.
 
-Known open refinement, to be decided before batch 2 ships: whether
-restoration should additionally require that the trials measure the same
-outcome. Two trials measuring different endpoints are not strictly in
-conflict even when one is null, so "agree in direction" is an imprecise
-test for that case. It changes no batch-1 assignment, because every
-affected parameter already fails restoration on another condition. It has
-not been adopted and must not be applied until it is.
+Same outcome required (adopted by the founder 2027-01-01; this was the open
+refinement to settle before batch 2). The trials counted in Step 3 must have
+measured the same outcome. Two trials of different outcomes do not replicate
+each other. The pooled sample counts only the trials that share the outcome.
+This only adds a condition: if any contributing randomized trial disagrees in
+direction, restoration is still blocked. Where a trial's outcome is not
+recorded, or is recorded in different words, it does not count as the same.
+It changes no batch-1 assignment.
+
+Why it matters: without it, listing two small agreeing trials beside a
+meta-analysis would lift a performance result from Tier B to Tier A, so the
+choice of papers could set the tier.
 
 Deriving direction of evidence. A parameter's direction is derived from the
 effect directions recorded on the dose records of its contributing sources.
@@ -419,6 +424,8 @@ Source: 21 U.S.C. § 343(r)(6); 21 CFR 101.93(f)–(g); FDA Small Entity Complia
 - Is a substitute for a drug/treatment, including via citation of disease-use literature in a way that implies treatment
 - Uses the word "disease"/"diseased" outside a general, non-specific statement
 
+**How papers are named in a report (2027-01-01):** by authors, journal, year and pages, with a link to the paper, and never by title. This applies to every compound. Two berberine papers have titles about treating diabetes, and the same report lists berberine products for sale, which is the citation case above. Showing titles would need a founder decision and, ideally, attorney review. Code: `backend/src/compliance/source-links.ts`.
+
 **The FDA's own required disclaimer language** (for reference/tone-matching, even though we're not required to file it):
 > "This statement has not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
 
@@ -579,6 +586,22 @@ Parameterized, pre-approved sentence structures. Copy and code should draw from 
 - The redundancy flag above may not be used for this pair. They do not contain the same ingredient.
 - The last sentence becomes false the day a study of both is added. A test fails when that happens, and new wording then needs founder approval. Any other pair needs its own approved wording too.
 
+**Creatine (founder-approved 2027-01-01; not visible to anyone until the evidence is signed off):**
+
+The condition of its trials, shown on every creatine result (Preview, report and email), in the open and never behind a tap:
+> "Most of these trials paired creatine with resistance training. Without exercise, one pooled analysis found no gain in lean mass."
+
+Tier rationale, training and recovery:
+> "Three meta-analyses of randomised trials found greater gains with creatine in most strength measures and in lean mass. These are performance and body-composition measures, so the evidence is rated moderate. The range leaves out short loading phases of about 20 g/day."
+
+Tier rationale, healthy aging:
+> "Findings are mixed. Meta-analyses of randomised trials in older adults found small gains in strength and lean mass with creatine, while a 2-year trial in 237 postmenopausal women found no gain in strength or bone density. These are performance and body-composition measures, so the evidence is rated moderate."
+
+- "Most of" may not be dropped: 23 of the 69 trials in Kazeminasab 2025 had no exercise.
+- The training sentence says lean mass and nothing wider. In the same paper, squat strength and peak power rose without training. It changes no score, waste figure or section.
+- The studied range is 3–10 g a day. The top comes from a 2-year trial that averaged about 10.3 g a day (Chilibeck 2023).
+- The lock is in `backend/src/db/creatine-evidence.ts`. A test checks that the app's wording matches this section.
+
 **Interaction flag (informational, not a warning of harm unless severity = avoid):**
 > "{compound_a} and {compound_b} act on related pathways ({mechanism_note}, {source_short_name}). Consider discussing this combination with a physician."
 
@@ -640,6 +663,9 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§5b item 4 rewritten: report email built.** The email screen that stood in front of the report promised to send it and did nothing. It is gone; the report opens directly and offers an optional copy. Names MailerSend and MailerLite, and states what each receives | Founder decision, 2027-01-01 ("Build the email"). Privacy Policy text approved by the founder the same day |
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
+| 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
+| 2027-01-01 | §5: papers in a report are named by authors, journal and year with a link, never by title | Sources fix, 2027-01-01. Reports had shown internal ID codes and a registry page that does not exist |
+| 2027-01-01 | §9 gains the creatine training sentence and two tier rationales. The first approved version of the sentence said "These trials"; corrected to "Most of these trials" the same day, before anyone saw it | Founder approval, 2027-01-01. Kazeminasab 2025 |
 | 2027-01-01 | §9 gains the NMN + NR pathway-overlap finding, with its limits | Founder approval, 2027-01-01. Evidence: the reviewed `redundant_pathway` record (Covarrubias 2021) |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*

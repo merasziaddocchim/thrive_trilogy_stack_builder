@@ -19,6 +19,7 @@ import {
   type ReportResponse,
 } from './report-builder.js';
 import { tierLetter, outcomeMismatchNote } from '../../compliance/claim-templates.js';
+import type { SourceLink } from '../../compliance/source-links.js';
 // The affiliate-engine is firewalled from scoring; the orchestrator (this file) is the seam that
 // composes scoring output with the affiliate Start section — affiliate never feeds the score.
 import { buildStartSection, type RecognizedForStart } from '../../affiliate-engine/index.js';
@@ -78,6 +79,8 @@ export interface ResolvedEvidence {
   bioavailabilityAdjustmentFactor: number;
   evidenceTier: EvidenceTier;
   contributingSourceIds: string[];
+  /** The same papers, named and linked for the reader. */
+  sources?: SourceLink[];
   tierRationale: string;
   lastReviewed: string;
   reviewerName: string;
@@ -298,6 +301,7 @@ export async function assembleAssessment(
       lastReviewed: ev.lastReviewed,
       reviewerName: ev.reviewerName,
       sourceShortName: ev.sourceShortName,
+      sources: ev.sources ?? [],
       percentDelta: percentDelta(s.sub.effectiveDoseMg, s.item.rangeLowMg, s.item.rangeHighMg),
       outcomeMismatchNote: mismatchFor(ev),
       directionOfEvidence: ev.directionOfEvidence,

@@ -244,6 +244,9 @@ export function PreviewStep({
                     ? `Your current intake of ${d.user_dose.amount} ${d.user_dose.unit} is within the range used in human research (${d.studied_range.low}–${d.studied_range.high} ${d.studied_range.unit}), based on ${d.source_short_name}.`
                     : `Your current intake of ${d.compound} is ${d.user_dose.amount} ${d.user_dose.unit} — ${Math.abs(d.percent_delta)}% ${d.percent_delta < 0 ? 'below' : 'above'} the range used in human research (${d.studied_range.low}–${d.studied_range.high} ${d.studied_range.unit}), based on ${d.source_short_name}.`}
                 </p>
+                {d.study_context_note && (
+                  <p className="mt-1.5 text-sm text-body">{d.study_context_note}</p>
+                )}
               </li>
             ))}
           </ul>

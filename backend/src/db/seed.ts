@@ -22,6 +22,12 @@ import {
   SEED_INTERACTION_RECORDS,
   SEED_SCORING_PARAMETERS,
 } from './seed-data.js';
+import {
+  CREATINE_SIGN_OFF,
+  CREATINE_SOURCES,
+  CREATINE_DOSE_RECORDS,
+  CREATINE_SCORING_PARAMETERS,
+} from './creatine-evidence.js';
 
 async function main() {
   // Insertion order respects foreign keys: sources & compounds first, then records that
@@ -32,6 +38,13 @@ async function main() {
   await db.insert(bioavailabilityRecords).values(SEED_BIOAVAILABILITY_RECORDS).onConflictDoNothing();
   await db.insert(interactionRecords).values(SEED_INTERACTION_RECORDS).onConflictDoNothing();
   await db.insert(scoringParameters).values(SEED_SCORING_PARAMETERS).onConflictDoNothing();
+
+  // Only once the founder has signed it off (see creatine-evidence.ts).
+  if (CREATINE_SIGN_OFF != null) {
+    await db.insert(sources).values(CREATINE_SOURCES).onConflictDoNothing();
+    await db.insert(doseRecords).values(CREATINE_DOSE_RECORDS).onConflictDoNothing();
+    await db.insert(scoringParameters).values(CREATINE_SCORING_PARAMETERS).onConflictDoNothing();
+  }
 
   console.log(
     `Seeded evidence batch 1: ${SEED_SOURCES.length} sources, ${SEED_COMPOUNDS.length} compounds, ` +

@@ -138,6 +138,19 @@ export function nmnNrOverlapNote(params: { source: string; monthlyCost: number |
 }
 
 /**
+ * The condition the creatine trials were run under (§9). Shown on every creatine result.
+ *
+ * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword. "Most of" matters: 23 of the
+ * 69 trials in Kazeminasab 2025 had no exercise, so "These trials" on its own would be false.
+ *
+ * The second sentence is Delpino 2022, which is why that paper is a listed source of both results.
+ * It says lean mass and nothing wider: in Kazeminasab 2025, squat and peak power rose without training.
+ */
+export function creatineTrainingNote(): string {
+  return `Most of these trials paired creatine with resistance training. Without exercise, one pooled analysis found no gain in lean mass.`;
+}
+
+/**
  * CLAIMS_COMPLIANCE §4e. Rendered instead of recognizedSummary() when the stack holds a
  * compound the evidence review has not reached, because that sentence ends "and matched each
  * to an evidence tier" — which stops being true the moment one of them has no tier. The old

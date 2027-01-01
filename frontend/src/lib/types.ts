@@ -151,6 +151,8 @@ export interface DoseComparison {
   source_short_name: string;
   /** CLAIMS_COMPLIANCE §4c disclosure, or null when the outcome matched. */
   outcome_mismatch_note: string | null;
+  /** §9: a condition of the trials the reader needs. Absent from older backends. */
+  study_context_note?: string | null;
 }
 
 // ---- GET /assessment/{id}/report --------------------------------------------
@@ -160,8 +162,12 @@ export interface EvidenceMeta {
   last_reviewed: string; // ISO date
   reviewer_name: string;
   source_ids: string[];
+  /** The papers, named and linked. Absent from older backends. */
+  sources?: Array<{ label: string; url: string | null }>;
   /** CLAIMS_COMPLIANCE §4c disclosure, or null when the outcome matched. */
   outcome_mismatch_note: string | null;
+  /** §9: a condition of the trials the reader needs. Absent from older backends. */
+  study_context_note?: string | null;
 }
 
 // ---- Article cross-links (firewalled article-engine output) -----------------

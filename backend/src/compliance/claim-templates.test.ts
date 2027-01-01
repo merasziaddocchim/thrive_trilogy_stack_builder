@@ -38,6 +38,7 @@ import {
   coverageSentenceFor,
   nothingScoredNote,
   nmnNrOverlapNote,
+  creatineTrainingNote,
   spendShareNote,
   clinicianNote,
 } from './claim-templates.js';
@@ -132,6 +133,7 @@ const RENDERED: Array<{ name: string; text: string }> = [
     name: 'nmnNrOverlapNote',
     text: Object.values(nmnNrOverlapNote({ source: 'Covarrubias AJ, et al.', monthlyCost: 85 })).join('. '),
   },
+  { name: 'creatineTrainingNote', text: creatineTrainingNote() },
   { name: 'clinicianNote', text: `${clinicianNote().heading}. ${clinicianNote().body}` },
   {
     name: 'tierDisclosure',

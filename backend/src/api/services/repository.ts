@@ -12,6 +12,7 @@ import type { EvidenceProvider, ResolvedEvidence, UnreviewedCompound } from './a
 import type { EvidenceInteraction } from './pathway-overlap.js';
 import type { CompoundRef } from '../../intake-parser/index.js';
 import { selectParameter } from '../../db/goals.js';
+import { sourceLinks } from '../../compliance/source-links.js';
 
 // Reviewer identity for E-E-A-T attribution (mirrors the frontend REVIEWER constant).
 const REVIEWER_NAME = 'Ziad Meras';
@@ -45,6 +46,11 @@ export const dbEvidenceProvider: EvidenceProvider = {
       .where(inArray(compounds.compoundId, compoundIds));
     const nameById = new Map(compoundRows.map((c) => [c.compoundId, c.canonicalName]));
 
+    const cited = [...new Set(params.flatMap((p) => p.contributingSourceIds))];
+    const papers = new Map(
+      (cited.length ? await db.select().from(sources).where(inArray(sources.sourceId, cited)) : []).map((s) => [s.sourceId, s]),
+    );
+
     for (const id of compoundIds) {
       const forCompound = params.filter((p) => p.compoundId === id);
       // CLAIMS_COMPLIANCE §4b: exact goal match, else highest Evidence Tier, ties by goal_tag
@@ -53,12 +59,8 @@ export const dbEvidenceProvider: EvidenceProvider = {
       if (p == null) continue;
 
       // A readable short source name for dose-comparison copy: first contributing citation.
-      let sourceShortName = 'reviewed research';
-      const firstSourceId = p.contributingSourceIds?.[0];
-      if (firstSourceId) {
-        const [src] = await db.select().from(sources).where(eq(sources.sourceId, firstSourceId)).limit(1);
-        if (src?.citation) sourceShortName = shortCitation(src.citation);
-      }
+      const first = papers.get(p.contributingSourceIds[0]);
+      const sourceShortName = first ? shortCitation(first.citation) : 'reviewed research';
 
       map.set(id, {
         canonicalName: nameById.get(id) ?? 'Unknown compound',
@@ -73,6 +75,7 @@ export const dbEvidenceProvider: EvidenceProvider = {
         bioavailabilityAdjustmentFactor: p.bioavailabilityAdjustmentFactor ?? 1,
         evidenceTier: p.evidenceTier,
         contributingSourceIds: p.contributingSourceIds,
+        sources: sourceLinks(p.contributingSourceIds, papers),
         tierRationale: p.evidenceTierRationale ?? '',
         lastReviewed: p.lastReviewedDate ? p.lastReviewedDate.toISOString().slice(0, 10) : '',
         reviewerName: REVIEWER_NAME,
