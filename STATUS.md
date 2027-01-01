@@ -1,7 +1,7 @@
 # STATUS.md — Thrive Trilogy Stack Optimizer
 **Master memory file.** Read this first, in any new session, before doing anything else. This is the single source of truth for *where things stand* — not what the product does (that's the three governance docs below) but what's actually built, deployed, and decided so far.
 
-**Owner:** Ziad Meras. **Last updated:** January 1, 2027 (seven bugs fixed, merged and verified live; one approved wording change on a branch — see §7 and §9).
+**Owner:** Ziad Meras. **Last updated:** January 1, 2027 (seven bugs fixed, merged and verified live; two approved wording changes on a branch — see §7 and §9).
 
 > Keep this file current. Every time a real decision gets made or infrastructure changes, add a line here before moving on — that's the entire point of this file existing.
 
@@ -181,7 +181,7 @@ Existing pages on the root site to bring onto the app subdomain: About, Affiliat
 - [x] ~~**BUG — the score explanation can say every dose is inside its range when one is not.**~~ Fixed 2027-01-01 (§7).
 - [x] ~~**BUG — sample data can appear as the user's own stack.**~~ Fixed 2027-01-01 (§7).
 - [x] ~~**WORDING — "Every dose you entered" also covers doses we never compared.**~~ **Founder approved "Every dose we scored", 2027-01-01** (`CLAIMS_COMPLIANCE.md` §4f).
-- [ ] **WORDING — "every compound is at Evidence Tier A" has the same problem.** It can appear for a stack that also holds compounds we have not reviewed (berberine in range plus creatine). Proposed: "every compound we scored is at Evidence Tier A". Needs founder approval.
+- [x] ~~**WORDING — "every compound is at Evidence Tier A" had the same problem.**~~ **Founder approved "every compound we scored is at Evidence Tier A", 2027-01-01** (`CLAIMS_COMPLIANCE.md` §4f).
 - [x] ~~**Evidence-tier ceiling values** (100/80/60/40 in `TECH_DOCS.md` §2)~~ — **CONFIRMED/locked 2026-07-12**
 - [x] ~~**Overdosing vs. underdosing penalty asymmetry** (50× slope) in the scoring formula~~ — **CONFIRMED/locked 2026-07-12**
 - [x] ~~**Does live scoring work on the live app yet?**~~ — **YES, RESOLVED 2026-07-18. Live scoring works end-to-end.** The chain of blockers, all now fixed and deployed: (1) frontend never reached the backend — a `NEXT_PUBLIC_API_BASE_URL` vs `NEXT_PUBLIC_API_URL` **name mismatch** left the URL empty at build time so it silently fell back to fixtures (NOT a cold-start timeout — there's no timeout in the fetch path). Fixed in PR #4 (code reads either name; `lib/data.ts` now logs the real failure reason on fallback). (2) **CORS** — the backend's `FRONTEND_ORIGIN` defaulted to `http://localhost:3000`, so the browser blocked `app.thrivetrilogy.com`. Fixed in PR #5 (comma-separated, production-inclusive list) + the founder set `FRONTEND_ORIGIN=https://app.thrivetrilogy.com,http://localhost:3000` in Render and redeployed. (3) a recognized-but-doseless compound wrongly hit the Preview empty state — fixed in PR #6. **Confirmed in-browser:** TMG matched against the live seeded DB, no sample banner. Diagnostics for the future: `GET /health/db` on the backend, and the `[data] live … failed` console logs.

@@ -380,14 +380,16 @@ The four approved sentences (a test checks that the code matches them):
 
 | A scored dose is outside its range | Evidence caps the score | Sentence |
 |---|---|---|
-| no | no | Every dose we scored sits inside the range used in human research, and every compound is at Evidence Tier A. |
+| no | no | Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A. |
 | no | yes | Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing. |
 | yes | no | Some of your doses sit outside the range used in human research, which is what limits this score. |
 | yes | yes | Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go. |
 
 "Every dose we scored" replaced "Every dose you entered" on 2027-01-01. A stack
 can hold items that were not reviewed or not recognized. Their doses were never
-compared, so the sentence must not speak for them.
+compared and they have no Evidence Tier, so the sentence must not speak for
+them. "Every compound" became "every compound we scored" the same day, for the
+same reason.
 
 Where no scored dose is outside but at least one scored compound has no studied
 range, neither statement can be made and no sentence is rendered. No compound
@@ -616,7 +618,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2026-07-19 | §5b corrections: (1) analytics fact corrected — Google Analytics is NOT yet implemented anywhere (planned, not active); disclosure reworded to current-reality + planned addition, with the functional-opt-out/same-change rule now binding at GA's future tagging; (2) added §5b.5a — `support@thrivetrilogy.com` confirmed as the single contact address for everything (general + DMCA), `hello@` placeholder removed | Founder corrections, 2026-07-19 |
 | 2026-12-31 | §4e extended: no score or waste figure where nothing is scored, and unrecognized items count among the compounds entered. §9 gains three **founder-approved** sentences (nothing scored with a reviewed compound present; monthly range used for missing prices; talk to a physician after a "yes" on the medication question) | Five-bug fix, 2026-12-31. The report showed 0/100 for unreviewed stacks, and the medication answer never reached it |
 | 2027-01-01 | §4f selection corrected: "every dose … sits inside the range" now depends on the doses themselves, not on whether dosing bound the score. No sentence reworded | Bug fix approved by the founder 2027-01-01. Reproduced with NMN 200 mg + berberine 1000 mg |
-| 2027-01-01 | §4f wording: "Every dose you entered" is now "Every dose we scored" in the two sentences that use it. All four approved sentences are now listed in §4f | Founder approval, 2027-01-01. The old wording also covered doses that were never compared |
+| 2027-01-01 | §4f wording: "Every dose you entered" is now "Every dose we scored" in the two sentences that use it, and "every compound is at Evidence Tier A" is now "every compound we scored is at Evidence Tier A". All four approved sentences are now listed in §4f | Founder approval, 2027-01-01. The old wording also covered doses that were never compared and compounds that have no tier |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*
 

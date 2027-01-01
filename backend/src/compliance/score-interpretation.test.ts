@@ -34,7 +34,7 @@ test('the four states produce four distinct sentences', () => {
 test('neither constraint binds', () => {
   assert.equal(
     NEITHER,
-    'Every dose we scored sits inside the range used in human research, and every compound is at Evidence Tier A.',
+    'Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A.',
   );
   for (const other of [EVIDENCE, DOSING, BOTH]) assert.notEqual(NEITHER, other);
 });
