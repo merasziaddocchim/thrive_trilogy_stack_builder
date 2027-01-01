@@ -12,8 +12,7 @@ export type StepKey =
   | 'spend'
   | 'safety'
   | 'analysis'
-  | 'preview'
-  | 'email';
+  | 'preview';
 
 export const STEP_ORDER: StepKey[] = [
   'capture',
@@ -24,7 +23,6 @@ export const STEP_ORDER: StepKey[] = [
   'safety',
   'analysis',
   'preview',
-  'email',
 ];
 
 export interface AuditState {

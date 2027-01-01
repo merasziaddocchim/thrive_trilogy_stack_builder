@@ -118,6 +118,26 @@ export async function getReport(id: string): Promise<Sourced<ReportResponse>> {
   }
 }
 
+/** What happened to an "Email me a copy" request. There is no sample fallback: it was sent or not. */
+export type EmailResult =
+  | { kind: 'sent'; updates: 'added' | 'confirm' | 'failed' | null }
+  | { kind: 'invalid' | 'expired' | 'limit' | 'failed' };
+
+export async function emailReport(id: string, email: string, updates: boolean): Promise<EmailResult> {
+  try {
+    const res = await live.emailReport(id, email, updates);
+    if (res.ok) {
+      const body = (await res.json()) as { updates: 'added' | 'confirm' | 'failed' | null };
+      return { kind: 'sent', updates: body.updates };
+    }
+    const known: Record<number, 'invalid' | 'expired' | 'limit'> = { 400: 'invalid', 404: 'expired', 429: 'limit' };
+    return { kind: known[res.status] ?? 'failed' };
+  } catch {
+    // Not logged with the error attached: a request error can carry the address.
+    return { kind: 'failed' };
+  }
+}
+
 // ---- Analysis staging (unchanged — pure UI pacing for the cold-start screen) ------------
 export const ANALYSIS_STAGES = [
   'Organizing your entries',

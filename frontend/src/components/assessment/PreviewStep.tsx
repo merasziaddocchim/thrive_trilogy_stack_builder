@@ -287,7 +287,7 @@ export function PreviewStep({
           Back
         </button>
         <Button onClick={onContinue}>
-          Unlock full {TERMS.report}
+          Open full {TERMS.report}
           <IconArrowRight className="h-5 w-5" />
         </Button>
       </div>

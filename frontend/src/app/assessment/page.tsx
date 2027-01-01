@@ -4,6 +4,7 @@
 // progress (prompt §8) — health-adjacent detail never outlives the session. No scoring
 // logic here; everything is wired to the mock API + fixtures (prompt scope boundary).
 import { useEffect, useReducer, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   INITIAL_STATE,
   STEP_ORDER,
@@ -21,13 +22,13 @@ import { SpendStep } from '@/components/assessment/SpendStep';
 import { SafetyStep } from '@/components/assessment/SafetyStep';
 import { AnalysisStep } from '@/components/assessment/AnalysisStep';
 import { PreviewStep } from '@/components/assessment/PreviewStep';
-import { EmailGateStep } from '@/components/assessment/EmailGateStep';
 
 function reducer(state: AuditState, patch: Partial<AuditState>): AuditState {
   return { ...state, ...patch };
 }
 
 export default function AssessmentPage() {
+  const router = useRouter();
   const [state, patch] = useReducer(reducer, INITIAL_STATE);
   const [stepIndex, setStepIndex] = useState(0);
   const [hydrated, setHydrated] = useState(false);
@@ -101,11 +102,9 @@ export default function AssessmentPage() {
           assessmentId={assessmentId}
           onBack={() => goto('spend')}
           onAddDoses={() => goto('confirm')}
-          onContinue={next}
+          onContinue={() => router.push(`/report/${assessmentId}`)}
         />
       );
-    case 'email':
-      return <EmailGateStep assessmentId={assessmentId} onBack={() => goto('preview')} />;
     default:
       return null;
   }
