@@ -140,8 +140,8 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 text-body">
               A free {TERMS.preview} shows what we recognized and how strong the evidence is. The
-              full {TERMS.sei}, {TERMS.annualWaste}, and your Stop / Keep / Start report unlock after
-              you enter a little more.
+              full {TERMS.sei}, {TERMS.annualWaste}, and your Stop / Keep / Start report open right
+              after it. No email needed.
             </p>
             <p className="mt-3 text-sm text-muted">
               {TERMS.annualWaste} is always shown as a range — never a single false-precision number.

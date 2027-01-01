@@ -6,6 +6,9 @@ import { dbEvidenceProvider } from '../services/repository.js';
 import { ClaimComplianceError } from '../../compliance/claim-guard.js';
 import { GOAL_TAGS, isGoalTag } from '../../db/goals.js';
 import { normalizeUnit } from '../../intake-parser/index.js';
+import { readEmailConfig, type EmailConfig } from '../../config/email.js';
+import { SendLimits } from '../services/email-limits.js';
+import { createEmailHandler } from './report-email.js';
 
 // API contract from TECH_DOCS §6. Zod validates request bodies (the repo's locked validator).
 export const assessmentRouter = Router();
@@ -122,44 +125,85 @@ assessmentRouter.post('/', async (req, res) => {
   }
 });
 
-async function respondWith(kind: 'preview' | 'report', id: string, res: import('express').Response) {
+type Outputs = Awaited<ReturnType<typeof assembleAssessment>>;
+type Loaded =
+  | { ok: true; outputs: Outputs }
+  | { ok: false; status: number; body: { error: string; message?: string; detail?: string } };
+
+async function loadOutputs(id: string): Promise<Loaded> {
   // Load the session. A DB read failure is a 503 (transient); a missing/expired session is a
   // 404 (sessions are kept 48 hours) — never a raw 500, never silent.
   let intake;
   try {
     intake = await getAssessmentSession(id);
   } catch {
-    return res.status(503).json({
-      error: 'session_store_unavailable',
-      message: "We couldn't load your assessment right now. Please try again in a moment.",
-    });
+    return {
+      ok: false,
+      status: 503,
+      body: {
+        error: 'session_store_unavailable',
+        message: "We couldn't load your assessment right now. Please try again in a moment.",
+      },
+    };
   }
   if (!intake) {
-    return res.status(404).json({
-      error: 'session_not_found',
-      message:
-        "This assessment wasn't found or has expired. Sessions are kept for 48 hours — please start a new audit.",
-    });
+    return {
+      ok: false,
+      status: 404,
+      body: {
+        error: 'session_not_found',
+        message:
+          "This assessment wasn't found or has expired. Sessions are kept for 48 hours — please start a new audit.",
+      },
+    };
   }
   try {
-    const outputs = await assembleAssessment(intake, dbEvidenceProvider);
-    return res.json(kind === 'preview' ? outputs.preview : outputs.report);
+    return { ok: true, outputs: await assembleAssessment(intake, dbEvidenceProvider) };
   } catch (err) {
     if (err instanceof ClaimComplianceError) {
       // A compound reached serialization without tier/sources — refuse to serve it (CLAIMS §4).
-      return res.status(422).json({ error: 'claim_not_compliant', detail: err.message });
+      return { ok: false, status: 422, body: { error: 'claim_not_compliant', detail: err.message } };
     }
     // Most likely the DB is unreachable or unseeded — the frontend treats this as a fallback.
-    return res.status(503).json({ error: 'scoring_unavailable' });
+    return { ok: false, status: 503, body: { error: 'scoring_unavailable' } };
   }
 }
 
-// GET /assessment/:id/preview  (free tier, no email)
-assessmentRouter.get('/:id/preview', (req, res) => {
-  void respondWith('preview', req.params.id, res);
+// Read on first use, not at import: dotenv has run by then, and tests can import this file with no
+// environment at all.
+let emailConfig: EmailConfig | undefined;
+const getEmailConfig = () => (emailConfig ??= readEmailConfig(process.env));
+let sendLimits: SendLimits | undefined;
+const getSendLimits = () => (sendLimits ??= new SendLimits(getEmailConfig().copy?.dailyLimit ?? 0));
+
+// GET /assessment/:id/preview
+assessmentRouter.get('/:id/preview', async (req, res) => {
+  const loaded = await loadOutputs(req.params.id);
+  return loaded.ok ? res.json(loaded.outputs.preview) : res.status(loaded.status).json(loaded.body);
 });
 
-// GET /assessment/:id/report  (post email-capture)
-assessmentRouter.get('/:id/report', (req, res) => {
-  void respondWith('report', req.params.id, res);
+// GET /assessment/:id/report
+assessmentRouter.get('/:id/report', async (req, res) => {
+  const loaded = await loadOutputs(req.params.id);
+  if (!loaded.ok) return res.status(loaded.status).json(loaded.body);
+  const { copy, updates } = getEmailConfig();
+  // Tells the page what it may offer, so it never shows a form that cannot send.
+  return res.json({
+    ...loaded.outputs.report,
+    email_options: { copy: copy !== null, updates: updates !== null },
+  });
 });
+
+// POST /assessment/:id/email -> { sent: true, updates }
+assessmentRouter.post(
+  '/:id/email',
+  createEmailHandler({
+    config: getEmailConfig,
+    limits: getSendLimits,
+    siteUrl: () => (process.env.SITE_URL?.trim() || 'https://app.thrivetrilogy.com').replace(/\/+$/, ''),
+    loadReport: async (id) => {
+      const loaded = await loadOutputs(id);
+      return loaded.ok ? { ok: true, report: loaded.outputs.report } : loaded;
+    },
+  }),
+);

@@ -58,8 +58,17 @@ export async function getPreview(id: string): Promise<PreviewResponse> {
   return json<PreviewResponse>(res, 'getPreview');
 }
 
-/** GET /assessment/:id/report (post email-capture). */
+/** GET /assessment/:id/report. */
 export async function getReport(id: string): Promise<ReportResponse> {
   const res = await fetch(`${requireBase()}/assessment/${id}/report`);
   return json<ReportResponse>(res, 'getReport');
+}
+
+/** POST /assessment/:id/email. Returns the raw response: each status means something different. */
+export function emailReport(id: string, email: string, updates: boolean): Promise<Response> {
+  return fetch(`${requireBase()}/assessment/${id}/email`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, updates }),
+  });
 }

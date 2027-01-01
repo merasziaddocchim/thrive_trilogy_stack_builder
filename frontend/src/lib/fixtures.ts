@@ -203,7 +203,7 @@ export const FIXTURE_PREVIEW_STATE_B: PreviewResponse = {
   interpretation_note: null,
 };
 
-// ---- FULL STACK REPORT (post email-capture) ---------------------------------
+// ---- FULL STACK REPORT ------------------------------------------------------
 export const FIXTURE_REPORT: ReportResponse = {
   composite_score: 58,
   not_scored_note: null,

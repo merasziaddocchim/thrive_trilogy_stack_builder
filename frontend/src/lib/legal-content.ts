@@ -239,7 +239,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'What data do you collect, and do you keep my supplement list?',
         paragraphs: [
-          'You enter the supplements you take, a goal, optional lifestyle context, an approximate spend range, and a yes/no answer about medication or conditions (never the specific medication or diagnosis). In-progress answers stay in your browser; once submitted, your intake is stored on our servers under a random, identity-free token — no account or email attached — and automatically deleted after 48 hours. See our Privacy Policy for detail.',
+          'You enter the supplements you take, a goal, optional lifestyle context, an approximate spend range, and a yes/no answer about medication or conditions (never the specific medication or diagnosis). In-progress answers stay in your browser; once submitted, your intake is stored on our servers under a random, identity-free token — no account or email attached — and automatically deleted after 48 hours. You can ask us to email you a copy of your report, but you never have to. See our Privacy Policy for detail.',
         ],
       },
       {
@@ -281,7 +281,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
 
   // -------------------------------------------------------------------------
   // OPEN ITEM (internal — never rendered):
-  // Founder review — still open on this page (retention, the intake processor, and the email facts above are confirmed per CLAIMS_COMPLIANCE §5b; the analytics facts were corrected on 2026-08-05 after Vercel Web Analytics was installed): (1) whether lab results and outcome feedback (supported by the data schema, TECH_DOCS §1, but not collected in V1) will be collected later; (2) the email delivery provider, once the report-delivery feature ships; (3) legal basis / disclosures required for your target regions (GDPR/UK if applicable); (4) if any further analytics or advertising technology is added, including Google Analytics, §5b requires this policy updated before it becomes active — and for Google Analytics its advertising-features configuration (Google Signals / ads personalization on or off) would need deciding, since that determines the "sharing" posture. Have a qualified privacy attorney review these pages.
+  // Founder review — still open on this page (retention, the intake processor, and the email facts above are recorded in CLAIMS_COMPLIANCE §5b; the analytics facts were corrected on 2026-08-05 after Vercel Web Analytics was installed): (1) whether lab results and outcome feedback (supported by the data schema, TECH_DOCS §1, but not collected in V1) will be collected later; (2) whether the MailerSend and MailerLite data-processing terms have been accepted in each account; (3) legal basis / disclosures required for your target regions (GDPR/UK if applicable); (4) if any further analytics or advertising technology is added, including Google Analytics, §5b requires this policy updated before it becomes active — and for Google Analytics its advertising-features configuration (Google Signals / ads personalization on or off) would need deciding, since that determines the "sharing" posture. Have a qualified privacy attorney review these pages.
   'privacy-policy': {
     intro: `This policy explains what ${APP} collects, how we use it, and your choices. It is written for this app specifically — the app collects different information than the thrivetrilogy.com blog, so this is not a copy of the blog’s policy.`,
     blocks: [
@@ -312,14 +312,17 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'Email',
         paragraphs: [
-          'The full Stack Report screen asks for an email address. As of the last-reviewed date below, that address is not transmitted to or stored on our servers — it currently stays in your browser. We plan to collect email in the near future for a report-delivery feature; this policy will be updated before any actual collection begins.',
+          'You never have to give an email address to see your report. Where the report page offers to email you a copy, and you ask for one, we use the address you type to send that email. We do not save it on our servers or link it to your stored assessment.',
+          'The email contains your findings, including the supplements you entered. If you told us you take a medication or have a condition, it also contains the note about that. Our email delivery provider, MailerSend, receives your address and the email in order to deliver it, and keeps delivery records under its own terms. We do not track whether you open the email or click its link.',
+          'If you also tick the box for updates, we add your address to our mailing list, which is run by MailerLite. We send MailerLite your address only, never anything about your supplements or your answers. The box is never ticked for you, and every update includes an unsubscribe link.',
+          'To prevent misuse, our server counts how many emails are requested from each internet (IP) address per day. That count is held in memory only. It is not saved, and it is not linked to your report.',
         ],
       },
       {
         heading: 'Analytics and sharing',
         paragraphs: [
           'Vercel Web Analytics is active on this app. It sets no cookies and writes nothing to your device. Visitors are counted using a temporary identifier generated on our server from the incoming request; it resets each day, so you cannot be recognized across days or across other websites. The data recorded is anonymous and aggregated — it is not tied to you, your name, or your IP address, and it cannot be used to reconstruct your browsing session. It is the only analytics tool on this app. If we add another, we will update this policy, our Cookie Policy, and our Do Not Sell or Share My Info page before it becomes active.',
-          'We do not sell your personal information. We rely on service providers (for example, hosting) to operate the app; they may process information on our behalf under appropriate terms. See also our Cookie Policy.',
+          'We do not sell your personal information. We rely on service providers (for example, hosting and email delivery) to operate the app; they may process information on our behalf under appropriate terms. See also our Cookie Policy.',
         ],
       },
       {

@@ -73,7 +73,7 @@ export interface AssessmentPayload {
   };
 }
 
-// ---- GET /assessment/{id}/preview (free, pre-email) -------------------------
+// ---- GET /assessment/{id}/preview -------------------------------------------
 export interface RecognizedCompound {
   compound_id: string;
   canonical_name: string;
@@ -144,7 +144,7 @@ export interface DoseComparison {
   outcome_mismatch_note: string | null;
 }
 
-// ---- GET /assessment/{id}/report (post email-capture) -----------------------
+// ---- GET /assessment/{id}/report --------------------------------------------
 export interface EvidenceMeta {
   evidence_tier: EvidenceTier;
   tier_rationale: string;
@@ -270,6 +270,8 @@ export interface StartSectionData {
 export interface ReportResponse {
   /** Spend Efficiency Index, 0–100. NULL when nothing was scored — which is not a score of 0. */
   composite_score: number | null;
+  /** What the backend is set up to send. Absent from a backend older than 2027-01-01. */
+  email_options?: { copy: boolean; updates: boolean };
   /** Why there is no score. Null whenever there is one. */
   not_scored_note: string | null;
   /** An "avoid" interaction between two compounds in the stack. */

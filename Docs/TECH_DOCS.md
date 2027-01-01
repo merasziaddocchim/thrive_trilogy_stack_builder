@@ -301,14 +301,14 @@ POST /assessment
       # stack_items includes items that were not recognized; they are never scored (§2 Step 0).
   → { assessment_id }
 
-GET /assessment/{id}/preview   (free tier — no email required)
+GET /assessment/{id}/preview
   → { stack_waste_score: number, headline_finding: string,
       evidence_tier_summary: {A: n, B: n, C: n, D: n} }
   # Also: sufficient_for_scoring; blocked_by: review|dose|spend|null — the ONE missing input that
   # keeps the score from showing; spend_share_note, coverage_note, interpretation_note.
   # headline_finding must be built from a §9 template in CLAIMS_COMPLIANCE.md — no freehand text
 
-GET /assessment/{id}/report   (post email-capture)
+GET /assessment/{id}/report    (opens directly from the Preview; no email needed since 2027-01-01)
   → { composite_score: number|null,          # null = nothing scored. NEVER 0 for that case.
       not_scored_note: string|null,            # the reason, present only when the score is null
       safety_flag: boolean|null,               # an "avoid" interaction between two compounds
@@ -324,6 +324,7 @@ GET /assessment/{id}/report   (post email-capture)
         start_roundups: [{compound_id, compound, articles: [{title, href}]}],   # Start ONLY
         hubs: [{title, href, relevance}],                                       # general only
         learn_more: {compound_id: {title, href}} } }                            # educational
+  # plus email_options: {copy: bool, updates: bool} — what this backend is set up to send.
   # every object in stop/adjust/keep/start MUST include evidence_tier + source_ids — enforced
   # per §4; API layer rejects/logs any internally-generated object missing these fields
   # stop/keep rows may also carry an optional `learn_more` educational link (never a roundup).
@@ -331,6 +332,19 @@ GET /assessment/{id}/report   (post email-capture)
   # https://thrivetrilogy.com — the blog is a different subdomain from the app, so a relative
   # path would resolve against app.thrivetrilogy.com and 404.
 ```
+
+```
+POST /assessment/{id}/email    (added 2027-01-01)
+  → { email, updates?: boolean }
+  → 200 { sent: true, updates: "added"|"confirm"|"failed"|null }
+    400 invalid_email · 404 session_not_found · 429 email_limit
+    502 email_not_sent · 503 email_unavailable (no keys set)
+```
+- **Rules for the address and the content are owned by `CLAIMS_COMPLIANCE.md` §5b item 4.**
+- `services/report-email.ts` renders the same report object as text and HTML. `services/email-providers.ts` calls MailerSend and MailerLite over HTTPS with no SDK. `compliance/report-copy.ts` holds the few sentences that otherwise live only in the frontend, and a test fails if the two differ.
+- The list is contacted only after the report was accepted for sending. A list failure never turns a sent report into an error.
+- **Limits:** 3 sends per report, 5 per visitor, 80 in total per day (`EMAIL_DAILY_LIMIT`), in memory, reset daily and on restart. A failed send does not count.
+- **Settings** (all optional, see `backend/.env.example`): `MAILERSEND_API_KEY`, `MAIL_FROM`, `EMAIL_DAILY_LIMIT`, `MAILERLITE_API_KEY`, `MAILERLITE_GROUP_ID`, `SITE_URL`. Missing or wrong values switch the feature off; they never stop the server.
 
 Every response object that carries a claim must satisfy the CLAIMS_COMPLIANCE.md §4 requirement (linked evidence tier + sources) at the schema level, not just by convention.
 

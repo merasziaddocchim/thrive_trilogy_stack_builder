@@ -41,7 +41,7 @@ Use these terms consistently across UI, marketing copy, and code (component/vari
 | The composite 0–100 score | **Spend Efficiency Index** (SEI) | Never shorten inconsistently — "SEI" is fine as a repeated-reference shorthand once defined on-page |
 | Full unlocked report | **Stack Report** | Contains Stop / Adjust / Keep / Start sections |
 | Report sections | **Stop / Adjust / Keep / Start** | Exact casing, exact words — don't vary ("Remove/Continue/Add" etc.) |
-| The free pre-email teaser | **Preview** (not "free trial," not "sample") | |
+| The free first look, before the full report | **Preview** (not "free trial," not "sample") | |
 | Evidence quality label | **Evidence Tier** (A/B/C/D) | Matches `TECH_DOCS.md` exactly — never invent a parallel label like "confidence score" |
 | Dollar estimate | **Estimated Annual Waste** | Always paired with a range (low–high), never a single false-precision number, per `TECH_DOCS.md` §2 |
 | The underlying database | Internal only — never named/exposed as a product feature name to users | Avoid inventing a cute internal-engine brand name (see §10 — "V8 Engine" is exactly what to avoid) |

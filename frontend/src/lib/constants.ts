@@ -105,8 +105,7 @@ export const LEGAL_EMAIL = 'legal@thrivetrilogy.com';
 // (`app/(legal)/[slug]/page.tsx`). Those pages state operational facts about what the app does
 // — analytics, cookies, retention — and several of them say "as of the last-reviewed date
 // below", which is only true if this date is at or after the most recent change to those facts.
-// Corrected 2026-08-05, when CLAIMS_COMPLIANCE §5b item 3 was rewritten for the Vercel Web
-// Analytics install (PR #32, 2026-08-04).
+// Moved to 2027-01-01 with the email rewrite (CLAIMS_COMPLIANCE §5b item 4).
 //
 // It is NOT an evidence-review date. Do NOT use it on the homepage, methodology page, Report,
 // or SEO schema — those are evidence surfaces and must keep `lastReviewed`. Using this constant
@@ -115,7 +114,7 @@ export const REVIEWER = {
   name: 'Ziad Meras',
   credential: 'M.Sc. Organic Chemistry',
   lastReviewed: '2026-07-20',
-  legalLastReviewed: '2026-08-05',
+  legalLastReviewed: '2027-01-01',
 } as const;
 
 // Single source of truth for the plain-language description of AI's role, reused on the Report

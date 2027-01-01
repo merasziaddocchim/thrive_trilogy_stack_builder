@@ -1,5 +1,5 @@
 'use client';
-// Screen 12 — full Stack Report in dashboard mode (CSR, post email-capture, not indexed —
+// Screen 11 — full Stack Report in dashboard mode (CSR, opens straight from the Preview, not indexed —
 // TECH_DOCS §7). Financial-dashboard density within the brand palette (BRAND §5). The
 // disclaimer renders in BODY text at the TOP (CLAIMS_COMPLIANCE §5, BRAND §7). Data comes
 // live-first from the backend, falling back to fixtures; the sample-data banner shows ONLY
@@ -14,6 +14,7 @@ import { NotYetReviewed } from '@/components/report/NotYetReviewed';
 import { RelatedReading } from '@/components/report/RelatedReading';
 import { SafetyFlag } from '@/components/report/SafetyFlag';
 import { ClinicianNote } from '@/components/report/ClinicianNote';
+import { EmailCopy } from '@/components/report/EmailCopy';
 import { Disclaimer } from '@/components/compliance/Disclaimer';
 import { Button, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
@@ -158,6 +159,9 @@ export default function ReportPage({ params }: { params: { id: string } }) {
               would be findings nobody made: "Nothing in your stack looks like wasted spend" is
               not something we can say about compounds we never assessed. */}
           {report.composite_score !== null && <StopKeepStart report={report} />}
+          {report.email_options?.copy && (
+            <EmailCopy assessmentId={params.id} offerUpdates={report.email_options.updates} />
+          )}
           {/* Roundup articles render INSIDE the Start section only (CLAIMS §6 extension);
               educational articles + general hubs render in their own Related reading block. */}
           <StartSection
