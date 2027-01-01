@@ -11,6 +11,7 @@
 // user had just said they do not take. Items added by hand never got an id at all.
 import { useEffect, useState } from 'react';
 import { matchName } from '@/lib/data';
+import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { StepShell } from './StepShell';
 import { Button } from '@/components/ui/primitives';
 import { IconPencil, IconTrash, IconPlus, IconAlert, IconCheck } from '@/components/ui/Icon';
@@ -389,6 +390,12 @@ export function ConfirmStep({
         <p className="text-xs text-muted">{INTAKE_METHOD_NOTE}</p>
       }
     >
+      {state.extractedIsSample && (
+        <SampleDataBanner className="mb-4">
+          This is a sample list, not what you typed. This build isn&apos;t connected to the service
+          that reads your entry.
+        </SampleDataBanner>
+      )}
       {uncertainCount > 0 && (
         <div className="mb-4 flex items-start gap-2 rounded-md bg-tier-c-soft px-3 py-2 text-sm text-tier-c">
           <IconAlert className="mt-0.5 h-4 w-4 shrink-0" />

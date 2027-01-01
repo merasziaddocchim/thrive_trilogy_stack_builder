@@ -68,8 +68,8 @@ export default function AssessmentPage() {
         <CaptureStep
           state={state}
           patch={patch}
-          onExtracted={(items: ExtractedItem[]) => {
-            patch({ extracted: items });
+          onExtracted={(items: ExtractedItem[], isSample: boolean) => {
+            patch({ extracted: items, extractedIsSample: isSample });
             goto('confirm');
           }}
         />

@@ -205,8 +205,9 @@ function isTierAB(t: TierLetter): boolean {
  * and is excluded from the score it would otherwise be describing.
  */
 function scoreConstraints(contexts: CompoundContext[]): ScoreConstraints {
+  const ranges = contexts.map((c) => c.sub.withinStudiedRange);
   return {
-    dosingCosts: contexts.some((c) => c.sub.dosingAccuracy < c.sub.evidenceCeiling),
+    doses: ranges.includes(false) ? 'some_outside' : ranges.includes(null) ? 'unknown' : 'all_inside',
     evidenceCaps: contexts.some((c) => c.sub.evidenceCeiling < MAX_EVIDENCE_CEILING),
   };
 }

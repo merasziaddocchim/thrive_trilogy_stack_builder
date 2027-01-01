@@ -1,10 +1,9 @@
 // =============================================================================
 // DATA LAYER — live-first, fixture-fallback. This replaces the old fixture-only
-// mock-api. Each function tries the real backend (lib/api.ts, TECH_DOCS §6) and, only if
-// that fails (no backend configured, cold start error, unseeded evidence DB → 503, etc.),
-// falls back to the fixtures. Preview/Report results carry `isSample: true` on fallback so
-// the UI can show the "Preview build — sample data" banner ONLY when the numbers aren't real.
-// When live data flows, isSample is false and the banner disappears.
+// mock-api. Each function tries the real backend (lib/api.ts, TECH_DOCS §6) and falls back to
+// the fixtures ONLY when no backend is configured (local dev / a preview build). A configured
+// backend that fails is an error the screen must show, never a reason to substitute samples.
+// Fallback results carry `isSample: true` so the UI can show the sample-data banner.
 //
 // lib/fixtures.ts is intentionally kept for this fallback and for tests/demos.
 // =============================================================================
@@ -44,21 +43,31 @@ export interface Sourced<T> {
   isSample: boolean;
 }
 
-/** Intake extraction (TECH_DOCS §1a). Live POST /intake, else deterministic fixture set. */
-export async function extractStack(rawText: string): Promise<ExtractedItem[]> {
+/**
+ * Intake extraction (TECH_DOCS §1a). Live POST /intake.
+ *
+ * Until 2027-01-01 ANY failure returned the sample stack, with nothing on screen to say so: a
+ * visitor whose request failed was shown seven supplements they never typed under "Here's what
+ * we found", and could go on to a real report about them.
+ */
+export async function extractStack(rawText: string): Promise<Sourced<ExtractedItem[]>> {
   try {
-    return await live.parseIntake(rawText);
+    return { data: await live.parseIntake(rawText), isSample: false };
   } catch (err) {
     logFallback('parseIntake', err);
+    if (!isNoBackendConfigured(err)) throw err; // configured-backend error → let the UI show it
     await delay(700); // keep the "reading your entries" beat when falling back
-    return FIXTURE_EXTRACTION.map((i) => ({ ...i, dose: i.dose ? { ...i.dose } : null }));
+    return {
+      data: FIXTURE_EXTRACTION.map((i) => ({ ...i, dose: i.dose ? { ...i.dose } : null })),
+      isSample: true,
+    };
   }
 }
 
 /**
  * Match ONE name the user typed on the Confirm screen, using the same parser as the free-text
- * entry. Null when the lookup itself failed: unlike extractStack this never falls back to the
- * fixture, because a sample compound here would silently replace the user's own correction.
+ * entry. Null when the lookup itself failed. This never falls back to the fixture, not even
+ * with no backend: a sample compound here would silently replace the user's own correction.
  */
 export async function matchName(text: string): Promise<ExtractedItem | null> {
   try {

@@ -30,6 +30,8 @@ export const STEP_ORDER: StepKey[] = [
 export interface AuditState {
   rawText: string;
   extracted: ExtractedItem[];
+  /** True when `extracted` is the sample list (no backend configured), not what the user typed. */
+  extractedIsSample: boolean;
   reviewedExtraction: boolean; // true once the user has seen the Confirm screen
   /**
    * The user's priority as BOTH the label they read and the tag the database matches.
@@ -46,6 +48,7 @@ export interface AuditState {
 export const INITIAL_STATE: AuditState = {
   rawText: '',
   extracted: [],
+  extractedIsSample: false,
   reviewedExtraction: false,
   priority: null,
   routine: { diet: null, activity: null, sleep: null },

@@ -19,10 +19,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { scoreInterpretation, bundleUnreviewedNote } from './claim-templates.js';
 
-const NEITHER = scoreInterpretation({ dosingCosts: false, evidenceCaps: false });
-const EVIDENCE = scoreInterpretation({ dosingCosts: false, evidenceCaps: true });
-const DOSING = scoreInterpretation({ dosingCosts: true, evidenceCaps: false });
-const BOTH = scoreInterpretation({ dosingCosts: true, evidenceCaps: true });
+const NEITHER = scoreInterpretation({ doses: 'all_inside', evidenceCaps: false })!;
+const EVIDENCE = scoreInterpretation({ doses: 'all_inside', evidenceCaps: true })!;
+const DOSING = scoreInterpretation({ doses: 'some_outside', evidenceCaps: false })!;
+const BOTH = scoreInterpretation({ doses: 'some_outside', evidenceCaps: true })!;
 
 test('the four states produce four distinct sentences', () => {
   const all = [NEITHER, EVIDENCE, DOSING, BOTH];
@@ -81,9 +81,15 @@ test('ANTI-VACUITY: selection cannot be keyed on the score — the same score re
   // The heart of §4f. A composite of 60 is reachable as a well-dosed Tier C item (evidence
   // binds) or a badly-dosed Tier A item (dosing binds). If the sentence were still a function
   // of the score, those two would be indistinguishable. They must not be.
-  const wellDosedTierC = scoreInterpretation({ dosingCosts: false, evidenceCaps: true });
-  const badlyDosedTierA = scoreInterpretation({ dosingCosts: true, evidenceCaps: false });
+  const wellDosedTierC = scoreInterpretation({ doses: 'all_inside', evidenceCaps: true });
+  const badlyDosedTierA = scoreInterpretation({ doses: 'some_outside', evidenceCaps: false });
   assert.notEqual(wellDosedTierC, badlyDosedTierA, 'one score, two causes, two sentences');
+});
+
+test('§4f: no sentence at all when a scored dose has no range to compare against', () => {
+  for (const evidenceCaps of [true, false]) {
+    assert.equal(scoreInterpretation({ doses: 'unknown', evidenceCaps }), null);
+  }
 });
 
 // ---- §4e bundle disclosure ---------------------------------------------------------------

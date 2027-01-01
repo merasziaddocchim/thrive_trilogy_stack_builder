@@ -155,17 +155,26 @@ export function recognizedSummaryNoneReviewed(n: number): string {
  * Founder-approved copy, inserted verbatim. Do not reword.
  */
 export interface ScoreConstraints {
-  /** Any scored item where dosingAccuracy < evidenceCeiling — min() picked dosing. */
-  dosingCosts: boolean;
+  /**
+   * Where the scored doses sit against their studied ranges. Asked directly, NOT inferred from
+   * whether dosing lowered the score: NMN at 200 mg (range 250-500, Tier C) has a dosing accuracy
+   * of 80 under a ceiling of 60, so dosing did not bind — and until 2027-01-01 the report said
+   * "Every dose you entered sits inside the range" above a row calling that dose 20% below it.
+   *
+   * `unknown`: none is outside, but at least one scored compound has no studied range.
+   */
+  doses: 'all_inside' | 'some_outside' | 'unknown';
   /** Any scored item whose evidenceCeiling is below the maximum — the tier is under A. */
   evidenceCaps: boolean;
 }
 
-export function scoreInterpretation(c: ScoreConstraints): string {
-  if (c.dosingCosts && c.evidenceCaps) {
+/** Null when no approved sentence would be true (§4f): `unknown` is neither inside nor outside. */
+export function scoreInterpretation(c: ScoreConstraints): string | null {
+  if (c.doses === 'unknown') return null;
+  if (c.doses === 'some_outside' && c.evidenceCaps) {
     return `Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.`;
   }
-  if (c.dosingCosts) {
+  if (c.doses === 'some_outside') {
     return `Some of your doses sit outside the range used in human research, which is what limits this score.`;
   }
   if (c.evidenceCaps) {
