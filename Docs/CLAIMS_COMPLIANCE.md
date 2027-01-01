@@ -424,6 +424,8 @@ Source: 21 U.S.C. § 343(r)(6); 21 CFR 101.93(f)–(g); FDA Small Entity Complia
 - Is a substitute for a drug/treatment, including via citation of disease-use literature in a way that implies treatment
 - Uses the word "disease"/"diseased" outside a general, non-specific statement
 
+**How papers are named in a report (2027-01-01):** by authors, journal, year and pages, with a link to the paper, and never by title. This applies to every compound. Two berberine papers have titles about treating diabetes, and the same report lists berberine products for sale, which is the citation case above. Showing titles would need a founder decision and, ideally, attorney review. Code: `backend/src/compliance/source-links.ts`.
+
 **The FDA's own required disclaimer language** (for reference/tone-matching, even though we're not required to file it):
 > "This statement has not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
 
@@ -662,6 +664,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
+| 2027-01-01 | §5: papers in a report are named by authors, journal and year with a link, never by title | Sources fix, 2027-01-01. Reports had shown internal ID codes and a registry page that does not exist |
 | 2027-01-01 | §9 gains the creatine training sentence and two tier rationales. The first approved version of the sentence said "These trials"; corrected to "Most of these trials" the same day, before anyone saw it | Founder approval, 2027-01-01. Kazeminasab 2025 |
 | 2027-01-01 | §9 gains the NMN + NR pathway-overlap finding, with its limits | Founder approval, 2027-01-01. Evidence: the reviewed `redundant_pathway` record (Covarrubias 2021) |
 

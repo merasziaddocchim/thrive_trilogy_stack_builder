@@ -5,7 +5,7 @@
 // left-accent — the ONE place colored side-borders are allowed (structural wayfinding, prompt §7).
 // The "Start" section (affiliate products, Tier 1/2/3) is rendered separately by StartSection.
 import { useState } from 'react';
-import type { ArticleLink, EvidenceTier, ReportResponse } from '@/lib/types';
+import type { ArticleLink, EvidenceMeta, EvidenceTier, ReportResponse } from '@/lib/types';
 import { SECTION_DESCRIPTIONS, SECTION_EMPTY_STATES } from '@/lib/constants';
 import { TierBadge, TierDisclosure } from '@/components/ui/EvidenceTier';
 import { ArticleDisclosure } from './AffiliateDisclosure';
@@ -54,7 +54,7 @@ function ExpandableRow({
   rationale,
   lastReviewed,
   reviewer,
-  sourceIds,
+  sources,
   learnMore,
   outcomeMismatchNote,
   studyContextNote,
@@ -71,7 +71,7 @@ function ExpandableRow({
   rationale: string;
   lastReviewed: string;
   reviewer: string;
-  sourceIds: string[];
+  sources: EvidenceMeta['sources'];
   learnMore?: ArticleLink;
   outcomeMismatchNote: string | null;
   studyContextNote?: string | null;
@@ -125,9 +125,24 @@ function ExpandableRow({
             lastReviewed={lastReviewed}
             reviewer={reviewer}
           />
-          <p className="mt-2 text-xs text-muted">
-            Sources: {sourceIds.join(', ')} — full citations open on the source registry.
-          </p>
+          {sources && sources.length > 0 && (
+            <div className="mt-3 text-sm text-body">
+              <p className="font-700">Sources</p>
+              <ul>
+                {sources.map((s) => (
+                  <li key={s.label} className="py-1.5">
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+                        {s.label}
+                      </a>
+                    ) : (
+                      s.label
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {extra}
         </div>
       )}
@@ -179,7 +194,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             rationale={r.tier_rationale}
             lastReviewed={r.last_reviewed}
             reviewer={r.reviewer_name}
-            sourceIds={r.source_ids}
+            sources={r.sources}
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
             studyContextNote={r.study_context_note}
@@ -200,7 +215,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             rationale={r.tier_rationale}
             lastReviewed={r.last_reviewed}
             reviewer={r.reviewer_name}
-            sourceIds={r.source_ids}
+            sources={r.sources}
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
             studyContextNote={r.study_context_note}
@@ -220,7 +235,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             rationale={r.tier_rationale}
             lastReviewed={r.last_reviewed}
             reviewer={r.reviewer_name}
-            sourceIds={r.source_ids}
+            sources={r.sources}
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
             studyContextNote={r.study_context_note}

@@ -342,6 +342,8 @@ GET /assessment/{id}/report    (opens directly from the Preview; no email needed
         hubs: [{title, href, relevance}],                                       # general only
         learn_more: {compound_id: {title, href}} } }                            # educational
   # plus email_options: {copy: bool, updates: bool} — what this backend is set up to send.
+  # stop/adjust/keep rows also carry sources: [{label, url|null}], which is what users see
+  # (CLAIMS_COMPLIANCE §5). source_ids stays for the claim guard and is not displayed.
   # every object in stop/adjust/keep/start MUST include evidence_tier + source_ids — enforced
   # per §4; API layer rejects/logs any internally-generated object missing these fields
   # stop/keep rows may also carry an optional `learn_more` educational link (never a roundup).
