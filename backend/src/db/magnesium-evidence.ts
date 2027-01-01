@@ -1,8 +1,8 @@
 // =============================================================================
 // MAGNESIUM EVIDENCE — prepared 2027-01-01, LOCKED until the founder signs it off (evidence-pack.ts).
 //
-// TO SIGN OFF: the founder approves the range, tier, direction and wording listed in
-// CLAIMS_COMPLIANCE §9, and checks the three papers. Then set MAGNESIUM_SIGN_OFF to that date and run
+// TO SIGN OFF: the founder checks the three papers. The range, tier, direction and wording are already
+// approved (CLAIMS_COMPLIANCE §9, 2027-01-01). Then set MAGNESIUM_SIGN_OFF to that date and run
 // `npm run db:add-magnesium` against the live database. The dose question (§4g) and the 350 mg note
 // then appear by themselves.
 //
@@ -96,7 +96,7 @@ const DOSE_RECORDS: (typeof doseRecords.$inferInsert)[] = [
   },
 ];
 
-// Range, tier, direction and rationale are PROPOSED. They need founder approval before sign-off.
+// Range, tier, direction and rationale approved by the founder 2027-01-01 (§9). Do not reword.
 const PARAMETERS: (typeof scoringParameters.$inferInsert)[] = [
   {
     scoringParameterId: 'e0000000-0000-4000-8000-000000000701',

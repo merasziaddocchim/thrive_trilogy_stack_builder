@@ -650,7 +650,7 @@ Tier rationale, healthy aging:
 - The studied range is 3–10 g a day. The top comes from a 2-year trial that averaged about 10.3 g a day (Chilibeck 2023).
 - The lock is in `backend/src/db/creatine-evidence.ts`. A test checks that the app's wording matches this section.
 
-**Magnesium (PENDING founder approval; not visible to anyone until the evidence is signed off):**
+**Magnesium (founder-approved 2027-01-01; not visible to anyone until the evidence is signed off):**
 
 On every magnesium result, in the open:
 > "One pooled analysis found no significant effect on blood pressure in people whose blood pressure was already normal, or in people with normal magnesium levels. If you have kidney disease, ask a physician before taking magnesium, because it can build up in the body."
@@ -659,7 +659,7 @@ Tier rationale, metabolic health:
 > "Findings are mixed. Two meta-analyses of randomised trials found small average changes in blood pressure and blood sugar markers, while an older review judged the evidence weak. Most trials enrolled people with a health condition. These are markers rather than health outcomes, so the evidence is rated moderate."
 
 - The first sentence is needed because "Keep" alone would tell a healthy reader more than the trials found. It never says where magnesium did work, because those people had a named condition and that would be a disease claim (§5).
-- Proposed entry: 300–500 mg elemental a day, Tier B, mixed. The largest review's authors call these outcomes "surrogate cardiometabolic biomarkers", so §4a Step 2 takes one tier off.
+- Approved entry: 300–500 mg elemental a day, Tier B, mixed. The largest review's authors call these outcomes "surrogate cardiometabolic biomarkers", so §4a Step 2 takes one tier off.
 - Sleep is left out: two systematic reviews rate that evidence low to very low.
 - The dose question and the 350 mg note are in §4g.
 
@@ -725,7 +725,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
-| 2027-01-01 | §9: magnesium context sentence and tier rationale added as **pending** | Magnesium evidence, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
+| 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
 | 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording founder-approved | Founder approval, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |
 | 2027-01-01 | §5: papers in a report are named by authors, journal and year with a link, never by title | Sources fix, 2027-01-01. Reports had shown internal ID codes and a registry page that does not exist |
 | 2027-01-01 | §9 gains the creatine training sentence and two tier rationales. The first approved version of the sentence said "These trials"; corrected to "Most of these trials" the same day, before anyone saw it | Founder approval, 2027-01-01. Kazeminasab 2025 |

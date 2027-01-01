@@ -152,7 +152,7 @@ export function creatineTrainingNote(): string {
 
 /**
  * Who the magnesium results did not hold for, and who should be careful (§9). Shown on every magnesium
- * result. PENDING FOUNDER APPROVAL; nobody can see it before db/magnesium-evidence.ts is signed off.
+ * result. Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
  *
  * Without the first sentence, "Keep" would tell a healthy reader more than the trials found. It names
  * no condition it worked in, because that would be a disease claim (§5). Sources: Argeros 2025 for the
