@@ -288,6 +288,17 @@ This pipeline **is** the claim in CLAIMS_COMPLIANCE.md §7 ("extracted by AI, ve
 - Neon scale-to-zero adds its own reconnect latency on a cold database; stacks with Render's own cold start if both are asleep simultaneously. Mitigate with connection pooling (Neon's pooled endpoint) and by keeping the backend's own idle-to-request path efficient.
 - Plan to move off Render's free tier (to its ~$6–7/mo Starter tier) once real users depend on live scoring, to remove cold starts from the product experience — not a launch-blocker, but should be an explicit graduation trigger (e.g., "first week with >X daily active diagnoses run").
 
+**Versions (updated 2027-01-01):** Next.js 16, React 19, zod 4 (both apps), drizzle-orm 0.45, @neondatabase/serverless 1. Next.js 14 had stopped receiving security fixes. Next.js 16 needs page `params` read asynchronously and has no `next lint`. The frontend never had an ESLint configuration, so the unused packages were removed rather than replaced. Check `npm audit` in both folders at least quarterly. What remained on that date was 4 moderate warnings in `drizzle-kit`, a development tool that is not part of the running app.
+
+**Limits on what the API accepts (2027-01-01):** owned by `backend/src/shared/input-limits.ts`.
+- **Stack text: 5,000 characters.** The parser's time grows with the square of some inputs. 50,000 digits blocked the server for 8 seconds, and the old 1 MB body limit allowed far more.
+- **Values:** doses above 0 and up to 10 million in the unit typed, prices from $0 to $100,000, 150 items, registry ids only. The parser treats an impossible dose as a missing one, so the user is asked for it.
+- **Requests:** 120 a minute per visitor, then `429` with `Retry-After`. `/health` is exempt. Body size: 100 KB. Report emails have their own daily limits (§6).
+- Counts are in memory. That is enough for one Render instance. With several, each would keep its own.
+- **Errors** are short JSON, never a page with a stack trace.
+
+**Site headers (2027-01-01, `next.config.mjs`):** no framing by other sites, no content-type guessing, other sites never receive a report's full address, and no camera, microphone or location access. There is no Content-Security-Policy yet.
+
 **DNS action item:** add a CNAME record for `app` in whatever DNS zone is authoritative for `thrivetrilogy.com` (currently Namecheap), pointing to Vercel, per Vercel's subdomain setup instructions. This does not touch the root domain's WordPress hosting.
 
 ---

@@ -9,6 +9,12 @@ import { normalizeUnit } from '../../intake-parser/index.js';
 import { readEmailConfig, type EmailConfig } from '../../config/email.js';
 import { SendLimits } from '../services/email-limits.js';
 import { createEmailHandler } from './report-email.js';
+import {
+  MAX_DOSE_AMOUNT,
+  MAX_INTAKE_CHARS,
+  MAX_MONTHLY_DOLLARS,
+  MAX_STACK_ITEMS,
+} from '../../shared/input-limits.js';
 
 // API contract from TECH_DOCS §6. Zod validates request bodies (the repo's locked validator).
 export const assessmentRouter = Router();
@@ -21,16 +27,23 @@ const deliveryFormat = z.enum([
   'injectable',
 ]);
 
+const dollars = z.number().nonnegative().max(MAX_MONTHLY_DOLLARS);
+
 const stackItemSchema = z.object({
-  compound_id: z.string().nullable().optional(),
-  canonical_name: z.string().nullable().optional(),
-  dose: z.object({ amount: z.number(), unit: z.string() }).nullable().optional(),
+  // Registry ids are GUIDs. Anything else used to reach the database, fail there, and come back
+  // as "service unavailable".
+  compound_id: z.guid().nullable().optional(),
+  canonical_name: z.string().max(MAX_INTAKE_CHARS).nullable().optional(),
+  dose: z
+    .object({ amount: z.number().positive().max(MAX_DOSE_AMOUNT), unit: z.string().max(20) })
+    .nullable()
+    .optional(),
   delivery_format: deliveryFormat.nullable().optional(),
-  monthly_price: z.number().nullable().optional(),
+  monthly_price: dollars.nullable().optional(),
 });
 
 export const assessmentSchema = z.object({
-  stack_items: z.array(stackItemSchema),
+  stack_items: z.array(stackItemSchema).max(MAX_STACK_ITEMS),
   user_profile: z
     .object({
       // A CANONICAL GOAL TAG (db/goals.ts) or null — never a display label. Validated rather
@@ -52,7 +65,7 @@ export const assessmentSchema = z.object({
       // discarded. `routine` and `audit_focus` are still sent and still stripped: nothing in the
       // report uses them.
       monthly_spend: z
-        .object({ low: z.number().nonnegative(), high: z.number().positive() })
+        .object({ low: dollars, high: dollars.positive() })
         .refine((r) => r.low <= r.high, { message: 'monthly_spend.low must not exceed high' })
         .nullable()
         .optional(),

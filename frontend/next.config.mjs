@@ -8,6 +8,23 @@
 // the other documented name (NEXT_PUBLIC_API_URL). lib/api.ts now reads either name.
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: '/:path*',
+        headers: [
+          // Nobody may put the app inside their own page and trick people into clicking it.
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          // A report's address is its only key. Other sites must never be sent the full address.
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          // The app uses none of these, so nothing running on the page can ask for them.
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -23,6 +23,7 @@ import {
   CONFIRM_NO_DOSE_BODY,
   CONFIRM_UNCERTAIN_BADGE,
   CONFIRM_LOOKUP_FAILED,
+  MAX_DOSE_AMOUNT,
   unitInferredNote,
 } from '@/lib/constants';
 
@@ -45,7 +46,7 @@ const DOSE_UNITS: Array<{ value: string; label: string }> = [
  */
 function composeDose(amount: string, unit: string): ExtractedItem['dose'] {
   const value = Number(amount.trim().replace(/,(?=\d{3}(?!\d))/g, ''));
-  if (!Number.isFinite(value) || value <= 0 || !unit) return null;
+  if (!(value > 0 && value <= MAX_DOSE_AMOUNT) || !unit) return null;
   return { amount: value, unit };
 }
 
@@ -217,6 +218,7 @@ function ItemRow({
                     })
                   }
                   onBlur={onRematch}
+                  maxLength={200}
                   placeholder="e.g. Resveratrol"
                   className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-headline focus:border-accent"
                 />

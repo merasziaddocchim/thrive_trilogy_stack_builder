@@ -2,13 +2,14 @@
 //
 // The address is used for this request and then dropped: it is not written to the session, to
 // any table, or to the log (CLAIMS_COMPLIANCE §5b item 4).
-import type { Request, RequestHandler } from 'express';
+import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import type { EmailConfig } from '../../config/email.js';
 import type { ReportResponse } from '../services/report-builder.js';
 import type { SendLimits } from '../services/email-limits.js';
 import { renderReportEmail } from '../services/report-email.js';
 import { addToUpdates, sendReportEmail } from '../services/email-providers.js';
+import { clientIp } from '../client-ip.js';
 
 export const emailRequestSchema = z.object({
   email: z.string().trim().max(254).email(),
@@ -28,15 +29,6 @@ export interface EmailHandlerDeps {
   loadReport: (id: string) => Promise<LoadedReport>;
   fetch?: typeof fetch;
   log?: (message: string) => void;
-}
-
-/**
- * The visitor's address, for the daily limit only. Render sits behind Cloudflare, which sets
- * cf-connecting-ip itself. The rest are fallbacks for local runs.
- */
-export function clientIp(req: Request): string {
-  const forwarded = req.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return req.get('cf-connecting-ip')?.trim() || forwarded || req.socket.remoteAddress || 'unknown';
 }
 
 export function createEmailHandler(deps: EmailHandlerDeps): RequestHandler {

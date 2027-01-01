@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { StepShell } from './StepShell';
 import { Button } from '@/components/ui/primitives';
 import { extractStack } from '@/lib/data';
+import { MAX_STACK_CHARS } from '@/lib/constants';
 import { FIXTURE_RAW_STACK_INPUT } from '@/lib/fixtures';
 import type { AuditState } from './audit-state';
 import type { ExtractedItem } from '@/lib/types';
@@ -19,7 +20,14 @@ berberine 500mg twice a day`;
 
 // Zod is the locked validator for this repo (prompt preamble) — used for all forms.
 const schema = z.object({
-  rawText: z.string().trim().min(3, 'Add at least one supplement to continue.'),
+  rawText: z
+    .string()
+    .trim()
+    .min(3, 'Add at least one supplement to continue.')
+    .max(
+      MAX_STACK_CHARS,
+      `That’s more than we can read at once. Keep it under ${MAX_STACK_CHARS.toLocaleString('en-US')} characters.`,
+    ),
 });
 
 export function CaptureStep({

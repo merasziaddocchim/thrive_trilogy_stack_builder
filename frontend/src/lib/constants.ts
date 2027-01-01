@@ -178,6 +178,11 @@ export const PREVIEW_DOSES_MISSING_BODY =
   'We recognized your compounds and their evidence tiers above. To turn that into a score and a dollar figure, we need a dose for each item — with a unit, like 500 mg.';
 export const PREVIEW_DOSES_MISSING_BUTTON = 'Add doses';
 
+/** The most text the backend reads in one go (backend/src/shared/input-limits.ts). */
+export const MAX_STACK_CHARS = 5000;
+/** The largest dose the backend accepts. Past it, the number is a typing mistake. */
+export const MAX_DOSE_AMOUNT = 10_000_000;
+
 /** Confirm screen: a corrected name could not be looked up. Interface copy, not a claim. */
 export const CONFIRM_LOOKUP_FAILED =
   'We couldn\'t look up the name you changed. If you continue, that item is left out of your score.';

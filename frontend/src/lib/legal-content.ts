@@ -315,7 +315,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
           'You never have to give an email address to see your report. Where the report page offers to email you a copy, and you ask for one, we use the address you type to send that email. We do not save it on our servers or link it to your stored assessment.',
           'The email contains your findings, including the supplements you entered. If you told us you take a medication or have a condition, it also contains the note about that. Our email delivery provider, MailerSend, receives your address and the email in order to deliver it, and keeps delivery records under its own terms. We do not track whether you open the email or click its link.',
           'If you also tick the box for updates, we add your address to our mailing list, which is run by MailerLite. We send MailerLite your address only, never anything about your supplements or your answers. The box is never ticked for you, and every update includes an unsubscribe link.',
-          'To prevent misuse, our server counts how many emails are requested from each internet (IP) address per day. That count is held in memory only. It is not saved, and it is not linked to your report.',
+          'To prevent misuse, our server counts requests from each internet (IP) address: all requests per minute, and report emails per day. Those counts are held in memory only and cleared within a day. They are not saved, and they are not linked to your report.',
         ],
       },
       {
