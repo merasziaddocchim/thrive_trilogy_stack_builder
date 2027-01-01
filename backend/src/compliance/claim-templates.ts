@@ -152,6 +152,10 @@ export function recognizedSummaryNoneReviewed(n: number): string {
  * evidenceCeiling) is lossy — 60 can be a well-dosed Tier C item or a badly-dosed Tier A one,
  * and those call for opposite responses. So the two constraints are tested independently.
  *
+ * "Every dose WE SCORED" and "every compound WE SCORED" (founder-approved 2027-01-01): a stack can
+ * hold compounds we have not reviewed or could not recognize. Their doses were never compared and
+ * they have no tier, so neither half may speak for them.
+ *
  * Founder-approved copy, inserted verbatim. Do not reword.
  */
 export interface ScoreConstraints {
@@ -178,9 +182,9 @@ export function scoreInterpretation(c: ScoreConstraints): string | null {
     return `Some of your doses sit outside the range used in human research, which is what limits this score.`;
   }
   if (c.evidenceCaps) {
-    return `Every dose you entered sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.`;
+    return `Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.`;
   }
-  return `Every dose you entered sits inside the range used in human research, and every compound is at Evidence Tier A.`;
+  return `Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A.`;
 }
 
 /**

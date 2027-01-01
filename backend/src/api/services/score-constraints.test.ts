@@ -15,8 +15,8 @@ import {
 } from './assessment-service.js';
 
 const S = {
-  NEITHER: 'Every dose you entered sits inside the range used in human research, and every compound is at Evidence Tier A.',
-  EVIDENCE: 'Every dose you entered sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
+  NEITHER: 'Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A.',
+  EVIDENCE: 'Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
   DOSING: 'Some of your doses sit outside the range used in human research, which is what limits this score.',
   BOTH: 'Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.',
 };
@@ -88,6 +88,29 @@ test('§4f: one dose outside among several inside is enough', async () => {
     }),
   );
   assert.equal(report.interpretation_note, S.BOTH);
+});
+
+test('§4f: the sentence speaks only for the doses we scored, not everything entered', async () => {
+  // One scored dose, in range, beside one item we could not recognize. Until 2027-01-01 this said
+  // "Every dose you entered", which covered a dose nobody had compared with anything.
+  const intake = stack('c1');
+  intake.stackItems.push({ compoundId: null, labelDoseMg: 500, deliveryFormat: 'standard_capsule', pricePaid: null });
+  const { report } = await assembleAssessment(
+    intake,
+    providerOf({ c1: ev({ ...IN_RANGE, evidenceTier: 'C_limited' }) }),
+  );
+  assert.match(report.interpretation_note ?? '', /^Every dose we scored sits inside/);
+  assert.equal(report.coverage_note, 'This score and the waste estimate cover 1 of the 2 compounds you entered.');
+});
+
+test('§4f: a Tier A score does not claim Tier A for an unreviewed compound beside it', async () => {
+  const provider: EvidenceProvider = {
+    ...providerOf({ berberine: ev({ ...IN_RANGE, evidenceTier: 'A_strong' }) }),
+    async unreviewed() { return [{ compoundId: 'creatine', canonicalName: 'Creatine' }]; },
+  };
+  const { report } = await assembleAssessment(stack('berberine', 'creatine'), provider);
+  assert.equal(report.interpretation_note, S.NEITHER);
+  assert.match(report.interpretation_note ?? '', /every compound we scored is at Evidence Tier A/);
 });
 
 test('§4f: a scored compound with no studied range makes neither claim', async () => {
