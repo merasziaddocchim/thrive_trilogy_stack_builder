@@ -22,6 +22,7 @@ import { DoseNotice } from '@/components/report/DoseNotice';
 import { Disclaimer } from '@/components/compliance/Disclaimer';
 import { Button, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
+import { ServerWaking } from '@/components/ui/ServerWaking';
 import { TERMS, REVIEWER, AI_ROLE_NOTE } from '@/lib/constants';
 
 export default function ReportPage() {
@@ -63,10 +64,14 @@ export default function ReportPage() {
 
   if (!report) {
     return (
-      <main className="mx-auto max-w-3xl px-4 py-8" aria-busy="true">
-        <div className="h-16 animate-pulse rounded-lg bg-surface-subtle" />
-        <div className="mt-4 h-40 animate-pulse rounded-lg bg-surface-subtle" />
-        <div className="mt-4 h-64 animate-pulse rounded-lg bg-surface-subtle" />
+      <main className="mx-auto max-w-3xl px-4 py-8">
+        {/* Outside the busy part: a screen reader may hold back what a busy region says. */}
+        <ServerWaking waiting />
+        <div className="mt-4" aria-busy="true">
+          <div className="h-16 animate-pulse rounded-lg bg-surface-subtle" />
+          <div className="mt-4 h-40 animate-pulse rounded-lg bg-surface-subtle" />
+          <div className="mt-4 h-64 animate-pulse rounded-lg bg-surface-subtle" />
+        </div>
       </main>
     );
   }

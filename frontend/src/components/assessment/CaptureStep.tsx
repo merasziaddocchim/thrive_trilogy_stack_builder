@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { StepShell } from './StepShell';
 import { Button } from '@/components/ui/primitives';
 import { extractStack } from '@/lib/data';
+import { wakeBackend } from '@/lib/api';
+import { ServerWaking } from '@/components/ui/ServerWaking';
 import { MAX_STACK_CHARS } from '@/lib/constants';
 import { FIXTURE_RAW_STACK_INPUT } from '@/lib/fixtures';
 import type { AuditState } from './audit-state';
@@ -74,7 +76,10 @@ export function CaptureStep({
       <textarea
         id="stack"
         value={rawText}
-        onChange={(e) => setRawText(e.target.value)}
+        onChange={(e) => {
+          setRawText(e.target.value);
+          wakeBackend(); // it may have gone back to sleep while this page sat open
+        }}
         placeholder={PLACEHOLDER}
         rows={8}
         className="w-full resize-y rounded-lg border border-border bg-surface p-4 text-base text-headline placeholder:text-muted focus:border-accent"
@@ -107,6 +112,8 @@ export function CaptureStep({
         Use a sample stack (demo)
       </button>
 
+      {/* Above the button: below it, the sentence would be off the bottom of a phone screen. */}
+      <ServerWaking waiting={loading} typed />
       <div className="mt-8 flex justify-end">
         <Button onClick={handleContinue} disabled={loading}>
           {loading ? 'Reading your entries…' : 'Continue'}
