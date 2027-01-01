@@ -11,6 +11,7 @@
 // Compliance: nothing here emits user-facing claim text; it only produces structured data.
 import type { Extractor, RawCandidate, DeliveryFormat } from './types.js';
 import { normalizeUnit } from './units.js';
+import { MAX_DOSE_AMOUNT, MAX_MONTHLY_DOLLARS } from '../shared/input-limits.js';
 
 const DELIVERY_KEYWORDS: Array<[RegExp, DeliveryFormat]> = [
   [/liposom/i, 'liposomal'],
@@ -61,6 +62,8 @@ const GROUPED_NUMBER_RE =
 // only knowing the names tells them apart. A unit right after it makes it a dose: "omega 3 g".
 const NAME_NUMBER_RE =
   /\b(?:omega[\s-]+[3679]|mk[\s-]+[47]|co?q[\s-]+10|ksm[\s-]+66|vitamin\s+b[\s-]+\d{1,2}|vitamin\s+d[\s-]+[23]|vitamin\s+k[\s-]+[12])\b(?!\s*(?:mg|mcg|µg|g|iu)\b)/gi;
+
+const isPlausibleDose = (amount: number) => amount > 0 && amount <= MAX_DOSE_AMOUNT;
 
 /** Join such a number to its name ("omega3"), where the `\b` in BARE_NUMBER_RE cannot see it. */
 function joinNameNumbers(line: string): string {
@@ -212,7 +215,7 @@ export class HeuristicExtractor implements Extractor {
       .replace(/\b\d+\s*x\b|\btwice\b|\bthree times\b|\bthrice\b/gi, ' ')
       .replace(COUNT_RE, ' ');
     const m = stripped.match(BARE_NUMBER_RE);
-    return m && Number(m[1]) > 0 ? Number(m[1]) : null;
+    return m ? Number(m[1]) : null;
   }
 
   private parseLine(rawText: string): RawCandidate {
@@ -221,19 +224,20 @@ export class HeuristicExtractor implements Extractor {
     let unitlessAmount: number | null = null;
     const doseMatch = line.match(DOSE_RE);
     if (doseMatch) {
-      // Nobody takes 0 mg. A zero here means the number was misread, so it is reported as a
+      // Nobody takes 0 mg, or 10 million. Either means the number was misread, so it is reported as a
       // missing dose — which asks the user — rather than scored as a dose of nothing.
-      const amount = Number(doseMatch[1]);
+      const amount = this.perDay(Number(doseMatch[1]), line);
       const unit = doseMatch[2].toLowerCase().replace('µg', 'mcg');
-      if (amount > 0) dose = { amount: this.perDay(amount, line), unit };
+      if (isPlausibleDose(amount)) dose = { amount, unit };
     } else {
       const bare = this.bareAmount(line);
-      if (bare != null) unitlessAmount = this.perDay(bare, line);
+      const amount = bare == null ? 0 : this.perDay(bare, line);
+      if (isPlausibleDose(amount)) unitlessAmount = amount;
     }
 
     let monthlyPrice: number | null = null;
     const priceMatch = line.match(PRICE_RE);
-    if (priceMatch) monthlyPrice = Number(priceMatch[1]);
+    if (priceMatch && Number(priceMatch[1]) <= MAX_MONTHLY_DOLLARS) monthlyPrice = Number(priceMatch[1]);
 
     let deliveryFormat: DeliveryFormat | null = null;
     for (const [re, format] of DELIVERY_KEYWORDS) {

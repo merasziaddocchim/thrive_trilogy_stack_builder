@@ -11,7 +11,7 @@ const { assessmentSchema, toStoredIntake } = await import('./assessment.js');
 // Exactly what frontend build-payload.ts sends.
 const body = {
   stack_items: [
-    { compound_id: 'c1', canonical_name: 'NMN', dose: { amount: 0.5, unit: 'g' }, delivery_format: null, monthly_price: null },
+    { compound_id: 'c0000000-0000-4000-8000-000000000001', canonical_name: 'NMN', dose: { amount: 0.5, unit: 'g' }, delivery_format: null, monthly_price: null },
     { compound_id: null, canonical_name: null, dose: null, delivery_format: null, monthly_price: null },
   ],
   user_profile: {

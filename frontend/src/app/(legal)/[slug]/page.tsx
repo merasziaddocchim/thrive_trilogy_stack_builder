@@ -18,9 +18,10 @@ function pageFor(slug: string) {
   return LEGAL_PAGES.find((p) => p.slug === slug) ?? null;
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const page = pageFor(params.slug);
-  return { title: page?.title ?? 'Not found', alternates: { canonical: `/${params.slug}` } };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const page = pageFor(slug);
+  return { title: page?.title ?? 'Not found', alternates: { canonical: `/${slug}` } };
 }
 
 function Block({ block }: { block: LegalBlock }) {
@@ -43,10 +44,11 @@ function Block({ block }: { block: LegalBlock }) {
   );
 }
 
-export default function LegalPage({ params }: { params: { slug: string } }) {
-  const page = pageFor(params.slug);
+export default async function LegalPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const page = pageFor(slug);
   if (!page) notFound();
-  const doc = LEGAL_CONTENT[params.slug];
+  const doc = LEGAL_CONTENT[slug];
 
   return (
     <main className="mx-auto max-w-prose px-4 py-16">

@@ -5,6 +5,7 @@
 // live-first from the backend, falling back to fixtures; the sample-data banner shows ONLY
 // when the numbers are fixtures. Loading/error/empty states included (deliverable §10.6).
 import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { getReport } from '@/lib/data';
 import type { ReportResponse } from '@/lib/types';
 import { SpendEfficiencyIndex } from '@/components/report/SpendEfficiencyIndex';
@@ -20,7 +21,8 @@ import { Button, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { TERMS, REVIEWER, AI_ROLE_NOTE } from '@/lib/constants';
 
-export default function ReportPage({ params }: { params: { id: string } }) {
+export default function ReportPage() {
+  const { id } = useParams<{ id: string }>();
   const [report, setReport] = useState<ReportResponse | null>(null);
   const [isSample, setIsSample] = useState(false);
   const [error, setError] = useState(false);
@@ -28,7 +30,7 @@ export default function ReportPage({ params }: { params: { id: string } }) {
   const load = () => {
     setError(false);
     setReport(null);
-    getReport(params.id)
+    getReport(id)
       .then((res) => {
         setReport(res.data);
         setIsSample(res.isSample);
@@ -36,7 +38,7 @@ export default function ReportPage({ params }: { params: { id: string } }) {
       .catch(() => setError(true));
   };
 
-  useEffect(load, [params.id]);
+  useEffect(load, [id]);
 
   if (error) {
     return (
@@ -160,7 +162,7 @@ export default function ReportPage({ params }: { params: { id: string } }) {
               not something we can say about compounds we never assessed. */}
           {report.composite_score !== null && <StopKeepStart report={report} />}
           {report.email_options?.copy && (
-            <EmailCopy assessmentId={params.id} offerUpdates={report.email_options.updates} />
+            <EmailCopy assessmentId={id} offerUpdates={report.email_options.updates} />
           )}
           {/* Roundup articles render INSIDE the Start section only (CLAIMS §6 extension);
               educational articles + general hubs render in their own Related reading block. */}

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import {
   buildArticleLinks,
   BLOG_ORIGIN,
@@ -230,11 +230,18 @@ function runFirewall(): { ok: boolean; output: string } {
 /** Prepend a line to a file, run the firewall, then restore the file exactly. */
 function withInjectedImport(filePath: string, importLine: string): { ok: boolean; output: string } {
   const original = readFileSync(filePath, 'utf8');
+  // Swapped in with a rename, never written in place. Test files run side by side, and a plain
+  // write leaves the file EMPTY for an instant: another test loading it then failed with "does not
+  // provide an export named ...", at random.
+  const replace = (content: string) => {
+    writeFileSync(`${filePath}.swap`, content);
+    renameSync(`${filePath}.swap`, filePath);
+  };
   try {
-    writeFileSync(filePath, `${importLine}\n${original}`);
+    replace(`${importLine}\n${original}`);
     return runFirewall();
   } finally {
-    writeFileSync(filePath, original);
+    replace(original);
   }
 }
 

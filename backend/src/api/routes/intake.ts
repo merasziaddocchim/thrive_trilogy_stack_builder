@@ -2,17 +2,18 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { parseIntake, describeParser } from '../../intake-parser/index.js';
 import { loadCompoundRefs } from '../services/repository.js';
+import { MAX_INTAKE_CHARS } from '../../shared/input-limits.js';
 
 // Intake parsing endpoint (TECH_DOCS §1a). Feeds the frontend "Confirm What We Found" screen
 // with a mixed high/low/unmatched confidence array. Not in the original §6 contract — added
 // for the free-text + LLM-extraction capture method (decision logged in TECH_DOCS §1a/§8).
 export const intakeRouter = Router();
 
-const bodySchema = z.object({ text: z.string().min(1) });
+export const intakeBodySchema = z.object({ text: z.string().min(1).max(MAX_INTAKE_CHARS) });
 
 // POST /intake -> { items, notice }
 intakeRouter.post('/', async (req, res) => {
-  const parsed = bodySchema.safeParse(req.body);
+  const parsed = intakeBodySchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ error: 'invalid_body', issues: parsed.error.issues });
   }
