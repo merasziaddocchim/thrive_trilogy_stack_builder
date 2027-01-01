@@ -1,4 +1,4 @@
-// Every prepared compound: locked until the founder signs it off, and right by his own rules.
+// Every prepared compound: locked until the founder signs it off, and right by the founder's own rules.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';

@@ -1,10 +1,10 @@
 // =============================================================================
-// MAGNESIUM EVIDENCE — prepared 2027-01-01, LOCKED until the founder signs it off (evidence-pack.ts).
+// MAGNESIUM EVIDENCE — prepared and SIGNED OFF by the founder 2027-01-01.
 //
-// TO SIGN OFF: the founder checks the three papers. The range, tier, direction and wording are already
-// approved (CLAIMS_COMPLIANCE §9, 2027-01-01). Then set MAGNESIUM_SIGN_OFF to that date and run
-// `npm run db:add-magnesium` against the live database. The dose question (§4g) and the 350 mg note
-// then appear by themselves.
+// The founder checked the three papers and approved the range, tier, direction and wording
+// (CLAIMS_COMPLIANCE §9). Users see it once `npm run db:add-magnesium` has been run against the live database; the dose
+// question (§4g) and the 350 mg note then appear by themselves. To change anything here after that,
+// write a correction script: the load never overwrites a row.
 //
 // Two of the three papers were read in full. Every dose is ELEMENTAL magnesium unless a note says
 // otherwise. Sleep is left out on purpose: two systematic reviews rate that evidence low to very low.
@@ -14,7 +14,7 @@ import { reviewState, type EvidencePack } from './evidence-pack.js';
 import { BATCH2_COMPOUND_IDS } from './seed-data.js';
 
 /** The day the founder finished checking the papers. Null = not signed off. */
-export const MAGNESIUM_SIGN_OFF: Date | null = null;
+export const MAGNESIUM_SIGN_OFF: Date | null = new Date('2027-01-01');
 
 const magnesium = BATCH2_COMPOUND_IDS.magnesium;
 const S = {
@@ -65,7 +65,7 @@ const SOURCES: (typeof sources.$inferInsert)[] = [
     publicationDate: new Date('2006-07-19'),
     ...review,
     reviewNotes:
-      'Abstract and plain-language summary only; the full text was not available. Randomized trials only. 12 trials, 8-26 weeks. JUDGEMENT TO CHECK: recorded as no effect because systolic pressure did not change and the authors found no robust evidence, although diastolic pressure fell by 2.2 mmHg.',
+      'Abstract and plain-language summary only; the full text was not available. Randomized trials only. 12 trials, 8-26 weeks. Recorded as no effect, confirmed by the founder 2027-01-01: systolic pressure did not change significantly, and the authors call the evidence weak and "probably due to bias", although diastolic pressure fell by 2.2 mmHg.',
   },
 ];
 

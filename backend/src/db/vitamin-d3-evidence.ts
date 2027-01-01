@@ -1,8 +1,8 @@
 // =============================================================================
 // VITAMIN D3 EVIDENCE — prepared 2027-01-01, LOCKED until the founder signs it off (evidence-pack.ts).
 //
-// TO SIGN OFF: the founder approves §4h and its wording, and checks the three papers. Then set
-// VITAMIN_D3_SIGN_OFF to that date and run `npm run db:add-vitamin-d3` against the live database.
+// TO SIGN OFF: the founder checks the three papers. The rule, tier, direction and all wording are
+// already approved (CLAIMS_COMPLIANCE §4h, 2027-01-01). Then set VITAMIN_D3_SIGN_OFF to that date and run `npm run db:add-vitamin-d3` against the live database.
 //
 // This entry says NO EFFECT, so vitamin D3 is not scored: it goes to "No added benefit found" (§4h).
 // No dose range is stored. None would be used, and the largest review groups every dose under 1,000 IU
@@ -95,7 +95,7 @@ const DOSE_RECORDS: (typeof doseRecords.$inferInsert)[] = [
   },
 ];
 
-// PROPOSED. Needs founder approval before sign-off.
+// Tier, direction and rationale approved by the founder 2027-01-01 (§4h). Do not reword.
 const PARAMETERS: (typeof scoringParameters.$inferInsert)[] = [
   {
     scoringParameterId: 'e0000000-0000-4000-8000-000000000601',

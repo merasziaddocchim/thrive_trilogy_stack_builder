@@ -287,8 +287,8 @@ best-dosed of those duplicates; when its Evidence Tier is D; or when its
 recorded direction of evidence is null or negative, meaning an adequate
 study looked and found no effect, or found harm. An absent direction of
 evidence means the value has not been derived and is never grounds for Stop.
-(§4h, pending, would take one group out of this rule: nutrients the body
-needs.)
+One exception: a null finding on a nutrient listed in §4h goes to its own
+section instead.
 
 Adjust. The dose needs the user's attention. An item is placed here when its
 dose falls outside the range used in human research, or when no studied dose
@@ -470,7 +470,7 @@ Once, if the question is skipped:
 
 (Source linked beside it: NIH Office of Dietary Supplements. "At least" is added when one product could not be counted.)
 
-## 4h. Nutrients with no added benefit found (2027-01-01, PENDING founder approval)
+## 4h. Nutrients with no added benefit found (2027-01-01, rule and wording founder-approved the same day)
 
 §4d sends a null finding to Stop, because the spend is not buying anything. For
 a nutrient the body needs, that says more than the trials showed. They tested
@@ -710,7 +710,7 @@ Tier rationale, healthy aging:
 - The studied range is 3–10 g a day. The top comes from a 2-year trial that averaged about 10.3 g a day (Chilibeck 2023).
 - The lock is in `backend/src/db/creatine-evidence.ts`. A test checks that the app's wording matches this section.
 
-**Magnesium (founder-approved 2027-01-01; not visible to anyone until the evidence is signed off):**
+**Magnesium (founder-approved 2027-01-01; papers signed off the same day; visible once the evidence is loaded):**
 
 On every magnesium result, in the open:
 > "One pooled analysis found no significant effect on blood pressure in people whose blood pressure was already normal, or in people with normal magnesium levels. If you have kidney disease, ask a physician before taking magnesium, because it can build up in the body."
@@ -785,7 +785,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
-| 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **pending** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
+| 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **approved by the founder the same day** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
 | 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
 | 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording founder-approved | Founder approval, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |
