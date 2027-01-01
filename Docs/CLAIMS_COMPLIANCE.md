@@ -710,7 +710,7 @@ Tier rationale, healthy aging:
 - The studied range is 3–10 g a day. The top comes from a 2-year trial that averaged about 10.3 g a day (Chilibeck 2023).
 - The lock is in `backend/src/db/creatine-evidence.ts`. A test checks that the app's wording matches this section.
 
-**Magnesium (founder-approved 2027-01-01; not visible to anyone until the evidence is signed off):**
+**Magnesium (founder-approved 2027-01-01; papers signed off the same day; visible once the evidence is loaded):**
 
 On every magnesium result, in the open:
 > "One pooled analysis found no significant effect on blood pressure in people whose blood pressure was already normal, or in people with normal magnesium levels. If you have kidney disease, ask a physician before taking magnesium, because it can build up in the body."
