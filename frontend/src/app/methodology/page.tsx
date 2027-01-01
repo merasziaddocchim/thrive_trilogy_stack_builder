@@ -38,9 +38,9 @@ export default function MethodologyPage() {
       <p className="text-sm font-700 uppercase tracking-[0.14em] text-accent">Methodology</p>
       <h1 className="mt-2 text-2xl font-700 text-headline">How we review the research</h1>
       <p className="mt-3 text-body">
-        Every number in a {TERMS.report} traces back to a primary source that a credentialed human
-        reviewed. Here is exactly how evidence gets in, how it is graded, and why the score cannot
-        be bought.
+        Every studied range and Evidence Tier in a {TERMS.report} traces back to published research
+        that a credentialed human reviewed. Here is exactly how evidence gets in, how it is graded,
+        and why the score cannot be bought.
       </p>
 
       {/* Visible author/credential block (BRAND §9) — separate from the JSON-LD above. */}

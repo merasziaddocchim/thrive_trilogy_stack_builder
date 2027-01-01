@@ -157,10 +157,11 @@ ASSESSMENT_SESSION
 **Expiry + cleanup (Render free tier has no cron/background jobs):**
 1. **Lazy delete-on-read:** every session fetch checks `expires_at`; if past, the session behaves
    as *not found* (never an error) and the row is deleted.
-2. **Opportunistic sweep-on-create:** each new session creation first deletes all already-expired
-   rows. Both steps are best-effort — a cleanup hiccup never blocks a user's save. (Acceptable
-   consequence: if the app receives zero new sessions for a long stretch, expired rows may linger
-   until the next creation; they are never readable and are swept then.)
+2. **Sweep (extended 2027-01-01):** all expired rows are deleted when the server starts, every hour
+   while it runs (`server.ts`), and before each new session. A free server sleeps when unused, so
+   its start is the first visit after a quiet spell. Every step is best-effort: a cleanup hiccup
+   never blocks a user's save. In a stretch with no visitors at all, expired rows wait for the next
+   start. They are never readable, and the Privacy Policy says so.
 
 **Failure behavior (never silent, never a raw 500):** a write failure returns
 `503 session_store_unavailable` (the API never pretends a failed save succeeded); a read DB failure
@@ -297,7 +298,7 @@ This pipeline **is** the claim in CLAIMS_COMPLIANCE.md §7 ("extracted by AI, ve
 **Known constraints to design around:**
 - Render free tier: 15-min inactivity spin-down, 30–60s cold start on next request, 750 shared instance-hours/month. **Do not let any SEO-critical or first-impression page depend on a live Render response** — static/marketing/methodology pages must be servable entirely from Vercel (SSG/ISR) with zero backend dependency. The free diagnosis preview (the "holy shit" moment) should either run its computation client-side/edge-side where possible, or the UI must show a designed loading state that gracefully absorbs a cold start rather than looking broken.
 - Neon scale-to-zero adds its own reconnect latency on a cold database; stacks with Render's own cold start if both are asleep simultaneously. Mitigate with connection pooling (Neon's pooled endpoint) and by keeping the backend's own idle-to-request path efficient.
-- **How the site copes (2027-01-01):** `frontend/src/lib/server-wake.ts`. Opening the audit calls `GET /health/db`, which wakes Render and Neon while the visitor types. It calls again at each step or key press only if the server has not answered for 14 minutes. Requests that are refused (429, 502, 503, 504) or fail without a status are retried after 2, 5 and 10 seconds, and everything gives up after 75 seconds. Emails are never retried. After 4 seconds of waiting, the first step and the report page say that the server is waking up, unless it has answered lately (`components/ui/ServerWaking.tsx`). Tested in `backend/src/api/server-wake.test.ts`. Marketing pages do not wake the server.
+- **How the site copes (2027-01-01):** `frontend/src/lib/server-wake.ts`. Opening the audit calls `GET /health/db`, which wakes Render and Neon while the visitor types. It calls again at each step or key press only if the server has not answered for 14 minutes. Requests that are refused (429, 502, 503, 504) or fail without a status are retried after 2, 5 and 10 seconds, and everything gives up after 75 seconds. Emails are never retried. After 4 seconds of waiting, the first step and the report page say that the server is waking up, unless it has answered lately (`components/ui/ServerWaking.tsx`). Tested in `backend/src/api/server-wake.test.ts`. Marketing pages do not wake the server. **Limit, seen live the same day:** a sleeping server can be shielded by Cloudflare's robot check, which refuses requests for about a minute without waking it. The retries do not outlast that (`STATUS.md` §9).
 - Plan to move off Render's free tier (to its ~$6–7/mo Starter tier) once real users depend on live scoring, to remove cold starts from the product experience — not a launch-blocker, but should be an explicit graduation trigger (e.g., "first week with >X daily active diagnoses run").
 
 **Versions (updated 2027-01-01):** Next.js 16, React 19, zod 4 (both apps), drizzle-orm 0.45, @neondatabase/serverless 1. Next.js 14 had stopped receiving security fixes. Next.js 16 needs page `params` read asynchronously and has no `next lint`. The frontend never had an ESLint configuration, so the unused packages were removed rather than replaced. Check `npm audit` in both folders at least quarterly. What remained on that date was 4 moderate warnings in `drizzle-kit`, a development tool that is not part of the running app.
