@@ -39,6 +39,9 @@ import {
   nothingScoredNote,
   nmnNrOverlapNote,
   creatineTrainingNote,
+  magnesiumContextNote,
+  elementalDoseUnknownNote,
+  supplementLimitNote,
   spendShareNote,
   clinicianNote,
 } from './claim-templates.js';
@@ -134,6 +137,15 @@ const RENDERED: Array<{ name: string; text: string }> = [
     text: Object.values(nmnNrOverlapNote({ source: 'Covarrubias AJ, et al.', monthlyCost: 85 })).join('. '),
   },
   { name: 'creatineTrainingNote', text: creatineTrainingNote() },
+  { name: 'magnesiumContextNote', text: magnesiumContextNote() },
+  {
+    name: 'elementalDoseUnknownNote',
+    text: Object.values(elementalDoseUnknownNote({ mineral: 'magnesium', partly: false })).join('. '),
+  },
+  {
+    name: 'supplementLimitNote',
+    text: supplementLimitNote({ mineral: 'magnesium', totalMg: 400, limitMg: 350, atLeast: false }),
+  },
   { name: 'clinicianNote', text: `${clinicianNote().heading}. ${clinicianNote().body}` },
   {
     name: 'tierDisclosure',

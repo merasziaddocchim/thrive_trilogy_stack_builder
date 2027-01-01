@@ -22,6 +22,7 @@
     "db:default-units": "tsx src/db/corrections/2026-08-01-default-units.ts",
     "db:add-compounds": "tsx src/db/corrections/2026-08-05-add-compounds.ts",
     "db:add-creatine": "tsx src/db/corrections/2027-01-01-add-creatine.ts",
+    "db:add-magnesium": "tsx src/db/corrections/2027-01-01-add-magnesium.ts",
     "db:studio": "drizzle-kit studio",
     "lint": "eslint . && node scripts/check-firewall.mjs",
     "firewall": "node scripts/check-firewall.mjs",

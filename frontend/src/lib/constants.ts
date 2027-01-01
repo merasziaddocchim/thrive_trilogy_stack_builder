@@ -183,6 +183,25 @@ export const MAX_STACK_CHARS = 5000;
 /** The largest dose the backend accepts. Past it, the number is a typing mistake. */
 export const MAX_DOSE_AMOUNT = 10_000_000;
 
+/**
+ * Confirm screen: what a magnesium dose counts (CLAIMS_COMPLIANCE §4g). Founder-approved 2027-01-01; a
+ * test checks that it matches §4g word for word.
+ * Shown only once magnesium has reviewed evidence, so nobody sees it before then.
+ */
+export const elementalQuestion = (dose: string) => `Is ${dose} the magnesium itself?`;
+export const elementalUsed = (mg: number) => `We’ll use ${mg} mg of magnesium.`;
+export const ELEMENTAL_HELP =
+  'Studies count only the magnesium, not the whole compound, such as magnesium glycinate. On the label, look for the “Magnesium” line in the Supplement Facts box.';
+export const ELEMENTAL_ANSWERS = {
+  elemental: 'Yes, it’s the magnesium itself',
+  compound: 'No, it’s the whole compound',
+  unsure: 'I’m not sure',
+} as const;
+export const ELEMENTAL_AMOUNT_LABEL = 'Magnesium you take a day, in mg, from that line';
+export const ELEMENTAL_SKIP = 'No label nearby? Leave this empty. We’ll leave magnesium out of your score.';
+export const ELEMENTAL_OPEN =
+  'One question about your magnesium is still open. Answer it to have it scored, or continue again to leave it out.';
+
 /** Confirm screen: a corrected name could not be looked up. Interface copy, not a claim. */
 export const CONFIRM_LOOKUP_FAILED =
   'We couldn\'t look up the name you changed. If you continue, that item is left out of your score.';
@@ -204,14 +223,14 @@ export const WASTE_NOT_ESTIMATED =
 // plainly rather than rendering an empty heading. An empty Stop section is a finding in its own
 // right and must read as one." An empty Stop is good news and has to read as good news.
 //
-// Keep's description is unchanged from the original build and is repeated here only so all
-// four live in one place; do not edit it.
+// Adjust and Keep speak only of the DOSE (founder-approved 2027-01-01, §4d). Both sections hold
+// compounds whose findings are mixed, and §4a forbids presenting mixed findings as positive. They
+// used to say "The right compound" and "supported by evidence".
 // =============================================================================
 export const SECTION_DESCRIPTIONS = {
   Stop: 'Duplicate spend, and compounds the reviewed evidence doesn\'t support.',
-  Adjust:
-    'The right compound at the wrong dose. Worth keeping; the amount needs changing.',
-  Keep: 'Within studied ranges and supported by evidence.',
+  Adjust: 'Your dose is outside the studied range. Open each item to see what the studies found.',
+  Keep: 'Your dose is inside the studied range. Open each item to see what the studies found.',
 } as const;
 
 export const SECTION_EMPTY_STATES = {

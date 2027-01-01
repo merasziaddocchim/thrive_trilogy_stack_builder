@@ -6,6 +6,7 @@ import { dbEvidenceProvider } from '../services/repository.js';
 import { ClaimComplianceError } from '../../compliance/claim-guard.js';
 import { GOAL_TAGS, isGoalTag } from '../../db/goals.js';
 import { normalizeUnit } from '../../intake-parser/index.js';
+import { DOSE_BASES } from '../../compliance/elemental-dose.js';
 import { readEmailConfig, type EmailConfig } from '../../config/email.js';
 import { SendLimits } from '../services/email-limits.js';
 import { createEmailHandler } from './report-email.js';
@@ -40,6 +41,8 @@ const stackItemSchema = z.object({
     .optional(),
   delivery_format: deliveryFormat.nullable().optional(),
   monthly_price: dollars.nullable().optional(),
+  // §4g: for minerals, whether the dose counts the mineral itself. Missing means not confirmed.
+  dose_basis: z.enum(DOSE_BASES).nullable().optional(),
 });
 
 export const assessmentSchema = z.object({
@@ -109,6 +112,7 @@ export function toStoredIntake(body: z.infer<typeof assessmentSchema>): StoredIn
       labelDoseMg: toMg(s.dose),
       deliveryFormat: s.delivery_format ?? null,
       pricePaid: s.monthly_price ?? null,
+      doseBasis: s.dose_basis ?? null,
     })),
     // No stated outcome priority stays NULL. It used to default to the string 'general', which is
     // not a goal_tag, matched nothing, and was indistinguishable downstream from a real goal that

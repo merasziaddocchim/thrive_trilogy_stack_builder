@@ -13,6 +13,7 @@ import type { EvidenceInteraction } from './pathway-overlap.js';
 import type { CompoundRef } from '../../intake-parser/index.js';
 import { selectParameter } from '../../db/goals.js';
 import { sourceLinks } from '../../compliance/source-links.js';
+import { ELEMENTAL_IDS } from '../../compliance/elemental-dose.js';
 
 // Reviewer identity for E-E-A-T attribution (mirrors the frontend REVIEWER constant).
 const REVIEWER_NAME = 'Ziad Meras';
@@ -160,6 +161,22 @@ export async function loadCompoundRefs(): Promise<CompoundRef[]> {
     // inferred (CLAIMS_COMPLIANCE §4b).
     defaultUnit: c.defaultUnit,
   }));
+}
+
+/**
+ * Of these compounds, the minerals whose dose basis matters (§4g): the ones we have evidence for. A
+ * mineral we cannot score yet is not asked about, because nothing would use the answer.
+ */
+export async function scoredElementalIds(ids: ReadonlyArray<string | null>): Promise<Set<string>> {
+  const minerals = ELEMENTAL_IDS.filter((id) => ids.includes(id));
+  if (minerals.length === 0) return new Set();
+  const db = await getDb();
+  const { scoringParameters } = await import('../../db/schema.js');
+  const rows = await db
+    .select({ id: scoringParameters.compoundId })
+    .from(scoringParameters)
+    .where(inArray(scoringParameters.compoundId, minerals));
+  return new Set(rows.map((r) => r.id));
 }
 
 export function shortCitation(citation: string): string {

@@ -151,6 +151,50 @@ export function creatineTrainingNote(): string {
 }
 
 /**
+ * Who the magnesium results did not hold for, and who should be careful (§9). Shown on every magnesium
+ * result. Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
+ *
+ * Without the first sentence, "Keep" would tell a healthy reader more than the trials found. It names
+ * no condition it worked in, because that would be a disease claim (§5). Sources: Argeros 2025 for the
+ * first sentence, Mohammadi 2026 (section 4.4) for the second.
+ */
+export function magnesiumContextNote(): string {
+  return (
+    `One pooled analysis found no significant effect on blood pressure in people whose blood pressure was already normal, or in people with normal magnesium levels. ` +
+    `If you have kidney disease, ask a physician before taking magnesium, because it can build up in the body.`
+  );
+}
+
+/**
+ * A mineral dose we could not use, because we do not know whether it counts the mineral itself (§4g).
+ * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
+ */
+export function elementalDoseUnknownNote(params: { mineral: string; partly: boolean }): { heading: string; body: string } {
+  const name = params.mineral[0].toUpperCase() + params.mineral.slice(1);
+  return {
+    heading: `We left ${params.partly ? `some of your ${params.mineral}` : params.mineral} out of your score`,
+    body:
+      `Studies count only the ${params.mineral} in a supplement, and we don't know whether your dose does. ` +
+      `Look for the "${name}" line in the Supplement Facts box on the label, then run the audit again with that amount.`,
+  };
+}
+
+/**
+ * Above the US upper limit for a mineral from supplements (§4g).
+ * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
+ *
+ * It states a published limit and what it is for. It gives no instruction about what to take (§4d),
+ * and it moves no score: a dose can sit inside the studied range and above this limit at once.
+ */
+export function supplementLimitNote(params: { mineral: string; totalMg: number; limitMg: number; atLeast: boolean }): string {
+  return (
+    `Your supplements add up to ${params.atLeast ? 'at least ' : ''}${round(params.totalMg)} mg of ${params.mineral}. ` +
+    `That is above ${params.limitMg} mg, the US daily upper limit for ${params.mineral} from supplements and medicines. ` +
+    `Going over it can cause diarrhea, nausea and cramping. The limit does not apply to ${params.mineral} a physician told you to take.`
+  );
+}
+
+/**
  * CLAIMS_COMPLIANCE §4e. Rendered instead of recognizedSummary() when the stack holds a
  * compound the evidence review has not reached, because that sentence ends "and matched each
  * to an evidence tier" — which stops being true the moment one of them has no tier. The old

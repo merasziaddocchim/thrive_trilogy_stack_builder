@@ -20,6 +20,9 @@ export type MatchConfidence = 'high' | 'low' | 'unmatched';
  */
 export type DoseState = 'explicit' | 'assumed' | 'missing';
 
+/** What a mineral dose counts (§4g). Only "elemental" can be compared with studies. */
+export type DoseBasis = 'elemental' | 'compound' | 'unsure';
+
 export interface ExtractedItem {
   /** Client-side id for list editing; not a DB id. */
   clientId: string;
@@ -37,6 +40,10 @@ export interface ExtractedItem {
   confidence: MatchConfidence;
   /** Whether the dose is complete. Says nothing about the match. */
   doseState: DoseState;
+  /** §4g: ask what this dose counts. Absent from older backends, which means do not ask. */
+  asksElemental?: boolean;
+  /** The user's answer. Cleared whenever the dose or the compound changes. */
+  doseBasis?: DoseBasis | null;
   /** True when the user (not the extractor) created or edited this row. */
   userEdited?: boolean;
   /**
@@ -62,6 +69,7 @@ export interface AssessmentPayload {
     dose: { amount: number; unit: string } | null;
     delivery_format: DeliveryFormat | null;
     monthly_price: number | null;
+    dose_basis: DoseBasis | null;
   }>;
   user_profile: {
     /** A canonical goal tag (lib/goals.ts) or null — NEVER a display label. */
@@ -114,6 +122,8 @@ export interface PreviewResponse {
   blocked_by: 'review' | 'dose' | 'spend' | null;
   /** Different compounds on one pathway. Absent from a backend older than 2027-01-01. */
   pathway_overlaps?: PathwayOverlap[];
+  /** §4g: a mineral left out of the score. Absent from older backends. */
+  dose_notice?: { heading: string; body: string } | null;
   recognized_compounds: RecognizedCompound[];
   evidence_tier_summary: Record<EvidenceTier, number>;
   overlap_flags: OverlapFlag[];
@@ -153,6 +163,8 @@ export interface DoseComparison {
   outcome_mismatch_note: string | null;
   /** §9: a condition of the trials the reader needs. Absent from older backends. */
   study_context_note?: string | null;
+  /** §4g: the total is above a published upper limit. Absent from older backends. */
+  limit_note?: { text: string; source: { label: string; url: string | null } } | null;
 }
 
 // ---- GET /assessment/{id}/report --------------------------------------------
@@ -168,6 +180,8 @@ export interface EvidenceMeta {
   outcome_mismatch_note: string | null;
   /** §9: a condition of the trials the reader needs. Absent from older backends. */
   study_context_note?: string | null;
+  /** §4g: the total is above a published upper limit. Absent from older backends. */
+  limit_note?: { text: string; source: { label: string; url: string | null } } | null;
 }
 
 // ---- Article cross-links (firewalled article-engine output) -----------------
@@ -293,6 +307,8 @@ export interface ReportResponse {
   safety_flag: boolean | null;
   /** Different compounds on one pathway. Absent from a backend older than 2027-01-01. */
   pathway_overlaps?: PathwayOverlap[];
+  /** §4g: a mineral left out of the score. Absent from older backends. */
+  dose_notice?: { heading: string; body: string } | null;
   /** Shown when the user said they take a medication or have a condition. */
   clinician_note: { heading: string; body: string } | null;
   stop: StopRow[];

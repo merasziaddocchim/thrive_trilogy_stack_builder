@@ -17,6 +17,7 @@ import { SafetyFlag } from '@/components/report/SafetyFlag';
 import { ClinicianNote } from '@/components/report/ClinicianNote';
 import { EmailCopy } from '@/components/report/EmailCopy';
 import { PathwayOverlaps } from '@/components/report/PathwayOverlap';
+import { DoseNotice } from '@/components/report/DoseNotice';
 import { Disclaimer } from '@/components/compliance/Disclaimer';
 import { Button, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
@@ -132,6 +133,7 @@ export default function ReportPage() {
         </div>
       )}
 
+      {empty && <DoseNotice notice={report.dose_notice} />}
       {empty ? (
         <div className="mt-8 rounded-lg border border-border bg-surface p-8 text-center">
           <p className="font-700 text-headline">No findings to show yet</p>
@@ -159,6 +161,7 @@ export default function ReportPage() {
               notScored={report.not_scored_note}
             />
           </div>
+          <DoseNotice notice={report.dose_notice} />
           <PathwayOverlaps overlaps={report.pathway_overlaps} />
           {/* With nothing scored, all three sections would be empty and their empty-state lines
               would be findings nobody made: "Nothing in your stack looks like wasted spend" is
