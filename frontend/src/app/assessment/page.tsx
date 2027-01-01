@@ -14,6 +14,7 @@ import {
   type StepKey,
 } from '@/components/assessment/audit-state';
 import type { ExtractedItem } from '@/lib/types';
+import { wakeBackend } from '@/lib/api';
 import { CaptureStep } from '@/components/assessment/CaptureStep';
 import { ConfirmStep } from '@/components/assessment/ConfirmStep';
 import { PriorityStep } from '@/components/assessment/PriorityStep';
@@ -52,6 +53,10 @@ export default function AssessmentPage() {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0 });
   }, [stepIndex]);
+
+  // The server sleeps when nobody uses it. Wake it on arrival, and at each step in case someone
+  // paused for a while. Does nothing when it answered recently.
+  useEffect(wakeBackend, [stepIndex]);
 
   const step: StepKey = STEP_ORDER[stepIndex];
   const goto = (key: StepKey) => setStepIndex(STEP_ORDER.indexOf(key));

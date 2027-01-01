@@ -8,6 +8,7 @@ import type {
   PreviewResponse,
   ReportResponse,
 } from './types';
+import { fetchFromServer, wakeServer } from './server-wake';
 
 // Accept EITHER env-var name. The code was written against NEXT_PUBLIC_API_BASE_URL, but
 // the deployment (Vercel) was documented with NEXT_PUBLIC_API_URL (STATUS §4) — a name
@@ -21,6 +22,9 @@ const BASE = (
   ''
 ).replace(/\/+$/, ''); // tolerate a trailing slash on the configured URL
 
+/** Called when the audit opens, so the server is awake by the time it is needed. */
+export const wakeBackend = (): void => wakeServer(BASE);
+
 function requireBase(): string {
   if (!BASE) throw new Error('no_backend_configured');
   return BASE;
@@ -33,7 +37,7 @@ async function json<T>(res: Response, label: string): Promise<T> {
 
 /** POST /intake → confirmable, mixed-confidence extracted items (§1a). */
 export async function parseIntake(text: string): Promise<ExtractedItem[]> {
-  const res = await fetch(`${requireBase()}/intake`, {
+  const res = await fetchFromServer(`${requireBase()}/intake`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ text }),
@@ -44,7 +48,7 @@ export async function parseIntake(text: string): Promise<ExtractedItem[]> {
 
 /** POST /assessment → { assessment_id }. */
 export async function createAssessment(payload: AssessmentPayload): Promise<{ assessment_id: string }> {
-  const res = await fetch(`${requireBase()}/assessment`, {
+  const res = await fetchFromServer(`${requireBase()}/assessment`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(payload),
@@ -54,17 +58,20 @@ export async function createAssessment(payload: AssessmentPayload): Promise<{ as
 
 /** GET /assessment/:id/preview (free tier). */
 export async function getPreview(id: string): Promise<PreviewResponse> {
-  const res = await fetch(`${requireBase()}/assessment/${id}/preview`);
+  const res = await fetchFromServer(`${requireBase()}/assessment/${id}/preview`);
   return json<PreviewResponse>(res, 'getPreview');
 }
 
 /** GET /assessment/:id/report. */
 export async function getReport(id: string): Promise<ReportResponse> {
-  const res = await fetch(`${requireBase()}/assessment/${id}/report`);
+  const res = await fetchFromServer(`${requireBase()}/assessment/${id}/report`);
   return json<ReportResponse>(res, 'getReport');
 }
 
-/** POST /assessment/:id/email. Returns the raw response: each status means something different. */
+/**
+ * POST /assessment/:id/email. Returns the raw response: each status means something different.
+ * Plain fetch on purpose: trying again could send the email twice, and its 429 is the daily limit.
+ */
 export function emailReport(id: string, email: string, updates: boolean): Promise<Response> {
   return fetch(`${requireBase()}/assessment/${id}/email`, {
     method: 'POST',

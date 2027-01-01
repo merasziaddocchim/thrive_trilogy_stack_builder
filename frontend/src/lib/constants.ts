@@ -238,3 +238,8 @@ export const SECTION_EMPTY_STATES = {
   Adjust: 'Every dose we could check sits inside its studied range.',
   Keep: 'Nothing in your stack is currently inside its studied range.',
 } as const;
+
+// Shown when the server is asleep and a visitor is waiting for it. Founder-approved 2027-01-01. The
+// second sentence is left out on the report page, where nobody has typed anything.
+export const SERVER_WAKING = 'Our server is waking up. This can take up to a minute.';
+export const NOTHING_LOST = 'Nothing you typed is lost.';
