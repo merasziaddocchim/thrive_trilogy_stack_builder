@@ -25,7 +25,7 @@ export const HOMEPAGE_FAQ: readonly FaqItem[] = [
   },
   {
     q: 'Do you sell or share my data?',
-    a: "No. We don't create accounts and don't require sign-up. Your assessment data is anonymous and automatically deleted within 48 hours.",
+    a: "No. We don't create accounts and don't require sign-up. Your assessment is stored without your name or email. It cannot be opened after 48 hours, and is then deleted.",
   },
   {
     q: 'Do affiliate links affect my score or recommendations?',

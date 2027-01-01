@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  sweepExpired,
   createSession,
   getSession,
   writeSession,
@@ -113,4 +114,15 @@ test('concurrent writes to the same session id do not error; last write wins', a
   assert.ok(row, 'exactly one row should exist');
   assert.ok(row.data.goalTag === 'goal_a' || row.data.goalTag === 'goal_b');
   assert.equal(repo.rows.size, 1);
+});
+
+test('a sweep deletes what has expired, keeps the rest, and never throws', async () => {
+  const repo = new InMemorySessionRepository();
+  const old = await createSession(repo, DATA, T0);
+  const recent = await createSession(repo, DATA, new Date(T0.getTime() + 60_000));
+  await sweepExpired(repo, new Date(T0.getTime() + SESSION_TTL_MS + 1));
+  assert.equal(repo.rows.has(old), false);
+  assert.equal(repo.rows.has(recent), true);
+  repo.failDeleteExpired = true;
+  await assert.doesNotReject(sweepExpired(repo));
 });

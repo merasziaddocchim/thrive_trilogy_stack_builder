@@ -157,10 +157,11 @@ ASSESSMENT_SESSION
 **Expiry + cleanup (Render free tier has no cron/background jobs):**
 1. **Lazy delete-on-read:** every session fetch checks `expires_at`; if past, the session behaves
    as *not found* (never an error) and the row is deleted.
-2. **Opportunistic sweep-on-create:** each new session creation first deletes all already-expired
-   rows. Both steps are best-effort — a cleanup hiccup never blocks a user's save. (Acceptable
-   consequence: if the app receives zero new sessions for a long stretch, expired rows may linger
-   until the next creation; they are never readable and are swept then.)
+2. **Sweep (extended 2027-01-01):** all expired rows are deleted when the server starts, every hour
+   while it runs (`server.ts`), and before each new session. A free server sleeps when unused, so
+   its start is the first visit after a quiet spell. Every step is best-effort: a cleanup hiccup
+   never blocks a user's save. In a stretch with no visitors at all, expired rows wait for the next
+   start. They are never readable, and the Privacy Policy says so.
 
 **Failure behavior (never silent, never a raw 500):** a write failure returns
 `503 session_store_unavailable` (the API never pretends a failed save succeeded); a read DB failure

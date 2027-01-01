@@ -42,13 +42,13 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
         heading: 'What this tool does',
         paragraphs: [
           'Unlike a quiz that builds you a new stack, the Stack Optimizer starts from what you already own. You enter what you currently take, and we compare it against a human-reviewed research database to show what may be redundant, underdosed, or thinly evidenced — framed as findings, in dollar terms, not as a shopping list.',
-          'The output is a Stack Report with three sections — Stop, Keep, and Start — plus a Spend Efficiency Index and an Estimated Annual Waste range. Every compound-level finding carries an Evidence Tier (A–D) so you can see how strong the underlying human research is.',
+          'The output is a Stack Report. It sorts the compounds we could check into Stop, Adjust, and Keep, lists nutrients where studies found no added benefit, and names compounds we recognize but have not reviewed yet. A separate Start section shows where to buy. When there is enough information, you also get a Spend Efficiency Index and an Estimated Annual Waste range. Every compound-level finding carries an Evidence Tier (A–D) so you can see how strong the underlying human research is.',
         ],
       },
       {
         heading: 'Who is behind it',
         paragraphs: [
-          'Thrive Trilogy was founded by Ziad Meras, M.Sc. Organic Chemistry. Ziad personally reviews the evidence records that feed the tool against their primary sources before they are used. Author and review credentials are shown on our methodology page.',
+          'Thrive Trilogy was founded and is run by Ziad Meras, M.Sc. Organic Chemistry. Ziad personally reviews the evidence records that feed the tool against their primary sources before they are used. Author and review credentials are shown on our methodology page.',
         ],
       },
       {
@@ -69,14 +69,20 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'The firewall between your score and our links',
         paragraphs: [
-          'Your Spend Efficiency Index and every Evidence Tier are calculated independently of any affiliate relationship. Products we link to may earn us a commission — this never affects your score, your evidence ratings, or which compounds appear in your Stop, Keep, or Start sections. Our scoring system cannot see commission data by design.',
+          'Your Spend Efficiency Index and every Evidence Tier are calculated independently of any affiliate relationship. Products we link to may earn us a commission. This never affects your score, your evidence ratings, or whether a compound is listed under Stop, Adjust, or Keep. Our scoring system cannot see commission data by design. The Start section is different: it shows products only for compounds where we have a link to offer, and those links can earn us a commission.',
         ],
       },
       {
         heading: 'How affiliate links are disclosed',
         paragraphs: [
           'Every individual affiliate link inside a Stack Report carries its own disclosure immediately next to it — for example, "This is a paid link that supports this report." — in the same size and style as the surrounding text. We do this per link, not once at the top of the page.',
-          'Affiliate links appear only in the Start section and on general marketing pages, never inside a Stop or Keep finding or an Evidence Tier explanation.',
+          'Affiliate links appear only in the Start section and on general marketing pages, never inside a Stop, Adjust, or Keep finding, a “No added benefit found” entry, or an Evidence Tier explanation.',
+        ],
+      },
+      {
+        heading: 'Who we link to',
+        paragraphs: [
+          'We currently link to products from Renue by Science, NMNBio, Genuine Purity, partiQlar, Jinfiniti, Wonderfeel, and Calocurb, through affiliate networks. We choose which brands to list. Being listed does not mean a product is better than one we do not list.',
         ],
       },
       {
@@ -156,7 +162,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'How AI is and is not involved',
         paragraphs: [
-          'Our research database is built with AI assistance: study data is extracted from published sources by AI and then checked against the primary source by a credentialed reviewer (see How We Review Supplements). Your report itself is computed by deterministic scoring software against that database — it is not written by an AI language model. Your free-text stack entry is currently matched to known compounds by deterministic text-matching on our own servers, not sent to an AI provider, and you confirm those matches before anything is scored. None of this is a substitute for professional medical advice.',
+          'Our research database is built with AI assistance: study data is extracted from published sources by AI and then checked against the primary source by a credentialed reviewer (see How We Review Supplements). Your report itself is computed by deterministic scoring software against that database — it is not written by an AI language model. Your free-text stack entry is currently matched to known compounds by deterministic text-matching software that we run, not sent to an AI provider, and you confirm those matches before anything is scored. None of this is a substitute for professional medical advice.',
         ],
       },
     ],
@@ -208,7 +214,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'The health-adjacent data you give us',
         paragraphs: [
-          'The stack and lifestyle information you enter is used to produce your report — not to build an advertising profile. We never receive the name of any medication or diagnosis, because the app does not ask for it.',
+          'The stack and lifestyle information you enter is used to produce your report — not to build an advertising profile. The app never asks for the name of a medication or a diagnosis, so please do not type one into the supplement box.',
         ],
       },
     ],
@@ -239,7 +245,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'What data do you collect, and do you keep my supplement list?',
         paragraphs: [
-          'You enter the supplements you take, a goal, optional lifestyle context, an approximate spend range, and a yes/no answer about medication or conditions (never the specific medication or diagnosis). In-progress answers stay in your browser; once submitted, your intake is stored on our servers under a random, identity-free token — no account or email attached — and automatically deleted after 48 hours. You can ask us to email you a copy of your report, but you never have to. See our Privacy Policy for detail.',
+          'You enter the supplements you take, a goal, optional lifestyle context, an approximate spend range, and a yes/no answer about medication or conditions (never the specific medication or diagnosis). In-progress answers stay in your browser; once submitted, your intake is stored under a random, identity-free token, with no account or email attached. It cannot be opened after 48 hours, and is then deleted. You can ask us to email you a copy of your report, but you never have to. See our Privacy Policy for detail.',
         ],
       },
       {
@@ -253,7 +259,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
 
   // -------------------------------------------------------------------------
   'how-we-review': {
-    intro: `Every number in a Stack Report traces back to a primary source that a credentialed human reviewed. Here is how evidence gets in and how it is graded.`,
+    intro: `Every studied range and Evidence Tier in a Stack Report traces back to published research that a credentialed human reviewed. Here is how evidence gets in and how it is graded.`,
     blocks: [
       {
         heading: 'The review pipeline',
@@ -267,7 +273,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'Evidence Tiers',
         paragraphs: [
-          'Tiers are derived mechanically from the studies behind a compound, so they are auditable rather than a matter of opinion. Tier A reflects meta-analyses or multiple independent human RCTs; Tier D reflects in-vitro, animal-only, or a single small human study, for which no dose-adequacy verdict is made.',
+          'Tiers are derived mechanically from the studies behind a compound, so they are auditable rather than a matter of opinion. Tier A reflects meta-analyses or multiple independent human RCTs. A tier is usually taken off when the studies measured a marker or performance, such as blood pressure or strength, instead of a health outcome. A high tier means a result is well supported, even when the result is that something had no effect. Tier D reflects in-vitro, animal-only, or a single small human study, for which no dose-adequacy verdict is made.',
         ],
       },
       {
@@ -286,19 +292,25 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
     intro: `This policy explains what ${APP} collects, how we use it, and your choices. It is written for this app specifically — the app collects different information than the thrivetrilogy.com blog, so this is not a copy of the blog’s policy.`,
     blocks: [
       {
+        heading: 'Who is responsible',
+        paragraphs: [
+          `Thrive Trilogy is run by Ziad Meras, who decides how the information described here is used. For anything about your privacy, write to ${LEGAL_EMAIL}.`,
+        ],
+      },
+      {
         heading: 'Information you provide',
         bullets: [
           'A free-text description of the supplements and compounds you currently take — which may include product names, brands, doses, and prices.',
           'The optimization goal you select.',
           'Optional lifestyle context: diet pattern, activity level, and sleep consistency.',
           'An approximate monthly supplement spend, given as a range.',
-          'A single yes / no / prefer-not-to-say answer about whether you take a medication or have a condition that could affect supplement safety. We do NOT collect the name of any medication or any diagnosis.',
+          'A single yes / no / prefer-not-to-say answer about whether you take a medication or have a condition that could affect supplement safety. We do not ask for the name of any medication or any diagnosis. Please do not type one into the supplement box.',
         ],
       },
       {
         heading: 'How your information is processed',
         paragraphs: [
-          'Your free-text entry is matched to compounds in our reviewed database by deterministic text-matching software running on our own infrastructure. As of the last-reviewed date below, no artificial-intelligence or large-language-model provider is used for this step, and no third party receives your entry. If we later add an AI-based extraction step, we will update this policy before it takes effect. You confirm the matches before anything is scored.',
+          'Your free-text entry is matched to compounds in our reviewed database by deterministic text-matching software that we run. As of the last-reviewed date below, no artificial-intelligence or large-language-model provider is used for this step. Your entry is handled by the hosting companies listed below and is not sent to anyone else. If we later add an AI-based extraction step, we will update this policy before it takes effect. You confirm the matches before anything is scored.',
           'Your entries are compared against research parameters to generate your report; they are not used to build an advertising profile.',
         ],
       },
@@ -306,7 +318,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
         heading: 'Where your information is stored, and for how long',
         paragraphs: [
           'While you complete the assessment, your in-progress answers are stored in your browser’s sessionStorage and are cleared when your browser session ends. We intentionally avoid persistent local storage for health-adjacent detail.',
-          'When you submit the assessment, your intake (your stack items and profile answers) is saved on our servers under a random, identity-free token so you can open your Preview and report. No account, name, or email address is attached to it. It is automatically deleted after 48 hours — this cap is enforced by the system, and your report is recomputed from the stored intake rather than stored itself.',
+          'When you submit the assessment, your intake (your stack items and profile answers) is saved under a random, identity-free token so you can open your Preview and report. No account, name, or email address is attached to it. After 48 hours nobody can open it, and our server deletes it the next time it runs. Our database provider may keep backup copies for a short time after that. Your report is recomputed from the stored intake rather than stored itself.',
         ],
       },
       {
@@ -314,21 +326,34 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
         paragraphs: [
           'You never have to give an email address to see your report. Where the report page offers to email you a copy, and you ask for one, we use the address you type to send that email. We do not save it on our servers or link it to your stored assessment.',
           'The email contains your findings, including the supplements you entered. If you told us you take a medication or have a condition, it also contains the note about that. Our email delivery provider, MailerSend, receives your address and the email in order to deliver it, and keeps delivery records under its own terms. We do not track whether you open the email or click its link.',
-          'If you also tick the box for updates, we add your address to our mailing list, which is run by MailerLite. We send MailerLite your address only, never anything about your supplements or your answers. The box is never ticked for you, and every update includes an unsubscribe link.',
+          'If you also tick the box for updates, we add your address to our mailing list, which is run by MailerLite. We send MailerLite your address only, never anything about your supplements or your answers. You are added only after you confirm from the email MailerLite sends you. The box is never ticked for you, and every update includes an unsubscribe link.',
           'To prevent misuse, our server counts requests from each internet (IP) address: all requests per minute, and report emails per day. Those counts are held in memory only and cleared within a day. They are not saved, and they are not linked to your report.',
+        ],
+      },
+      {
+        heading: 'Companies that help us run the app',
+        paragraphs: [
+          'These companies handle information for us so the app can work. They may do so in the United States and other countries.',
+        ],
+        bullets: [
+          'Vercel hosts the website and provides the anonymous visitor count.',
+          'Render runs the server that reads your entries and calculates your report. Cloudflare, which sits in front of it, screens requests for automated traffic.',
+          'Neon runs the database that stores your assessment until it is deleted.',
+          'MailerSend delivers the copy of your report, if you ask for one.',
+          'MailerLite runs our mailing list, if you join it.',
         ],
       },
       {
         heading: 'Analytics and sharing',
         paragraphs: [
           'Vercel Web Analytics is active on this app. It sets no cookies and writes nothing to your device. Visitors are counted using a temporary identifier generated on our server from the incoming request; it resets each day, so you cannot be recognized across days or across other websites. The data recorded is anonymous and aggregated — it is not tied to you, your name, or your IP address, and it cannot be used to reconstruct your browsing session. It is the only analytics tool on this app. If we add another, we will update this policy, our Cookie Policy, and our Do Not Sell or Share My Info page before it becomes active.',
-          'We do not sell your personal information. We rely on service providers (for example, hosting and email delivery) to operate the app; they may process information on our behalf under appropriate terms. See also our Cookie Policy.',
+          'We do not sell your personal information. See also our Cookie Policy.',
         ],
       },
       {
         heading: 'Your choices and rights',
         paragraphs: [
-          'Depending on where you live, you may have rights to access, correct, or delete your personal information, and to opt out of certain sharing. Contact us to exercise these rights. This service is not directed to children.',
+          `Depending on where you live, you may have rights to access, correct, or delete your personal information, and to opt out of certain sharing. To use these rights, email ${LEGAL_EMAIL}. Your assessment has no name or email attached, so please include the link to your report: without it, we cannot tell which one is yours. This service is not directed to children.`,
         ],
       },
     ],
