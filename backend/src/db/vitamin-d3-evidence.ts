@@ -1,8 +1,10 @@
 // =============================================================================
-// VITAMIN D3 EVIDENCE — prepared 2027-01-01, LOCKED until the founder signs it off (evidence-pack.ts).
+// VITAMIN D3 EVIDENCE — prepared and SIGNED OFF by the founder 2027-01-01.
 //
-// TO SIGN OFF: the founder checks the three papers. The rule, tier, direction and all wording are
-// already approved (CLAIMS_COMPLIANCE §4h, 2027-01-01). Then set VITAMIN_D3_SIGN_OFF to that date and run `npm run db:add-vitamin-d3` against the live database.
+// The founder checked the three papers, again after Zhang 2019's figures were corrected here, and
+// approved the rule, tier, direction and all wording (CLAIMS_COMPLIANCE §4h). It goes live with the
+// deploy that carries the sign-off (load-evidence.ts). To change anything here after that, write a
+// correction script: the load never overwrites a row.
 //
 // This entry says NO EFFECT, so vitamin D3 is not scored: it goes to "No added benefit found" (§4h).
 // No dose range is stored. None would be used, and the largest review groups every dose under 1,000 IU
@@ -14,7 +16,7 @@ import { reviewState, type EvidencePack } from './evidence-pack.js';
 import { BATCH2_COMPOUND_IDS } from './seed-data.js';
 
 /** The day the founder finished checking the papers. Null = not signed off. */
-export const VITAMIN_D3_SIGN_OFF: Date | null = null;
+export const VITAMIN_D3_SIGN_OFF: Date | null = new Date('2027-01-01');
 
 const vitaminD3 = BATCH2_COMPOUND_IDS.vitaminD3;
 const S = {

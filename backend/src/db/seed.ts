@@ -22,9 +22,7 @@ import {
   SEED_INTERACTION_RECORDS,
   SEED_SCORING_PARAMETERS,
 } from './seed-data.js';
-import { CREATINE } from './creatine-evidence.js';
-import { MAGNESIUM } from './magnesium-evidence.js';
-import { VITAMIN_D3 } from './vitamin-d3-evidence.js';
+import { EVIDENCE_PACKS } from './evidence-packs.js';
 
 async function main() {
   // Insertion order respects foreign keys: sources & compounds first, then records that
@@ -37,7 +35,7 @@ async function main() {
   await db.insert(scoringParameters).values(SEED_SCORING_PARAMETERS).onConflictDoNothing();
 
   // Prepared compounds, only once the founder has signed each one off (evidence-pack.ts).
-  for (const pack of [CREATINE, MAGNESIUM, VITAMIN_D3]) {
+  for (const pack of EVIDENCE_PACKS) {
     if (pack.signOff == null) continue;
     await db.insert(sources).values(pack.sources).onConflictDoNothing();
     await db.insert(doseRecords).values(pack.doseRecords).onConflictDoNothing();

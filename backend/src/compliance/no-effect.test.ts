@@ -10,8 +10,7 @@ import { mgToIu } from '../shared/iu.js';
 import { noEffectText } from './no-effect.js';
 import * as copy from './claim-templates.js';
 import { BATCH2_COMPOUND_IDS, SEED_COMPOUND_IDS, SEED_SCORING_PARAMETERS } from '../db/seed-data.js';
-import { CREATINE } from '../db/creatine-evidence.js';
-import { MAGNESIUM } from '../db/magnesium-evidence.js';
+import { EVIDENCE_PACKS } from '../db/evidence-packs.js';
 import { VITAMIN_D3 } from '../db/vitamin-d3-evidence.js';
 
 const D3 = BATCH2_COMPOUND_IDS.vitaminD3;
@@ -103,7 +102,7 @@ test('IU converts for vitamin D only, and reads back as it was entered', () => {
 test('no "no effect" or harmful evidence exists without a decision about how to say it', () => {
   // Without an entry in no-effect.ts a null result goes to Stop, where the row still talks about the
   // dose and the score still counts it as well spent. That has never been designed. See STATUS §9.
-  for (const p of [...SEED_SCORING_PARAMETERS, ...CREATINE.parameters, ...MAGNESIUM.parameters, ...VITAMIN_D3.parameters]) {
+  for (const p of [...SEED_SCORING_PARAMETERS, ...EVIDENCE_PACKS.flatMap((p) => p.parameters)]) {
     if (p.directionOfEvidence === 'positive' || p.directionOfEvidence === 'mixed') {
       assert.equal(noEffectText(p.compoundId, p.directionOfEvidence), null);
     } else {
