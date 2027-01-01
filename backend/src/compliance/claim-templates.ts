@@ -151,8 +151,23 @@ export function creatineTrainingNote(): string {
 }
 
 /**
+ * Who the magnesium results did not hold for, and who should be careful (§9). Shown on every magnesium
+ * result. PENDING FOUNDER APPROVAL; nobody can see it before db/magnesium-evidence.ts is signed off.
+ *
+ * Without the first sentence, "Keep" would tell a healthy reader more than the trials found. It names
+ * no condition it worked in, because that would be a disease claim (§5). Sources: Argeros 2025 for the
+ * first sentence, Mohammadi 2026 (section 4.4) for the second.
+ */
+export function magnesiumContextNote(): string {
+  return (
+    `One pooled analysis found no significant effect on blood pressure in people whose blood pressure was already normal, or in people with normal magnesium levels. ` +
+    `If you have kidney disease, ask a physician before taking magnesium, because it can build up in the body.`
+  );
+}
+
+/**
  * A mineral dose we could not use, because we do not know whether it counts the mineral itself (§4g).
- * PENDING FOUNDER APPROVAL. Nobody can see it before magnesium has evidence in the database.
+ * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
  */
 export function elementalDoseUnknownNote(params: { mineral: string; partly: boolean }): { heading: string; body: string } {
   const name = params.mineral[0].toUpperCase() + params.mineral.slice(1);
@@ -165,7 +180,8 @@ export function elementalDoseUnknownNote(params: { mineral: string; partly: bool
 }
 
 /**
- * Above the US upper limit for a mineral from supplements (§4g). PENDING FOUNDER APPROVAL.
+ * Above the US upper limit for a mineral from supplements (§4g).
+ * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
  *
  * It states a published limit and what it is for. It gives no instruction about what to take (§4d),
  * and it moves no score: a dose can sit inside the studied range and above this limit at once.

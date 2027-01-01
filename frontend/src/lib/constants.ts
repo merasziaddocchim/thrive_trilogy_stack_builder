@@ -184,7 +184,8 @@ export const MAX_STACK_CHARS = 5000;
 export const MAX_DOSE_AMOUNT = 10_000_000;
 
 /**
- * Confirm screen: what a magnesium dose counts (CLAIMS_COMPLIANCE §4g). PENDING FOUNDER APPROVAL.
+ * Confirm screen: what a magnesium dose counts (CLAIMS_COMPLIANCE §4g). Founder-approved 2027-01-01; a
+ * test checks that it matches §4g word for word.
  * Shown only once magnesium has reviewed evidence, so nobody sees it before then.
  */
 export const elementalQuestion = (dose: string) => `Is ${dose} the magnesium itself?`;

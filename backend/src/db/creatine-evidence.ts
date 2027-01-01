@@ -1,12 +1,7 @@
 // =============================================================================
 // CREATINE EVIDENCE — prepared 2027-01-01, LOCKED until the founder signs it off.
 //
-// Kept out of seed-data.ts on purpose. Everything there has been checked by the founder against
-// the primary papers, and the site says only human-reviewed records feed the score
-// (CLAIMS_COMPLIANCE §7). These have not been checked yet. While CREATINE_SIGN_OFF is null:
-//   - db/seed.ts skips them,
-//   - corrections/2027-01-01-add-creatine.ts refuses to run,
-//   - creatine therefore stays "Not yet reviewed" (§4e) everywhere.
+// How the lock works: evidence-pack.ts.
 //
 // TO SIGN OFF: the founder checks the six papers. The wording and range are already approved
 // (CLAIMS_COMPLIANCE §9, 2027-01-01). Then set CREATINE_SIGN_OFF to that date, and nothing else, and run
@@ -16,23 +11,11 @@
 // value the paper does not give, or that was not read, is null. Nothing is estimated.
 // =============================================================================
 import type { sources, doseRecords, scoringParameters } from './schema.js';
+import { reviewState, type EvidencePack } from './evidence-pack.js';
 import { BATCH2_COMPOUND_IDS } from './seed-data.js';
 
 /** The day the founder finished checking the papers. Null = not signed off. */
 export const CREATINE_SIGN_OFF: Date | null = null;
-
-export class NotSignedOffError extends Error {}
-
-/** Throws unless the founder has signed the creatine evidence off. */
-export function assertCreatineSignedOff(signOff: Date | null = CREATINE_SIGN_OFF): Date {
-  if (signOff == null) {
-    throw new NotSignedOffError(
-      'The creatine evidence has not been signed off by the founder, so it cannot be loaded. ' +
-        'See the header of db/creatine-evidence.ts.',
-    );
-  }
-  return signOff;
-}
 
 const creatine = BATCH2_COMPOUND_IDS.creatine;
 
@@ -46,10 +29,7 @@ const S = {
 } as const;
 export const CREATINE_SOURCE_IDS = S;
 
-const review = {
-  extractionStatus: CREATINE_SIGN_OFF ? ('human_reviewed' as const) : ('ai_extracted' as const),
-  reviewDate: CREATINE_SIGN_OFF,
-};
+const review = reviewState(CREATINE_SIGN_OFF);
 
 // ---- SOURCES ----------------------------------------------------------------
 // All five pooled analyses included randomized trials only, which §4a Step 1 needs for a Tier A
@@ -230,3 +210,12 @@ export const CREATINE_SCORING_PARAMETERS: (typeof scoringParameters.$inferInsert
     directionOfEvidence: 'mixed',
   },
 ];
+
+export const CREATINE: EvidencePack = {
+  name: 'creatine',
+  compoundId: creatine,
+  signOff: CREATINE_SIGN_OFF,
+  sources: CREATINE_SOURCES,
+  doseRecords: CREATINE_DOSE_RECORDS,
+  parameters: CREATINE_SCORING_PARAMETERS,
+};

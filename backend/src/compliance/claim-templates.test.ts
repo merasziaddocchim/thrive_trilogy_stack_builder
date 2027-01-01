@@ -39,6 +39,7 @@ import {
   nothingScoredNote,
   nmnNrOverlapNote,
   creatineTrainingNote,
+  magnesiumContextNote,
   elementalDoseUnknownNote,
   supplementLimitNote,
   spendShareNote,
@@ -136,6 +137,7 @@ const RENDERED: Array<{ name: string; text: string }> = [
     text: Object.values(nmnNrOverlapNote({ source: 'Covarrubias AJ, et al.', monthlyCost: 85 })).join('. '),
   },
   { name: 'creatineTrainingNote', text: creatineTrainingNote() },
+  { name: 'magnesiumContextNote', text: magnesiumContextNote() },
   {
     name: 'elementalDoseUnknownNote',
     text: Object.values(elementalDoseUnknownNote({ mineral: 'magnesium', partly: false })).join('. '),
