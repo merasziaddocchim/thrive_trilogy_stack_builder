@@ -131,8 +131,8 @@ export function StartSection({
         <section className="rounded-lg border border-dashed border-border bg-surface-subtle p-4">
           <h3 className="text-sm font-700 text-headline">Product guides from our blog</h3>
           <p className="mt-1 text-sm text-muted">
-            Our own reviews and comparisons for the compounds in your report. These rank specific
-            products and earn commission, so they live here rather than in your findings — your
+            Our own reviews and comparisons for the compounds in your report. These rank or recommend
+            specific products and earn commission, so they live here rather than in your findings — your
             score and Evidence Tiers are calculated independently of them.
           </p>
           <div className="mt-3 space-y-3">

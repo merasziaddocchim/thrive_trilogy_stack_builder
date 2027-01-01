@@ -2,7 +2,7 @@
 
 Rule (already established in CLAIMS_COMPLIANCE.md): EDUCATIONAL articles can link anywhere in the report, including Evidence Tier / Stop / Keep content, with the educational disclosure (they carry affiliate links — see CLAIMS_COMPLIANCE.md §6, corrected 2027-01-01). ROUNDUP articles (including single-brand review articles, per founder decision) are affiliate-adjacent — only link from the Start section, with the same disclosure treatment as a direct affiliate link. Per founder decision: where multiple roundups compete for the same compound, show all of them rather than picking one.
 
-**Titles updated 2027-01-01** to match the live articles, most of which had been rewritten since this file was made. Slugs and classifications are unchanged. When an article is retitled on the blog, update it here and in `backend/src/article-engine/catalog.ts`.
+**Titles updated 2027-01-01** to match the live articles, most of which had been rewritten since this file was made. Slugs are unchanged. Two articles were reclassified the same day (marked below). When an article is retitled on the blog, update it here and in `backend/src/article-engine/catalog.ts`.
 
 ## NMN (Tier B)
 
@@ -11,8 +11,6 @@ Rule (already established in CLAIMS_COMPLIANCE.md): EDUCATIONAL articles can lin
 - NMN Bioavailability: An Honest Chemical Audit of What Is Actually Known — /nmn-bioavailability-chemistry/
 - Liposomal NMN vs Sublingual vs Capsules: An Honest Chemist’s Audit of the Absorption Claims — /liposomal-nmn-vs-capsules-bioavailability/
 - Sublingual NMN Bioavailability: What the First Human Comparison Found — /sublingual-nmn-bioavailability-liposomal-capsule/
-- NMN Stack: Build Your Complete NAD+ Longevity Protocol — /nmn-stack-longevity-protocol/
-- NMN vs NR: Which NAD+ Precursor Actually Wins? — /nmn-vs-nr-nad-precursor/ (dual-tagged, also under NR)
 - NAD+ Nootropic vs NMN: Does Either One Help Your Brain? — /nad-nootropic-vs-nmn-brain-performance/
 - TMG and Methylation: Do You Need TMG With NMN? — /tmg-supplement-methylation-nmn/ (dual-tagged, also under TMG)
 - The NAD+ Salvage Pathway: How Your Body Recycles NAD+ — /nad-salvage-pathway/ (dual-tagged, also under NR)
@@ -26,17 +24,19 @@ Rule (already established in CLAIMS_COMPLIANCE.md): EDUCATIONAL articles can lin
 - Renue by Science Review: DoNotAge and ProHealth Audited on the Actual Trial Data — /renue-by-science-review-vs-donotage-prohealth/
 - NMNBio Review: A Chemist's Verdict — /nmnbio-review/ (single-brand review, treated as roundup per founder decision)
 - Renue by Science NMN Review 2026: What the Certificate Actually Proves — /renue-by-science-nmn-review/ (single-brand review, treated as roundup per founder decision)
+- NMN Stack: Build Your Complete NAD+ Longevity Protocol — /nmn-stack-longevity-protocol/ (recommends products — moved from Educational, founder decision 2027-01-01)
+- NMN vs NR: Which NAD+ Precursor Actually Wins? — /nmn-vs-nr-nad-precursor/ (dual-tagged, also under NR; recommends products — moved from Educational, founder decision 2027-01-01)
 
 ## NR (Tier — pull from live evidence data)
 
 ### Educational
-- NMN vs NR: Which NAD+ Precursor Actually Wins? — /nmn-vs-nr-nad-precursor/ (shared with NMN)
 - The NAD+ Salvage Pathway: How Your Body Recycles NAD+ — /nad-salvage-pathway/ (shared with NMN)
 - NAD+ and Longevity: What This Molecule Actually Does to Your Cells — /nad-longevity-molecule/ (shared with NMN)
 
 ### Roundup
 - Best NR Supplements 2026 — /best-nr-supplements-2026/
 - Best NAD+ Supplements 2026 — /5-best-nad-supplements-2026/ (shared with NMN)
+- NMN vs NR: Which NAD+ Precursor Actually Wins? — /nmn-vs-nr-nad-precursor/ (shared with NMN; moved from Educational, founder decision 2027-01-01)
 
 ## Berberine (Tier A)
 

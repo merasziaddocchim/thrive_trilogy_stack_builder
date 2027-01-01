@@ -222,7 +222,7 @@ export const FIXTURE_REPORT: ReportResponse = {
       last_reviewed: REV_DATE,
       reviewer_name: REV,
       source_ids: ['src_nr_rct_2018', 'src_nad_salvage_review'],
-      learn_more: { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: `${BLOG}/nmn-vs-nr-nad-precursor/` },
+      learn_more: { title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+', href: `${BLOG}/nad-salvage-pathway/` },
     },
   ],
   // §4d. Resveratrol moved here from `stop` on 2026-08-01: it is Tier C with no interpretable
@@ -351,7 +351,6 @@ export const FIXTURE_REPORT: ReportResponse = {
         compound_id: 'cmp_nr',
         compound: 'NR (Nicotinamide Riboside)',
         articles: [
-          { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: `${BLOG}/nmn-vs-nr-nad-precursor/` },
           { title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+', href: `${BLOG}/nad-salvage-pathway/` },
           { title: 'NAD+ and Longevity: What This Molecule Actually Does to Your Cells', href: `${BLOG}/nad-longevity-molecule/` },
         ],
@@ -389,6 +388,7 @@ export const FIXTURE_REPORT: ReportResponse = {
         articles: [
           { title: 'Best NR Supplements 2026', href: `${BLOG}/best-nr-supplements-2026/` },
           { title: 'Best NAD+ Supplements 2026', href: `${BLOG}/5-best-nad-supplements-2026/` },
+          { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: `${BLOG}/nmn-vs-nr-nad-precursor/` },
         ],
       },
       {
@@ -421,7 +421,7 @@ export const FIXTURE_REPORT: ReportResponse = {
       { title: 'Supplement Delivery Systems: Bioavailability Decoded', href: `${BLOG}/delivery-systems/`, relevance: 'General' },
     ],
     learn_more: {
-      cmp_nr: { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: `${BLOG}/nmn-vs-nr-nad-precursor/` },
+      cmp_nr: { title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+', href: `${BLOG}/nad-salvage-pathway/` },
       cmp_resveratrol: { title: 'Resveratrol Bioavailability: Why So Little Reaches Your Blood Unchanged', href: `${BLOG}/resveratrol-brick-dust-paradox/` },
       cmp_berberine: { title: 'Berberine vs Metformin: 5 Critical Differences a Chemist Actually Cares About', href: `${BLOG}/berberine-vs-metformin/` },
       cmp_tmg: { title: 'TMG vs Methylfolate: Which Lowers Homocysteine Better?', href: `${BLOG}/tmg-vs-methylfolate/` },

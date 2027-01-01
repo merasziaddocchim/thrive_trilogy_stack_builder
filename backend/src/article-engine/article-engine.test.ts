@@ -37,7 +37,7 @@ test('educational articles are offered for Stop/Keep + related reading, never as
   const links = buildArticleLinks([recognized(C.nmn)]);
   const reading = links.related_reading.find((g) => g.compound_id === C.nmn);
   assert.ok(reading);
-  assert.equal(reading.articles.length, 10); // all 10 NMN educational articles
+  assert.equal(reading.articles.length, 8); // all 8 NMN educational articles
   assert.ok(reading.articles.some((a) => a.href === `${BLOG_ORIGIN}/nmn-dosing-protocol-guide/`));
 
   // No educational article may leak into the Start-only roundup groups.
@@ -79,10 +79,27 @@ test('single-brand reviews are classified as roundups (Start-only), per founder 
   assert.ok(!reading?.articles.some((a) => a.href.includes('nmnbio-review')));
 });
 
+test('the two articles that recommend products are Start-only, and NR has another "Learn more"', () => {
+  // Founder decision, 2027-01-01. "NMN vs NR" used to sit beside every NR finding.
+  const links = buildArticleLinks(ALL_FIVE);
+  const moved = ['nmn-stack-longevity-protocol', 'nmn-vs-nr-nad-precursor'].map((s) => `${BLOG_ORIGIN}/${s}/`);
+  const inStart = links.start_roundups.flatMap((g) => g.articles.map((a) => a.href));
+  const elsewhere = [
+    ...links.related_reading.flatMap((g) => g.articles.map((a) => a.href)),
+    ...Object.values(links.learn_more).map((a) => a.href),
+    ...links.hubs.map((h) => h.href),
+  ];
+  for (const href of moved) {
+    assert.ok(inStart.includes(href), `missing from Start: ${href}`);
+    assert.ok(!elsewhere.includes(href), `still outside Start: ${href}`);
+  }
+  assert.equal(links.learn_more[C.nr].href, `${BLOG_ORIGIN}/nad-salvage-pathway/`);
+});
+
 test('all competing roundups for a compound are shown — no curation (founder decision)', () => {
   const links = buildArticleLinks([recognized(C.nmn)]);
   const nmn = links.start_roundups.find((g) => g.compound_id === C.nmn);
-  assert.equal(nmn?.articles.length, 7); // 4 "best X" + brand comparison + 2 single-brand reviews
+  assert.equal(nmn?.articles.length, 9); // 4 "best X" + brand comparison + 2 single-brand reviews + 2 that recommend products
 });
 
 test('learn_more prefers the founder-marked primary, else falls back to source order', () => {
@@ -96,7 +113,7 @@ test('learn_more prefers the founder-marked primary, else falls back to source o
 // ---- DUAL-TAGGED ARTICLES (the documented dedup decision) ----------------------------------
 test('dual-tagged EDUCATIONAL article appears under every compound it is tagged for', () => {
   const links = buildArticleLinks([recognized(C.nmn), recognized(C.nr)]);
-  const shared = `${BLOG_ORIGIN}/nmn-vs-nr-nad-precursor/`;
+  const shared = `${BLOG_ORIGIN}/nad-salvage-pathway/`;
   const nmn = links.related_reading.find((g) => g.compound_id === C.nmn);
   const nr = links.related_reading.find((g) => g.compound_id === C.nr);
   assert.ok(nmn?.articles.some((a) => a.href === shared));

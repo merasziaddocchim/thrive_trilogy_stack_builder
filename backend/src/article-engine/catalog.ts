@@ -11,7 +11,7 @@
 // CLASSIFICATION IS A COMPLIANCE BOUNDARY, NOT A STYLE CHOICE (CLAIMS_COMPLIANCE §6 extension):
 //   educational — explains a mechanism, dose, or delivery format. Linkable ANYWHERE, incl.
 //                 Stop/Keep/Evidence Tier content. These articles DO carry affiliate links
-//                 (all 16 checked 2027-01-01), so the report discloses that beside them.
+//                 (all checked 2027-01-01), so the report discloses that beside them.
 //   roundup     — ranks or recommends specific purchasable products, and is itself affiliate-
 //                 monetized. Includes SINGLE-BRAND REVIEWS (founder decision, recorded in the
 //                 source file). Start section ONLY, with per-link disclosure.
@@ -66,15 +66,6 @@ export const EDUCATIONAL: Record<string, Article[]> = {
       href: blogUrl('/sublingual-nmn-bioavailability-liposomal-capsule/'),
     },
     {
-      title: 'NMN Stack: Build Your Complete NAD+ Longevity Protocol',
-      href: blogUrl('/nmn-stack-longevity-protocol/'),
-    },
-    // dual-tagged, also under NR
-    {
-      title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?',
-      href: blogUrl('/nmn-vs-nr-nad-precursor/'),
-    },
-    {
       title: 'NAD+ Nootropic vs NMN: Does Either One Help Your Brain?',
       href: blogUrl('/nad-nootropic-vs-nmn-brain-performance/'),
     },
@@ -95,7 +86,6 @@ export const EDUCATIONAL: Record<string, Article[]> = {
     },
   ],
   [C.nr]: [
-    { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: blogUrl('/nmn-vs-nr-nad-precursor/') },
     { title: 'The NAD+ Salvage Pathway: How Your Body Recycles NAD+', href: blogUrl('/nad-salvage-pathway/') },
     {
       title: 'NAD+ and Longevity: What This Molecule Actually Does to Your Cells',
@@ -155,11 +145,17 @@ export const ROUNDUP: Record<string, Article[]> = {
     { title: 'NMNBio Review: A Chemist’s Verdict', href: blogUrl('/nmnbio-review/') },
     // single-brand review, treated as roundup per founder decision
     { title: 'Renue by Science NMN Review 2026: What the Certificate Actually Proves', href: blogUrl('/renue-by-science-nmn-review/') },
+    // recommend specific products to buy, so moved here from EDUCATIONAL (founder decision, 2027-01-01)
+    { title: 'NMN Stack: Build Your Complete NAD+ Longevity Protocol', href: blogUrl('/nmn-stack-longevity-protocol/') },
+    // dual-tagged, also under NR
+    { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: blogUrl('/nmn-vs-nr-nad-precursor/') },
   ],
   [C.nr]: [
     { title: 'Best NR Supplements 2026', href: blogUrl('/best-nr-supplements-2026/') },
     // dual-tagged, also under NMN
     { title: 'Best NAD+ Supplements 2026', href: blogUrl('/5-best-nad-supplements-2026/') },
+    // moved here from EDUCATIONAL with its NMN entry (founder decision, 2027-01-01)
+    { title: 'NMN vs NR: Which NAD+ Precursor Actually Wins?', href: blogUrl('/nmn-vs-nr-nad-precursor/') },
   ],
   [C.berberine]: [
     { title: 'Best Berberine Supplements 2026', href: blogUrl('/best-berberine-supplements-2026/') },
@@ -176,8 +172,8 @@ export const ROUNDUP: Record<string, Article[]> = {
 // ---- HUB PAGES — general links only ---------------------------------------------------------
 // Explicitly NOT per-compound Report slots (source file + task §6): these are pillar pages, so
 // they are surfaced as a general "research hubs" mention, never inside a compound's row or its
-// Start group. Hubs are educational (they rank no purchasable product), so they need no
-// disclosure. `relevance` is descriptive copy from the source file, not a targeting key.
+// Start group. Two of the four carry affiliate links, so the Related reading list's disclosure
+// covers them (CLAIMS §6). `relevance` is descriptive copy from the source file, not a targeting key.
 export interface HubPage {
   title: string;
   href: string;
