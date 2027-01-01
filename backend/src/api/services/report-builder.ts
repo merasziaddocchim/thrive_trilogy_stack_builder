@@ -43,8 +43,8 @@ import type { SafetyAnswer } from './assessment-service.js';
 import type { StartSection, StartBundle } from '../../affiliate-engine/index.js';
 // Same arrangement for article links: COMPUTED by the firewalled article-engine in
 // assessment-service and passed in. report-builder only places them — it attaches the
-// per-compound educational "Learn more" link to Stop/Keep rows (safe anywhere, no disclosure
-// needed, CLAIMS §6) and carries the rest through. Roundups are never touched here: they belong
+// per-compound educational "Learn more" link to Stop/Keep rows (allowed anywhere; the frontend
+// adds the disclosure, CLAIMS §6) and carries the rest through. Roundups are never touched here: they belong
 // to the Start section only, which is exactly the placement rule this file must not break.
 import type { ArticleLinks, Article } from '../../article-engine/index.js';
 

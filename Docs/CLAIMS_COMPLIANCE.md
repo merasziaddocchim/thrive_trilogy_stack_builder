@@ -476,10 +476,10 @@ Additional operative rules:
 - A disclosure is required regardless of dollar value — even a small commission or a free product requires disclosure.
 
 **Extension: affiliate-adjacent third-party content.** The firewall isn't limited to direct affiliate links — it applies to any content that functions as a product endorsement, including linking out to the existing thrivetrilogy.com blog. That content splits into two categories with different rules:
-- **Educational/mechanism content** (dosing protocols, bioavailability guides, mechanism explainers) makes no product ranking or purchase recommendation — functionally equivalent to citing a source, not an endorsement. **No additional disclosure needed**; may be linked from anywhere in the Stack Report, including Evidence Tier and Stop/Keep content.
+- **Educational/mechanism content** (dosing protocols, bioavailability guides, mechanism explainers) exists to explain, not to rank or sell. It may be linked from anywhere in the Stack Report, including Evidence Tier and Stop/Keep content, **with the disclosure below**. *(Corrected 2027-01-01. This section used to say these articles make no purchase recommendation and need no disclosure, and the report told users they "recommend no product". All 16 were checked that day and every one carries affiliate links, as do 2 of the 4 hub pages.)*
 - **"Best X Supplement" roundups and single-brand reviews** rank or recommend specific purchasable products and are themselves affiliate-monetized — these carry the *same* endorsement risk as a direct affiliate link, per the headphone-website precedent above. **Linking one from inside a Stop/Keep finding or Evidence Tier explanation would blur the independence claim in the same way a paid ranking would** — these must be treated as Start-section/marketing-only content, subject to the same disclosure rules as any other affiliate placement.
 
-Practical test before linking any article from inside the app: does it rank or recommend specific purchasable products? If yes, it's Start-section-only. If it only explains a mechanism, dose, or delivery format, it's safe anywhere. (Implementation: `TECH_DOCS.md` §1 `related_articles[]` field, tagged `educational`/`roundup`; the founder's per-compound mapping is `Docs/article-linking-structured.md`; voice/placement application in `BRAND_GUIDELINES.md` §8.)
+Practical test before linking any article from inside the app: does it rank or recommend specific purchasable products? If yes, it's Start-section-only. If it only explains a mechanism, dose, or delivery format, it may appear anywhere, with the educational disclosure below. (Implementation: `TECH_DOCS.md` §1 `related_articles[]` field, tagged `educational`/`roundup`; the founder's per-compound mapping is `Docs/article-linking-structured.md`; voice/placement application in `BRAND_GUIDELINES.md` §8.)
 
 **Approved disclosure wording for roundup-article links (added 2026-07-24).** A roundup link needs the same *treatment* as an affiliate link — per-link, adjacent, same size, plain language — but **not the same sentence**, because the affiliate sentence would be false:
 
@@ -487,6 +487,8 @@ Practical test before linking any article from inside the app: does it rank or r
 |---|---|---|
 | Direct affiliate/product link | "This is a paid link that supports this report." | Accurate: the click itself is monetized |
 | Roundup or single-brand review article on thrivetrilogy.com | **"This is our own article, and it recommends products that can earn us a commission."** | The link is *not* paid — nobody pays us for the click. The two material facts are that the destination is ours (a self-interest disclosure) and that it recommends commission-earning products |
+| Educational article or hub page — beside a single link *(founder-approved 2027-01-01)* | **"This is our own article, and it includes links to products that can earn us a commission."** | The link is not paid, but the destination is ours and is monetized |
+| Educational articles and hub pages — once, directly above the Related reading list *(founder-approved 2027-01-01)* | **"These are our own articles, and they include links to products that can earn us a commission."** | The same facts for a list whose links all follow immediately. Repeating the sentence on up to 20 consecutive lines would make it less likely to be read |
 
 Calling an unpaid link "a paid link" would be its own misrepresentation, so the wording differs while the four-factor test (proximity, prominence, presentation, placement) is satisfied identically. **Single-brand reviews count as roundups** (founder decision, recorded in `Docs/article-linking-structured.md`) — a review of one brand is still a product recommendation.
 
@@ -496,7 +498,7 @@ Technical enforcement: article selection lives in a firewalled `article-engine/`
 |---|---|---|---|
 | Affiliate product / bundle | `_blank` | `sponsored nofollow noopener noreferrer` | Per-link, affiliate wording |
 | Roundup article | `_blank` | `noopener noreferrer` — **deliberately no `sponsored`** | Per-link, content-link wording |
-| Educational article / hub | `_blank` | `noopener noreferrer` | None |
+| Educational article / hub | `_blank` | `noopener noreferrer` | Educational wording: per link in a finding row, once above the Related reading list |
 
 `sponsored` marks a *paid* placement, which is why it appears on affiliate links and not on links to our own articles — the endorsement risk there is disclosed in copy, not in markup. `noopener noreferrer` accompanies every `target="_blank"` so the opened page cannot reach back through `window.opener`.
 
@@ -619,6 +621,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2026-12-31 | §4e extended: no score or waste figure where nothing is scored, and unrecognized items count among the compounds entered. §9 gains three **founder-approved** sentences (nothing scored with a reviewed compound present; monthly range used for missing prices; talk to a physician after a "yes" on the medication question) | Five-bug fix, 2026-12-31. The report showed 0/100 for unreviewed stacks, and the medication answer never reached it |
 | 2027-01-01 | §4f selection corrected: "every dose … sits inside the range" now depends on the doses themselves, not on whether dosing bound the score. No sentence reworded | Bug fix approved by the founder 2027-01-01. Reproduced with NMN 200 mg + berberine 1000 mg |
 | 2027-01-01 | §4f wording: "Every dose you entered" is now "Every dose we scored" in the two sentences that use it, and "every compound is at Evidence Tier A" is now "every compound we scored is at Evidence Tier A". All four approved sentences are now listed in §4f | Founder approval, 2027-01-01. The old wording also covered doses that were never compared and compounds that have no tier |
+| 2027-01-01 | **§6 corrected: educational articles are disclosed, not exempt.** They carry affiliate links, so "these recommend no product" (report) and "carry no commission" (Affiliate Disclosure page) were false. Two **founder-approved** disclosure sentences added | All 16 articles and 4 hub pages checked live, 2027-01-01 |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*
 

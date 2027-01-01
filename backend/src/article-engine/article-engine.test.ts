@@ -271,3 +271,14 @@ test('article selection cannot see scoring inputs — only compound identity', (
   // firewall regression in spirit even though the import guard would not catch it.
   assert.deepEqual(Object.keys(recognized(C.nmn)).sort(), ['canonicalName', 'compoundId']);
 });
+
+test('every title and path in the catalog matches the source file', () => {
+  // Titles had drifted from the live articles for months. This cannot see the blog, but it stops
+  // the catalog and the founder's file from drifting apart from each other.
+  const plain = (s: string) => s.replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+  const doc = plain(readFileSync(new URL('../../../Docs/article-linking-structured.md', import.meta.url), 'utf8'));
+  for (const a of [...Object.values(EDUCATIONAL).flat(), ...Object.values(ROUNDUP).flat(), ...HUB_PAGES]) {
+    const line = `- ${plain(a.title)} — ${a.href.replace(BLOG_ORIGIN, '')}`;
+    assert.ok(doc.includes(line), `not in Docs/article-linking-structured.md: ${line}`);
+  }
+});

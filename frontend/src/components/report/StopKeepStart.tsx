@@ -8,23 +8,26 @@ import { useState } from 'react';
 import type { ArticleLink, EvidenceTier, ReportResponse } from '@/lib/types';
 import { SECTION_DESCRIPTIONS, SECTION_EMPTY_STATES } from '@/lib/constants';
 import { TierBadge, TierDisclosure } from '@/components/ui/EvidenceTier';
+import { ArticleDisclosure } from './AffiliateDisclosure';
 
-// "Learn more" — an EDUCATIONAL article only (mechanism/dosing/delivery explainers). Safe in a
-// Stop/Keep row with no disclosure, because it recommends no purchasable product and is
-// functionally a citation (CLAIMS_COMPLIANCE §6 extension; BRAND §8 renders it as a plain
-// further-reading link). A roundup here would be the exact placement §6 forbids — the backend
+// "Learn more" — an EDUCATIONAL article only (mechanism/dosing/delivery explainers). It carries
+// its own disclosure, because these articles include affiliate links (CLAIMS_COMPLIANCE §6) and
+// this link sits right beside a finding. A roundup here would be the exact placement §6 forbids — the backend
 // never puts one in this field. Rendered OUTSIDE the row's expand <button>: an anchor nested
 // inside a button is invalid HTML and traps the link from keyboard/AT users.
 function LearnMore({ article }: { article: ArticleLink }) {
   return (
-    <a
-      href={article.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-sm text-accent underline underline-offset-4"
-    >
-      Learn more<span className="sr-only">: {article.title}</span>
-    </a>
+    <>
+      <a
+        href={article.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-sm text-accent underline underline-offset-4"
+      >
+        Learn more<span className="sr-only">: {article.title}</span>
+      </a>
+      <ArticleDisclosure />
+    </>
   );
 }
 

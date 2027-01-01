@@ -1,8 +1,7 @@
 // Related reading — EDUCATIONAL articles only, grouped per compound, plus the general research
-// hubs. Educational content explains a mechanism, dose, or delivery format and recommends no
-// purchasable product, so it is functionally a citation: linkable anywhere in the Report with
-// NO disclosure (CLAIMS_COMPLIANCE §6 extension; BRAND_GUIDELINES §8 — "plain further-reading
-// links, same tone as any other citation").
+// hubs. They explain a mechanism, dose, or delivery format, and they also carry affiliate links,
+// so the list opens by saying so (CLAIMS_COMPLIANCE §6). Until 2027-01-01 it said the opposite:
+// "These recommend no product".
 //
 // Two rules this component exists to hold:
 //   1. No roundup or single-brand review may render here — those are Start-section-only. The
@@ -11,6 +10,7 @@
 //      are pillar pages covering multiple compounds, so slotting them under one would misstate
 //      what they are.
 // Links leave app.thrivetrilogy.com for the blog, so they open in a new tab.
+import { ARTICLE_LIST_DISCLOSURE } from './AffiliateDisclosure';
 import type { ArticleGroup, HubPage } from '@/lib/types';
 
 function BlogLink({ title, href }: { title: string; href: string }) {
@@ -39,8 +39,8 @@ export function RelatedReading({
     <section className="mt-4 rounded-lg border border-border bg-surface p-4">
       <h3 className="text-sm font-700 text-headline">Related reading</h3>
       <p className="mt-1 text-sm text-muted">
-        Mechanism, dosing, and delivery explainers from our research library. These recommend no
-        product — they are background for the findings above.
+        Mechanism, dosing, and delivery explainers from our research library, as background for the
+        findings above. {ARTICLE_LIST_DISCLOSURE}
       </p>
 
       {groups.length > 0 && (
