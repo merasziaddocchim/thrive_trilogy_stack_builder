@@ -41,7 +41,7 @@ type Finding = ReportResponse['stop'][number] | ReportResponse['adjust'][number]
 function row(f: Finding, sentence: string, cost: string | null): Row {
   return {
     title: f.compound,
-    lines: [sentence, ...(cost ? [cost] : [])],
+    lines: [sentence, ...(f.study_context_note ? [f.study_context_note] : []), ...(cost ? [cost] : [])],
     // CLAIMS §9: the tier is never shown without its rationale, date and reviewer. On the page
     // these sit behind a tap; an email has nothing to tap, so they are printed.
     // The outcome note comes first: its approved wording says the Evidence Tier is "below".

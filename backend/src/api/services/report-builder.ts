@@ -34,6 +34,7 @@ import {
   type TierLetter,
 } from '../../compliance/claim-templates.js';
 import { routeFinding, type FindingSection } from '../../compliance/finding-routing.js';
+import { studyContextNote } from '../../compliance/study-context.js';
 import { EVIDENCE_CEILINGS } from '../../scoring-engine/constants.js';
 import type { ScoredCompoundInput, CompoundSubScore, StackScoreResult } from '../../scoring-engine/index.js';
 import type { EvidenceDirection } from '../../db/schema.js';
@@ -175,6 +176,8 @@ export interface PreviewResponse {
     source_short_name: string;
     /** §4b: the dose range is the other of the two things the disclosure covers. */
     outcome_mismatch_note: string | null;
+    /** §9: a condition of the trials the reader needs, or null for most compounds. */
+    study_context_note: string | null;
   }>;
 }
 
@@ -248,6 +251,7 @@ export function buildPreview(
           percent_delta: c.percentDelta,
           source_short_name: c.sourceShortName,
           outcome_mismatch_note: c.outcomeMismatchNote,
+          study_context_note: studyContextNote(c.input.compoundId),
         }))
     : [];
 
@@ -318,6 +322,8 @@ interface EvidenceMeta {
   source_ids: string[];
   /** §4b disclosure for this row, or null when the outcome matched. */
   outcome_mismatch_note: string | null;
+  /** §9: a condition of the trials the reader needs, or null for most compounds. */
+  study_context_note: string | null;
 }
 
 /** Educational "further reading" link on a Stop/Keep row. Never a roundup (CLAIMS §6). */
@@ -397,6 +403,7 @@ function meta(c: CompoundContext): EvidenceMeta {
     reviewer_name: c.reviewerName,
     source_ids: c.input.contributingSourceIds,
     outcome_mismatch_note: c.outcomeMismatchNote,
+    study_context_note: studyContextNote(c.input.compoundId),
   };
   // CLAIMS §4 hard gate: refuse to emit a claim object missing tier or sources.
   assertClaimCompliant({ evidenceTier: c.input.evidenceTier, sourceIds: c.input.contributingSourceIds }, c.input.canonicalName);

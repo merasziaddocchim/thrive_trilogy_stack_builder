@@ -32,6 +32,12 @@ export interface ContributingSource {
   effectDirection: 'positive' | 'null_no_effect' | 'negative';
   /** Participants. `null` where the value was never recorded — treated as contributing 0. */
   sampleSize: number | null;
+  /**
+   * What this source measured, as recorded on its dose record. Step 3 needs it: two trials of
+   * different outcomes do not replicate each other. Null or a different wording never counts as the
+   * same outcome, so an unclear record blocks a restoration instead of allowing one.
+   */
+  outcomeMeasured: string | null;
 }
 
 const ORDER: readonly EvidenceTier[] = ['A_strong', 'B_moderate', 'C_limited', 'D_preliminary'];
@@ -80,6 +86,21 @@ const DEMOTION: Record<OutcomeProximity, number> = {
 /** §4a STEP 3 — pooled participants required across the qualifying trials. */
 const MIN_POOLED_N = 30;
 
+/** The trials that measured one and the same outcome: the group with the most participants. */
+function sameOutcomeTrials(rcts: readonly ContributingSource[]): ContributingSource[] {
+  const groups = new Map<string, ContributingSource[]>();
+  for (const r of rcts) {
+    const key = r.outcomeMeasured?.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (key) groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  return [...groups.values()]
+    .filter((g) => g.length >= 2)
+    .reduce<ContributingSource[]>((best, g) => (participants(g) > participants(best) ? g : best), []);
+}
+
+const participants = (group: readonly ContributingSource[]) =>
+  group.reduce((sum, s) => sum + (s.sampleSize ?? 0), 0);
+
 const step = (tier: EvidenceTier, by: number): EvidenceTier =>
   ORDER[Math.min(Math.max(ORDER.indexOf(tier) + by, 0), ORDER.length - 1)];
 
@@ -93,6 +114,7 @@ export interface TierDerivation {
   /** Why restoration did not apply, when it did not. Empty when it did, or was not needed. */
   restorationBlockedBy: string[];
   qualifyingRctCount: number;
+  /** Participants in the trials that measured the same outcome (or in the only trial, if one). */
   pooledN: number;
 }
 
@@ -127,7 +149,8 @@ export function deriveTierDetailed(
   //     ceiling, and counting it again would double-count the same evidence.
   const rcts = sources.filter((s) => s.studyType === 'RCT');
   const rctDirections = new Set(rcts.map((s) => s.effectDirection));
-  const pooledN = rcts.reduce((sum, s) => sum + (s.sampleSize ?? 0), 0);
+  const replicates = sameOutcomeTrials(rcts);
+  const pooledN = participants(rcts.length >= 2 ? replicates : rcts);
 
   const blocked: string[] = [];
   if (demotedBy === 0) blocked.push('nothing was lost in Step 2 to restore');
@@ -135,8 +158,10 @@ export function deriveTierDetailed(
   if (rcts.length >= 2 && rctDirections.size > 1) {
     blocked.push(`the RCTs disagree in direction (${[...rctDirections].join(', ')})`);
   }
-  if (rcts.length >= 2 && pooledN < MIN_POOLED_N) {
-    blocked.push(`pooled n across the RCTs is ${pooledN}, needs ${MIN_POOLED_N}+`);
+  // Adopted 2027-01-01. It only adds a condition: disagreement between ANY listed trials still blocks.
+  if (rcts.length >= 2 && replicates.length === 0) blocked.push('no two RCTs measured the same outcome');
+  if (replicates.length > 0 && pooledN < MIN_POOLED_N) {
+    blocked.push(`pooled n across the same-outcome RCTs is ${pooledN}, needs ${MIN_POOLED_N}+`);
   }
 
   const restored = blocked.length === 0;

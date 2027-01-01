@@ -169,7 +169,7 @@ async function main() {
         .from(sources)
         .where(sql`${sources.sourceId} = ${sourceId}`);
       const [dr] = await db
-        .select({ dir: doseRecords.effectDirection })
+        .select({ dir: doseRecords.effectDirection, outcome: doseRecords.outcomeMeasured })
         .from(doseRecords)
         .where(sql`${doseRecords.compoundId} = ${p.compoundId} and ${doseRecords.sourceId} = ${sourceId}`);
       if (!src || !dr?.dir) {
@@ -182,6 +182,7 @@ async function main() {
         studyType: src.studyType as ContributingSource['studyType'],
         effectDirection: dr.dir as ContributingSource['effectDirection'],
         sampleSize: src.sampleSize,
+        outcomeMeasured: dr.outcome,
       });
     }
     derived.set(`${p.compoundId}|${p.goalTag}`, deriveTierDetailed(contributing, p.proximity));

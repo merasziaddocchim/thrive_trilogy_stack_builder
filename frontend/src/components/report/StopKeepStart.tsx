@@ -57,6 +57,7 @@ function ExpandableRow({
   sourceIds,
   learnMore,
   outcomeMismatchNote,
+  studyContextNote,
   extra,
 }: {
   name: string;
@@ -73,6 +74,7 @@ function ExpandableRow({
   sourceIds: string[];
   learnMore?: ArticleLink;
   outcomeMismatchNote: string | null;
+  studyContextNote?: string | null;
   extra?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -97,6 +99,9 @@ function ExpandableRow({
           <TierBadge tier={tier} />
         </span>
       </button>
+
+      {/* §9: outside the expander, because "Keep" means less without it. */}
+      {studyContextNote && <p className="px-4 pb-3 -mt-1 text-sm text-body">{studyContextNote}</p>}
 
       {/* CLAIMS_COMPLIANCE §4c: this row's Evidence Tier and dose range were established for a
           different outcome than the user chose. Rendered unconditionally with the row, not
@@ -177,6 +182,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             sourceIds={r.source_ids}
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
+            studyContextNote={r.study_context_note}
           />
         ))}
       </Section>
@@ -197,6 +203,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             sourceIds={r.source_ids}
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
+            studyContextNote={r.study_context_note}
           />
         ))}
       </Section>
@@ -216,6 +223,7 @@ export function StopKeepStart({ report }: { report: ReportResponse }) {
             sourceIds={r.source_ids}
             learnMore={r.learn_more}
             outcomeMismatchNote={r.outcome_mismatch_note}
+            studyContextNote={r.study_context_note}
           />
         ))}
       </Section>
