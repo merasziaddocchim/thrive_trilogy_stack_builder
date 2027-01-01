@@ -44,6 +44,8 @@ test('the order of the evidence is kept, and nothing is invented for a missing o
 
 test('the report page shows the papers, not internal codes or a page that does not exist', () => {
   const row = readFileSync(new URL('../../../frontend/src/components/report/StopKeepStart.tsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(row, /source_ids|source registry/);
-  assert.match(row, /sources\.map/);
+  const list = readFileSync(new URL('../../../frontend/src/components/report/SourceList.tsx', import.meta.url), 'utf8');
+  for (const file of [row, list]) assert.doesNotMatch(file, /source_ids|source registry/);
+  assert.match(row, /<SourceList sources=/);
+  assert.match(list, /sources\.map/);
 });

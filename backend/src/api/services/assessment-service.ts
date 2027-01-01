@@ -12,14 +12,17 @@ import {
   buildPreview,
   buildReport,
   type CompoundContext,
+  type NoEffectItem,
   type OverlapGroup,
   type PreviewBlocker,
   type PreviewResponse,
   type RecognizedCompound,
   type ReportResponse,
 } from './report-builder.js';
-import { tierLetter, outcomeMismatchNote, elementalDoseUnknownNote } from '../../compliance/claim-templates.js';
-import { elementalDose, limitNote, type DoseBasis } from '../../compliance/elemental-dose.js';
+import { tierLetter, outcomeMismatchNote, elementalDoseUnknownNote, NO_EFFECT_PREVIEW } from '../../compliance/claim-templates.js';
+import { elementalDose, type DoseBasis } from '../../compliance/elemental-dose.js';
+import { limitNote } from '../../compliance/supplement-limits.js';
+import { noEffectText } from '../../compliance/no-effect.js';
 import type { SourceLink } from '../../compliance/source-links.js';
 // The affiliate-engine is firewalled from scoring; the orchestrator (this file) is the seam that
 // composes scoring output with the affiliate Start section — affiliate never feeds the score.
@@ -201,7 +204,11 @@ export async function assembleAssessment(
         compound_id: item.compoundId,
         canonical_name: ev.canonicalName,
         evidence_tier: tierLetter(ev.evidenceTier),
-        outcome_mismatch_note: mismatchFor(ev),
+        // §4h: the finding names its own outcomes and shows no dose range, which is what the §4b
+        // sentence is about.
+        ...(noEffectText(item.compoundId, ev.directionOfEvidence)
+          ? { outcome_mismatch_note: null, finding_note: NO_EFFECT_PREVIEW }
+          : { outcome_mismatch_note: mismatchFor(ev), finding_note: null }),
       });
       continue;
     }
@@ -215,6 +222,7 @@ export async function assembleAssessment(
       canonical_name: un.canonicalName,
       evidence_tier: null,
       outcome_mismatch_note: null,
+      finding_note: null,
     });
   }
   const recognized = [...recognizedMap.values()];
@@ -230,6 +238,25 @@ export async function assembleAssessment(
     notYetReviewed.push(un);
   }
 
+  // §4h: nutrients whose trials found no effect. One entry per compound, whatever the dose, and never
+  // part of the score, the waste figure or an action section.
+  const noEffect: NoEffectItem[] = [];
+  for (const [compoundId, ev] of evidence) {
+    const text = noEffectText(compoundId, ev.directionOfEvidence);
+    if (!text) continue;
+    const mine = intake.stackItems.filter((s) => s.compoundId === compoundId);
+    const prices = mine.map(statedPrice);
+    const doses = mine.map((s) => s.labelDoseMg);
+    noEffect.push({
+      compoundId,
+      evidence: ev,
+      text,
+      monthlyCost: prices.includes(null) ? null : prices.reduce<number>((sum, p) => sum + (p ?? 0), 0),
+      limitNote: limitNote(compoundId, doses.reduce<number>((sum, d) => sum + (d ?? 0), 0), doses.includes(null)),
+    });
+  }
+  const isNoEffect = new Set(noEffect.map((n) => n.compoundId));
+
   // Scorable items: a matched compound, an interpretable dose, and resolved evidence.
   const inputs: ScoredCompoundInput[] = [];
   const evForInput: ResolvedEvidence[] = [];
@@ -239,7 +266,7 @@ export async function assembleAssessment(
   for (const item of intake.stackItems) {
     if (!item.compoundId || item.labelDoseMg == null) continue;
     const ev = evidence.get(item.compoundId);
-    if (!ev) continue;
+    if (!ev || isNoEffect.has(item.compoundId)) continue;
     // §4g: a mineral dose counts only once the user has said it is the mineral itself.
     if (elementalDose(item.compoundId) && item.doseBasis !== 'elemental') {
       unclearDose.add(item.compoundId);
@@ -350,7 +377,8 @@ export async function assembleAssessment(
   // Spend is known for the scored compounds when any of them carries a price or a share.
   const spendKnown = inputs.some((i) => i.dollarsSpent > 0);
   const blockedBy: PreviewBlocker | null =
-    inputs.length === 0 ? (evidence.size === 0 ? 'review' : 'dose') : spendKnown ? null : 'spend';
+    // 'review' also covers a stack where all we reviewed is §4h: no dose would unlock a score.
+    inputs.length === 0 ? (evidence.size === isNoEffect.size ? 'review' : 'dose') : spendKnown ? null : 'spend';
 
   // Start section: keyed off the compounds PRESENT IN THE REPORT (the scored contexts), each
   // with its established evidence tier. The affiliate-engine only selects founder-reviewed
@@ -399,6 +427,7 @@ export async function assembleAssessment(
       safetyAnswer: intake.safetyAnswer ?? null,
       pathwayOverlaps,
       doseNotice,
+      noEffect,
     }),
   };
 }

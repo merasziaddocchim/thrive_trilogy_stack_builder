@@ -12,6 +12,7 @@ import { SpendEfficiencyIndex } from '@/components/report/SpendEfficiencyIndex';
 import { StopKeepStart } from '@/components/report/StopKeepStart';
 import { StartSection } from '@/components/report/StartSection';
 import { NotYetReviewed } from '@/components/report/NotYetReviewed';
+import { NoEffect } from '@/components/report/NoEffect';
 import { RelatedReading } from '@/components/report/RelatedReading';
 import { SafetyFlag } from '@/components/report/SafetyFlag';
 import { ClinicianNote } from '@/components/report/ClinicianNote';
@@ -86,6 +87,7 @@ export default function ReportPage() {
     report.adjust.length === 0 &&
     report.keep.length === 0 &&
     (report.not_yet_reviewed?.compounds.length ?? 0) === 0 &&
+    (report.no_effect?.items.length ?? 0) === 0 &&
     (report.pathway_overlaps?.length ?? 0) === 0;
 
   // "Last reviewed" reflects the ACTUAL evidence review date carried by this report's compounds
@@ -93,7 +95,7 @@ export default function ReportPage() {
   // so it tracks re-reviews automatically and never goes stale independently. Falls back to the
   // shared REVIEWER date only when no row carries one (e.g. an empty report). ISO dates compare
   // lexicographically, so string max is date max.
-  const reviewDates = [...report.stop, ...report.adjust, ...report.keep, ...report.start]
+  const reviewDates = [...report.stop, ...report.adjust, ...report.keep, ...report.start, ...(report.no_effect?.items ?? [])]
     .map((r) => r.last_reviewed)
     .filter((d): d is string => Boolean(d));
   const lastReviewed = reviewDates.length
@@ -167,6 +169,7 @@ export default function ReportPage() {
               would be findings nobody made: "Nothing in your stack looks like wasted spend" is
               not something we can say about compounds we never assessed. */}
           {report.composite_score !== null && <StopKeepStart report={report} />}
+          <NoEffect data={report.no_effect} />
           {report.email_options?.copy && (
             <EmailCopy assessmentId={id} offerUpdates={report.email_options.updates} />
           )}

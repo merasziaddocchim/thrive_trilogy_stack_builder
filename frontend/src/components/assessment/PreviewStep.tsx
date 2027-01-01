@@ -194,6 +194,7 @@ export function PreviewStep({
               {c.outcome_mismatch_note && (
                 <p className="mt-1.5 text-xs text-muted">{c.outcome_mismatch_note}</p>
               )}
+              {c.finding_note && <p className="mt-1.5 text-sm text-body">{c.finding_note}</p>}
             </li>
           ))}
         </ul>

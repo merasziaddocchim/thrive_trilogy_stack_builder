@@ -166,6 +166,47 @@ export function magnesiumContextNote(): string {
 }
 
 /**
+ * "No added benefit found" (§4h). PENDING FOUNDER APPROVAL; nobody can see any of it before
+ * db/vitamin-d3-evidence.ts is signed off.
+ */
+export const NO_EFFECT_HEADING = 'No added benefit found';
+export const NO_EFFECT_DESCRIPTION =
+  'Studies of these found no effect on the outcomes named. They are left out of your score and waste estimate, because whether you need them depends on things this report cannot see.';
+
+/** Nothing to score, and the reviewed part of the stack is all "no effect". */
+export const NO_EFFECT_NOT_SCORED =
+  'Nothing here is scored, because studies found no effect for what we have reviewed in your stack. The details are below.';
+
+/** Beside the tier on the Preview, where "Tier A" alone would read as praise. */
+export const NO_EFFECT_PREVIEW = 'Studies found no effect. Your full report says what they tested.';
+
+/**
+ * Vitamin D3. "No significant effect", not "no effect", on deaths: the authors of Zhang 2019 call it
+ * "not a positive study, but ... also not an unambiguously negative study". "Nearly 9 in 10": in VITAL
+ * (Manson 2019), 87.3% of the 15,787 people with a blood test had 20 ng/mL or more, the level it calls
+ * recommended for bone health, and everyone agreed to limit their own supplements to 800 IU a day.
+ */
+export function vitaminDNoEffect() {
+  return {
+    finding: 'Pooled trials found no significant effect of vitamin D on bone fractures or on deaths from any cause.',
+    context:
+      'These trials tested taking extra. In the largest one we reviewed, nearly 9 in 10 people tested already had an adequate vitamin D level, and everyone could take up to 800 IU of their own. ' +
+      'So this does not mean you can skip the amount official guidelines recommend, and it says little about a deficiency. One 2024 guideline also suggests vitamin D for some groups, including people aged 75 and over and during pregnancy. ' +
+      'If a physician told you to take it, don\'t stop without asking them.',
+    reference: { label: 'Endocrine Society guideline, 2024', url: 'https://doi.org/10.1210/clinem/dgae290' },
+  };
+}
+
+/** Above the US upper limit for vitamin D, which counts food as well (§4h). PENDING FOUNDER APPROVAL. */
+export function vitaminDLimitNote(params: { totalIu: number; limitIu: number; atLeast: boolean }): string {
+  return (
+    `Your supplements add up to ${params.atLeast ? 'at least ' : ''}${params.totalIu} IU of vitamin D. ` +
+    `That is above ${params.limitIu} IU, the US daily upper limit for vitamin D from food and supplements together. ` +
+    `Too much can cause nausea, muscle weakness, confusion and kidney stones. A physician may set a higher dose for a time to treat a deficiency.`
+  );
+}
+
+/**
  * A mineral dose we could not use, because we do not know whether it counts the mineral itself (§4g).
  * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword.
  */

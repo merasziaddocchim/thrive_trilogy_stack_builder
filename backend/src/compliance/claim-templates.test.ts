@@ -40,6 +40,8 @@ import {
   nmnNrOverlapNote,
   creatineTrainingNote,
   magnesiumContextNote,
+  vitaminDNoEffect,
+  vitaminDLimitNote,
   elementalDoseUnknownNote,
   supplementLimitNote,
   spendShareNote,
@@ -138,6 +140,8 @@ const RENDERED: Array<{ name: string; text: string }> = [
   },
   { name: 'creatineTrainingNote', text: creatineTrainingNote() },
   { name: 'magnesiumContextNote', text: magnesiumContextNote() },
+  { name: 'vitaminDNoEffect', text: `${vitaminDNoEffect().finding} ${vitaminDNoEffect().context}` },
+  { name: 'vitaminDLimitNote', text: vitaminDLimitNote({ totalIu: 5000, limitIu: 4000, atLeast: false }) },
   {
     name: 'elementalDoseUnknownNote',
     text: Object.values(elementalDoseUnknownNote({ mineral: 'magnesium', partly: false })).join('. '),

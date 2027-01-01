@@ -7,6 +7,7 @@ import { ClaimComplianceError } from '../../compliance/claim-guard.js';
 import { GOAL_TAGS, isGoalTag } from '../../db/goals.js';
 import { normalizeUnit } from '../../intake-parser/index.js';
 import { DOSE_BASES } from '../../compliance/elemental-dose.js';
+import { iuToMg } from '../../shared/iu.js';
 import { readEmailConfig, type EmailConfig } from '../../config/email.js';
 import { SendLimits } from '../services/email-limits.js';
 import { createEmailHandler } from './report-email.js';
@@ -82,7 +83,8 @@ export const assessmentSchema = z.object({
  * Normalize a dose to milligrams (the unit the scoring engine works in), or null when it
  * cannot be expressed in milligrams.
  *
- * `iu` RETURNS NULL and the item goes to confirmation unscored. International Units are a
+ * `iu` RETURNS NULL for every compound without its own factor (shared/iu.ts; vitamin D has one),
+ * and the item goes to confirmation unscored. International Units are a
  * measure of biological activity, not mass: the mg equivalent differs per substance (and per
  * isomer), so there is no conversion to apply here. This previously fell through to
  * `return dose.amount`, silently scoring "5000 IU" as 5000 mg — a claim about a dose the user
@@ -91,13 +93,17 @@ export const assessmentSchema = z.object({
  * Anything else unrecognized is treated the same way, for the same reason: the old trailing
  * `return dose.amount` made every unknown unit mean milligrams by default.
  */
-export function toMg(dose: { amount: number; unit: string } | null | undefined): number | null {
+export function toMg(
+  dose: { amount: number; unit: string } | null | undefined,
+  compoundId?: string | null,
+): number | null {
   if (!dose) return null;
   const u = normalizeUnit(dose.unit);
   if (u === 'mg') return dose.amount;
   if (u === 'g') return dose.amount * 1000;
   if (u === 'mcg') return dose.amount / 1000;
-  return null; // 'iu' or unrecognized → not expressible in mg; do not guess.
+  if (u === 'iu') return iuToMg(compoundId, dose.amount); // null unless this compound has a fixed factor
+  return null; // unrecognized → not expressible in mg; do not guess.
 }
 
 /**
@@ -109,7 +115,7 @@ export function toStoredIntake(body: z.infer<typeof assessmentSchema>): StoredIn
   return {
     stackItems: body.stack_items.map((s) => ({
       compoundId: s.compound_id ?? null,
-      labelDoseMg: toMg(s.dose),
+      labelDoseMg: toMg(s.dose, s.compound_id),
       deliveryFormat: s.delivery_format ?? null,
       pricePaid: s.monthly_price ?? null,
       doseBasis: s.dose_basis ?? null,

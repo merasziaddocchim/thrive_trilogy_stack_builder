@@ -10,8 +10,6 @@
 //
 // This stays invisible while a listed compound has no evidence: see scoredElementalIds().
 import { BATCH2_COMPOUND_IDS } from '../db/seed-data.js';
-import { supplementLimitNote } from './claim-templates.js';
-import type { SourceLink } from './source-links.js';
 
 export const DOSE_BASES = ['elemental', 'compound', 'unsure'] as const;
 export type DoseBasis = (typeof DOSE_BASES)[number];
@@ -19,41 +17,14 @@ export type DoseBasis = (typeof DOSE_BASES)[number];
 interface ElementalDose {
   /** As the sentence says it: "magnesium". */
   mineral: string;
-  /** US Tolerable Upper Intake Level for adults, from supplements and medicines only. */
-  limitMg: number;
-  limitSource: { label: string; url: string };
 }
 
 // Zinc will need an entry too, before it gets any evidence.
-const ELEMENTAL = new Map<string, ElementalDose>([
-  [
-    BATCH2_COMPOUND_IDS.magnesium,
-    {
-      mineral: 'magnesium',
-      limitMg: 350,
-      limitSource: {
-        label: 'NIH Office of Dietary Supplements, magnesium fact sheet',
-        url: 'https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/',
-      },
-    },
-  ],
-]);
+const ELEMENTAL = new Map<string, ElementalDose>([[BATCH2_COMPOUND_IDS.magnesium, { mineral: 'magnesium' }]]);
 
 export const ELEMENTAL_IDS: readonly string[] = [...ELEMENTAL.keys()];
 
 /** Null for every compound whose dose is simply its weight. */
 export function elementalDose(compoundId: string): ElementalDose | null {
   return ELEMENTAL.get(compoundId) ?? null;
-}
-
-export interface LimitNote {
-  text: string;
-  source: SourceLink;
-}
-
-/** The note for a total above the US limit, or null. `atLeast`: some products could not be counted. */
-export function limitNote(compoundId: string, totalMg: number, atLeast: boolean): LimitNote | null {
-  const e = elementalDose(compoundId);
-  if (!e || totalMg <= e.limitMg) return null;
-  return { text: supplementLimitNote({ mineral: e.mineral, totalMg, limitMg: e.limitMg, atLeast }), source: e.limitSource };
 }
