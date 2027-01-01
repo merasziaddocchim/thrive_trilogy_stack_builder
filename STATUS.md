@@ -1,7 +1,7 @@
 # STATUS.md — Thrive Trilogy Stack Optimizer
 **Master memory file.** Read this first, in any new session, before doing anything else. This is the single source of truth for *where things stand* — not what the product does (that's the three governance docs below) but what's actually built, deployed, and decided so far.
 
-**Owner:** Ziad Meras. **Last updated:** January 1, 2027 (creatine, magnesium and vitamin D3 live; report email live but not switched on — see §7 and §9).
+**Owner:** Ziad Meras. **Last updated:** January 1, 2027 (creatine, magnesium and vitamin D3 live; report emails switched on, updates box not yet — see §7 and §9).
 
 > Keep this file current. Every time a real decision gets made or infrastructure changes, add a line here before moving on — that's the entire point of this file existing.
 
@@ -201,7 +201,9 @@ Existing pages on the root site to bring onto the app subdomain: About, Affiliat
 - [ ] **Optional tidy-up (founder).** Render's Build Command ends in `yarn db:add-magnesium`, which now loads every signed-off compound. `yarn db:load-evidence` is the clearer name for the same command.
 - [x] ~~**BUG (live) — report sources are unreadable.**~~ Fixed and live, 2027-01-01 (§7).
 - [ ] **CHECK — Yin 2008 sample size (founder).** The database says 116 participants. The abstract describes two groups, 36 and 48, which is 84. The full paper could not be opened here. It changes no tier and no user sees the number.
-- [ ] **SWITCH ON EMAIL (founder).** (1) Create a MailerSend account and verify `thrivetrilogy.com` with the DNS records it gives. (2) In MailerLite: make a group for app sign-ups, turn on double opt-in for API sign-ups, and check the postal address shown in newsletters. (3) Put `MAILERSEND_API_KEY`, `MAILERLITE_API_KEY` and `MAILERLITE_GROUP_ID` in Render → Environment. (4) Send one real test.
+- [x] ~~**SWITCH ON REPORT EMAILS (founder).**~~ **LIVE 2027-01-01.** MailerSend account approved, domain records published, `MAILERSEND_API_KEY` (sending access only) and `EMAIL_DAILY_LIMIT=40` set in Render. The founder sent a real report to their own address from the live app and it arrived.
+  - [ ] **Before 2027-01-15, when the 14-day trial ends:** choose MailerSend's Free plan (reported as 500 emails a month, 100 a day). Then raise `EMAIL_DAILY_LIMIT` to 80.
+- [ ] **SWITCH ON THE UPDATES BOX (founder).** In MailerLite: make a group for app sign-ups, turn on double opt-in for the API, and check the postal address shown in newsletters. Put `MAILERLITE_API_KEY` and `MAILERLITE_GROUP_ID` in Render. Then test one sign-up.
   - **Domain facts, looked up 2027-01-01.** The DNS for `thrivetrilogy.com` is at Namecheap *hosting* (`dns1.namecheaphosting.com`), so records are edited in cPanel → Zone Editor. Namecheap's "Advanced DNS" page has no effect. MailerLite is already authenticated (verification TXT, `litesrv._domainkey`, `_spf.mlsend.com` in SPF). One SPF record exists: **MailerSend must be added inside it**, because a second SPF record breaks both. DMARC is `p=none`.
   - **SPF is at its limit.** The rule allows 10 lookups and the record already used exactly 10. MailerSend's own suggested record needs 11, which would have broken SPF for all mail from the domain. So `+a` is dropped: it means the website's address, 184.94.213.110, which `spf.web-hosting.com` already covers. The next service added to SPF will need something else removed first. Old record, to restore if needed: `v=spf1 include:_spf.mlsend.com +a +mx +ip4:67.223.118.185 +ip4:184.94.213.74 include:spf.web-hosting.com ~all`.
   - MailerSend account created 2027-01-01 (14-day Professional trial). The trial shows 50 emails a day, below our `EMAIL_DAILY_LIMIT` of 80, so set that to 40 in Render until the plan is settled.
