@@ -440,7 +440,7 @@ entry does not say which.
   source. Products of one mineral are added up first. The note changes no score
   and no section, and never tells anyone what to take (§4d).
 - This covers magnesium only. Zinc needs the same before it gets any evidence.
-- While magnesium has no evidence in the database, none of this is visible.
+- Live since 2027-01-01, when magnesium's evidence was loaded.
 
 **On the Confirm screen:**
 > **Is 400 mg the magnesium itself?**
@@ -710,7 +710,7 @@ Tier rationale, healthy aging:
 - The studied range is 3–10 g a day. The top comes from a 2-year trial that averaged about 10.3 g a day (Chilibeck 2023).
 - The lock is in `backend/src/db/creatine-evidence.ts`. A test checks that the app's wording matches this section.
 
-**Magnesium (founder-approved 2027-01-01; papers signed off the same day; visible once the evidence is loaded):**
+**Magnesium (founder-approved 2027-01-01; papers signed off and live the same day):**
 
 On every magnesium result, in the open:
 > "One pooled analysis found no significant effect on blood pressure in people whose blood pressure was already normal, or in people with normal magnesium levels. If you have kidney disease, ask a physician before taking magnesium, because it can build up in the body."

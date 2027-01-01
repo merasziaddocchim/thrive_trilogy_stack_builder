@@ -2,9 +2,8 @@
 // MAGNESIUM EVIDENCE — prepared and SIGNED OFF by the founder 2027-01-01.
 //
 // The founder checked the three papers and approved the range, tier, direction and wording
-// (CLAIMS_COMPLIANCE §9). Users see it once `npm run db:add-magnesium` has been run against the live database; the dose
-// question (§4g) and the 350 mg note then appear by themselves. To change anything here after that,
-// write a correction script: the load never overwrites a row.
+// (CLAIMS_COMPLIANCE §9). LIVE since 2027-01-01, with the dose question (§4g) and the 350 mg
+// note. To change anything here now, write a correction script: the load never overwrites a row.
 //
 // Two of the three papers were read in full. Every dose is ELEMENTAL magnesium unless a note says
 // otherwise. Sleep is left out on purpose: two systematic reviews rate that evidence low to very low.
