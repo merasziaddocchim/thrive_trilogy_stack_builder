@@ -177,7 +177,7 @@ Existing pages on the root site to bring onto the app subdomain: About, Affiliat
 
 ## 9. Open items — needs a decision or action
 
-- [ ] **SIGN-OFF — two article-disclosure sentences (2027-01-01).** `CLAIMS_COMPLIANCE.md` §6.
+- [x] ~~**SIGN-OFF — two article-disclosure sentences.**~~ **APPROVED by the founder as written, 2027-01-01** (`CLAIMS_COMPLIANCE.md` §6).
 - [ ] **DECISION — two "educational" articles recommend products to buy.** "NMN Stack: Build Your Complete NAD+ Longevity Protocol" (20 product links) and "NMN vs NR: Which NAD+ Precursor Actually Wins?" ("US Buyers: … Add Renue TMG"). §6's own test would make them Start-section-only. "NMN vs NR" is also the "Learn more" link beside every NR finding.
 - [ ] **DECISION — the email step collects an address and does nothing with it.** It says "Where should we send your Stack Report?" and "We use your email to send your report". Nothing is sent or stored. Build it or change the wording; §5b item 4 requires the Privacy Policy to be updated before any collection begins.
 - [x] ~~**SIGN-OFF — three new report sentences.**~~ **APPROVED by the founder as written, 2026-12-31** (`CLAIMS_COMPLIANCE.md` §9). The approval covers the sentence stating that the monthly spend range is split evenly across items with no price (`TECH_DOCS.md` §2 Step 0); the split was raised with it and no change was requested.

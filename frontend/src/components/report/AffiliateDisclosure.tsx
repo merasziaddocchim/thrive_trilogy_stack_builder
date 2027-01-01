@@ -33,7 +33,7 @@ export function ContentLinkDisclosure() {
 // them carries affiliate links. Not the roundup sentence: these explain a mechanism or a dose
 // and link to products, rather than being written to recommend them.
 // One sentence, two forms: beside a single link, and above the Related reading list.
-// Wording PENDING FOUNDER SIGN-OFF (§11.3), written 2027-01-01.
+// Founder-approved wording (2027-01-01), recorded in CLAIMS_COMPLIANCE §6. Do not reword.
 export function ArticleDisclosure() {
   return (
     <span className="text-sm text-muted">
