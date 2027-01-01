@@ -17,6 +17,7 @@
 // =============================================================================
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { scoreInterpretation, bundleUnreviewedNote } from './claim-templates.js';
 
 const NEITHER = scoreInterpretation({ doses: 'all_inside', evidenceCaps: false })!;
@@ -33,7 +34,7 @@ test('the four states produce four distinct sentences', () => {
 test('neither constraint binds', () => {
   assert.equal(
     NEITHER,
-    'Every dose you entered sits inside the range used in human research, and every compound is at Evidence Tier A.',
+    'Every dose we scored sits inside the range used in human research, and every compound is at Evidence Tier A.',
   );
   for (const other of [EVIDENCE, DOSING, BOTH]) assert.notEqual(NEITHER, other);
 });
@@ -41,7 +42,7 @@ test('neither constraint binds', () => {
 test('evidence binds, dosing does not — the live 2026-08-06 case', () => {
   assert.equal(
     EVIDENCE,
-    'Every dose you entered sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
+    'Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
   );
   // The specific defect: it must NOT say anything sits outside a studied range.
   assert.ok(!/sit outside the range/.test(EVIDENCE), 'must not claim doses are outside range');
@@ -84,6 +85,13 @@ test('ANTI-VACUITY: selection cannot be keyed on the score — the same score re
   const wellDosedTierC = scoreInterpretation({ doses: 'all_inside', evidenceCaps: true });
   const badlyDosedTierA = scoreInterpretation({ doses: 'some_outside', evidenceCaps: false });
   assert.notEqual(wellDosedTierC, badlyDosedTierA, 'one score, two causes, two sentences');
+});
+
+test('§4f: all four sentences match the compliance doc word for word', () => {
+  const doc = readFileSync(new URL('../../../Docs/CLAIMS_COMPLIANCE.md', import.meta.url), 'utf8');
+  for (const s of [NEITHER, EVIDENCE, DOSING, BOTH]) {
+    assert.ok(doc.includes(s), `missing from CLAIMS_COMPLIANCE.md: ${s}`);
+  }
 });
 
 test('§4f: no sentence at all when a scored dose has no range to compare against', () => {
