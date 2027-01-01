@@ -29,7 +29,7 @@ export function CaptureStep({
 }: {
   state: AuditState;
   patch: (p: Partial<AuditState>) => void;
-  onExtracted: (items: ExtractedItem[]) => void;
+  onExtracted: (items: ExtractedItem[], isSample: boolean) => void;
 }) {
   const [rawText, setRawText] = useState(state.rawText);
   const [showSpend, setShowSpend] = useState(false);
@@ -46,8 +46,8 @@ export function CaptureStep({
     setLoading(true);
     try {
       patch({ rawText });
-      const items = await extractStack(rawText);
-      onExtracted(items);
+      const { data, isSample } = await extractStack(rawText);
+      onExtracted(data, isSample);
     } catch {
       setError('We couldn’t read that just now. Please try again.');
       setLoading(false);
@@ -71,7 +71,11 @@ export function CaptureStep({
         rows={8}
         className="w-full resize-y rounded-lg border border-border bg-surface p-4 text-base text-headline placeholder:text-muted focus:border-accent"
       />
-      {error && <p className="mt-2 text-sm font-600 text-stop">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-600 text-stop">
+          {error}
+        </p>
+      )}
 
       <button
         onClick={() => setShowSpend((v) => !v)}

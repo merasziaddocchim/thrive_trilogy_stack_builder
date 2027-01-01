@@ -64,6 +64,42 @@ for (const [label, evidence, expected] of CASES) {
   });
 }
 
+test('§4f: "every dose" is never said when one is outside, even if evidence caps the score first', async () => {
+  // dose 300. 20% below 375 -> accuracy 80; 20% above 250 -> accuracy 90. Both beat a Tier C
+  // ceiling of 60, so dosing does not bind, which is what the old test for this asked.
+  for (const range of [{ rangeLowMg: 375, rangeHighMg: 500 }, { rangeLowMg: 100, rangeHighMg: 250 }]) {
+    const { preview, report } = await assembleAssessment(
+      stack('c1'),
+      providerOf({ c1: ev({ ...range, evidenceTier: 'C_limited' }) }),
+    );
+    assert.equal(preview.spend_efficiency_index, 60, 'the evidence ceiling is what set the score');
+    assert.equal(preview.interpretation_note, S.BOTH);
+    assert.equal(report.interpretation_note, S.BOTH);
+    assert.equal(report.adjust.length, 1, 'and the report does list that dose as out of range');
+  }
+});
+
+test('§4f: one dose outside among several inside is enough', async () => {
+  const { report } = await assembleAssessment(
+    stack('ok', 'low'),
+    providerOf({
+      ok: ev({ canonicalName: 'Berberine', ...IN_RANGE, evidenceTier: 'A_strong' }),
+      low: ev({ canonicalName: 'NMN', rangeLowMg: 375, rangeHighMg: 500, evidenceTier: 'C_limited' }),
+    }),
+  );
+  assert.equal(report.interpretation_note, S.BOTH);
+});
+
+test('§4f: a scored compound with no studied range makes neither claim', async () => {
+  const { preview, report } = await assembleAssessment(
+    stack('c1'),
+    providerOf({ c1: ev({ rangeLowMg: null, rangeHighMg: null, evidenceTier: 'D_preliminary' }) }),
+  );
+  assert.equal(preview.spend_efficiency_index, 40);
+  assert.equal(preview.interpretation_note, null);
+  assert.equal(report.interpretation_note, null);
+});
+
 test('§4f: the live 2026-08-06 stack renders the evidence-binds sentence', async () => {
   // NMN 250 mg against the real 250-500 mg metabolic_health range at Tier C: dosing accuracy
   // 100, evidence ceiling 60. The withdrawn band sentence claimed spend sat outside the

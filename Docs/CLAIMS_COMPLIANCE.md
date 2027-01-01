@@ -362,10 +362,24 @@ with strong evidence, and these call for opposite responses from the reader.
 An interpretation selected on the score alone therefore asserts something the
 score does not establish.
 
-Two facts about the scored items determine the sentence. Dosing is a binding
-constraint where any scored item's dosing accuracy is lower than its evidence
-ceiling. Evidence is a binding constraint where any scored item's evidence
+Two facts about the scored items determine the sentence: whether any scored
+dose sits outside its studied range, and whether any scored item's evidence
 ceiling is below its maximum. Both may hold, and neither may hold.
+
+**The dose half is asked directly (corrected 2027-01-01).** It was previously
+inferred from whether dosing bound the score, meaning dosing accuracy below the
+evidence ceiling. Those are different questions. A dose 20% below its range has
+a dosing accuracy of 80, so under a Tier C ceiling of 60 it does not bind, and
+the report said every dose was inside its range above a row stating that one
+was not. The approved sentences are unchanged; only their selection is. The
+sentence used where a dose is outside and evidence caps the score states the
+dose as a fact and attributes the limit to the evidence, so it is true whether
+or not dosing also bound.
+
+Where no scored dose is outside but at least one scored compound has no studied
+range, neither statement can be made and no sentence is rendered. No compound
+is in this position as of 2027-01-01. One added in a later evidence batch would
+need a new approved sentence (§11.3).
 
 The interpretation sentence is claim copy and is held with all other claim
 copy, subject to the same guard. It must not be authored in a rendering
@@ -588,6 +602,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2026-07-29 | **Added §4a: the Evidence Tier assignment rule.** Replaces per-source founder judgment, which did not scale, with a stated three-step derivation (design ceiling, outcome-proximity demotion, RCT-only replication restoration) that applies to batch 2 onward and retroactively to batch 1, because the SEI compares compounds against one another and judgment-derived and rule-derived tiers are not comparable. Records the batch-1 assignments it yields, the three that change, and one open refinement that has not been adopted. Direction of evidence is held separately from tier and may never be rendered as one. §4's tier→language mapping is unaffected; its "Definition" column still describes the pre-§4a derivation and is flagged for reconciliation when §4a is applied | Founder decision, 2026-07-29. Written down only — no tier value, schema or seed record changed; implementation and production verification tracked in `TECH_DOCS.md` §1 and `STATUS.md` |
 | 2026-07-19 | §5b corrections: (1) analytics fact corrected — Google Analytics is NOT yet implemented anywhere (planned, not active); disclosure reworded to current-reality + planned addition, with the functional-opt-out/same-change rule now binding at GA's future tagging; (2) added §5b.5a — `support@thrivetrilogy.com` confirmed as the single contact address for everything (general + DMCA), `hello@` placeholder removed | Founder corrections, 2026-07-19 |
 | 2026-12-31 | §4e extended: no score or waste figure where nothing is scored, and unrecognized items count among the compounds entered. §9 gains three **founder-approved** sentences (nothing scored with a reviewed compound present; monthly range used for missing prices; talk to a physician after a "yes" on the medication question) | Five-bug fix, 2026-12-31. The report showed 0/100 for unreviewed stacks, and the medication answer never reached it |
+| 2027-01-01 | §4f selection corrected: "every dose … sits inside the range" now depends on the doses themselves, not on whether dosing bound the score. No sentence reworded | Bug fix approved by the founder 2027-01-01. Reproduced with NMN 200 mg + berberine 1000 mg |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*
 
