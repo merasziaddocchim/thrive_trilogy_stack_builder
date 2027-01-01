@@ -311,6 +311,17 @@ may not instruct the user to take a specific amount. The section name
 carries the action and the sentence carries the evidence. Recommending a
 dose is clinical advice and this product does not give it.
 
+**Section descriptions (founder-approved 2027-01-01).** A compound with mixed
+findings is not grounds for Stop, so it lands in Adjust or Keep. Section 4a
+says mixed findings must never be presented as positive, so these two
+descriptions speak only of the dose:
+> **Adjust:** "Your dose is outside the studied range. Open each item to see what the studies found."
+> **Keep:** "Your dose is inside the studied range. Open each item to see what the studies found."
+
+The emailed copy uses the first sentence of each: it has nothing to open and
+prints every detail. If a scored compound without a studied range is ever
+added, the Adjust sentence stops being true and needs new wording.
+
 A section containing no items must state that plainly rather than rendering
 an empty heading. An empty Stop section is a finding in its own right and
 must read as one.
@@ -725,6 +736,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
+| 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
 | 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
 | 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording founder-approved | Founder approval, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |
 | 2027-01-01 | §5: papers in a report are named by authors, journal and year with a link, never by title | Sources fix, 2027-01-01. Reports had shown internal ID codes and a registry page that does not exist |

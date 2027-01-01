@@ -10,6 +10,7 @@ import { SECTION_DESCRIPTIONS, SECTION_EMPTY_STATES } from '@/lib/constants';
 import { TierBadge, TierDisclosure } from '@/components/ui/EvidenceTier';
 import { ArticleDisclosure } from './AffiliateDisclosure';
 import { LimitNote } from './DoseNotice';
+import { IconChevronDown } from '@/components/ui/Icon';
 
 // "Learn more" — an EDUCATIONAL article only (mechanism/dosing/delivery explainers). It carries
 // its own disclosure, because these articles include affiliate links (CLAIMS_COMPLIANCE §6) and
@@ -89,7 +90,13 @@ function ExpandableRow({
         className="flex w-full items-center gap-3 px-4 py-3 text-left"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-700 text-headline">{name}</span>
+          {/* The section tells the reader to open each item, so the row has to look openable. */}
+          <span className="block font-700 text-headline">
+            {name}{' '}
+            <IconChevronDown
+              className={`inline h-5 w-5 align-text-bottom text-accent transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
+            />
+          </span>
           <span className="mt-0.5 block text-sm text-body">{reason}</span>
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1.5">

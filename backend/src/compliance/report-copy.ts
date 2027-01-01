@@ -14,11 +14,14 @@ export const SAFETY_FLAG_COPY = {
   body: 'One or more items here can act on related pathways. This report stays informational — a conversation with a qualified clinician may be appropriate before making changes.',
 } as const;
 
-/** CLAIMS_COMPLIANCE §4d. Frontend: lib/constants.ts SECTION_DESCRIPTIONS */
+/**
+ * CLAIMS_COMPLIANCE §4d. Frontend: lib/constants.ts SECTION_DESCRIPTIONS. The page adds "Open each item
+ * to see what the studies found." An email has nothing to open and prints it all, so that is left out.
+ */
 export const SECTION_COPY = {
   Stop: "Duplicate spend, and compounds the reviewed evidence doesn't support.",
-  Adjust: 'The right compound at the wrong dose. Worth keeping; the amount needs changing.',
-  Keep: 'Within studied ranges and supported by evidence.',
+  Adjust: 'Your dose is outside the studied range.',
+  Keep: 'Your dose is inside the studied range.',
 } as const;
 
 /** Frontend: lib/constants.ts WASTE_NOT_ESTIMATED */

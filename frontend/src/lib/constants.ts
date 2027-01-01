@@ -223,14 +223,14 @@ export const WASTE_NOT_ESTIMATED =
 // plainly rather than rendering an empty heading. An empty Stop section is a finding in its own
 // right and must read as one." An empty Stop is good news and has to read as good news.
 //
-// Keep's description is unchanged from the original build and is repeated here only so all
-// four live in one place; do not edit it.
+// Adjust and Keep speak only of the DOSE (founder-approved 2027-01-01, §4d). Both sections hold
+// compounds whose findings are mixed, and §4a forbids presenting mixed findings as positive. They
+// used to say "The right compound" and "supported by evidence".
 // =============================================================================
 export const SECTION_DESCRIPTIONS = {
   Stop: 'Duplicate spend, and compounds the reviewed evidence doesn\'t support.',
-  Adjust:
-    'The right compound at the wrong dose. Worth keeping; the amount needs changing.',
-  Keep: 'Within studied ranges and supported by evidence.',
+  Adjust: 'Your dose is outside the studied range. Open each item to see what the studies found.',
+  Keep: 'Your dose is inside the studied range. Open each item to see what the studies found.',
 } as const;
 
 export const SECTION_EMPTY_STATES = {
