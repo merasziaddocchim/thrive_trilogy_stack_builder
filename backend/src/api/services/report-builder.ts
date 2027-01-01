@@ -47,6 +47,7 @@ import type { StartSection, StartBundle } from '../../affiliate-engine/index.js'
 // adds the disclosure, CLAIMS §6) and carries the rest through. Roundups are never touched here: they belong
 // to the Start section only, which is exactly the placement rule this file must not break.
 import type { ArticleLinks, Article } from '../../article-engine/index.js';
+import type { PathwayOverlap } from './pathway-overlap.js';
 
 // The best ceiling any tier can have. Read from the locked constants (TECH_DOCS §2) rather than
 // written as 100, so a future ceiling change cannot silently make "evidence caps this" false.
@@ -144,6 +145,8 @@ export interface PreviewResponse {
   recognized_compounds: RecognizedCompound[];
   evidence_tier_summary: Record<TierLetter, number>;
   overlap_flags: Array<{ shared_ingredient: string; product_count: number; approx_monthly_cost: number | null }>;
+  /** Different compounds on one pathway (§9). Information only: never in the score or waste. */
+  pathway_overlaps: PathwayOverlap[];
   spend_efficiency_index: number | null;
   /**
    * CLAIMS_COMPLIANCE §4f: why the score is what it is, keyed on the constraint that actually
@@ -223,6 +226,7 @@ export function buildPreview(
     blockedBy: PreviewBlocker | null;
     coverage: { scored: number; total: number };
     usesShare: boolean;
+    pathwayOverlaps: PathwayOverlap[];
   },
 ): PreviewResponse {
   const sufficient = opts.blockedBy == null;
@@ -289,6 +293,7 @@ export function buildPreview(
       product_count: o.productCount,
       approx_monthly_cost: o.approxMonthlyCost,
     })),
+    pathway_overlaps: opts.pathwayOverlaps,
     spend_efficiency_index: sufficient ? result.compositeScore : null,
     interpretation_note: sufficient ? scoreInterpretation(scoreConstraints(contexts)) : null,
     // §4e. Null whenever the score already covers everything, so the sentence never appears on
@@ -330,6 +335,8 @@ export interface ReportResponse {
   safety_flag: boolean | null;
   /** §11.4, for a "yes" to the medication-or-condition question. Independent of safety_flag. */
   clinician_note: { heading: string; body: string } | null;
+  /** Different compounds on one pathway (§9). Information only: never in the score or waste. */
+  pathway_overlaps: PathwayOverlap[];
   /** `est_monthly_waste` is null when the user gave no price for that item. */
   stop: Array<EvidenceMeta & LearnMore & { compound: string; reason: string; est_monthly_waste: number | null }>;
   /**
@@ -452,6 +459,7 @@ export function buildReport(
     spendKnown: boolean;
     usesShare: boolean;
     safetyAnswer: SafetyAnswer | null;
+    pathwayOverlaps: PathwayOverlap[];
   },
 ): ReportResponse {
   const anythingScored = contexts.length > 0;
@@ -522,6 +530,7 @@ export function buildReport(
       ? null
       : nothingScoredNote({ recognized: opts.recognizedCount, reviewed: opts.reviewedCount }),
     safety_flag: result.safetyFlag,
+    pathway_overlaps: opts.pathwayOverlaps,
     // Only for "yes". "Prefer not to say" and "no" are covered by the disclaimer at the top of
     // every report, which already sends anyone with a medication or condition to a physician.
     clinician_note: opts.safetyAnswer === 'yes' ? clinicianNote() : null,

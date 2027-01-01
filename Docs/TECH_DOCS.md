@@ -240,6 +240,8 @@ Underdosing Waste = for compounds with DA < 100, an estimated proportion of spen
                      (methodology: flag as an estimate range, not a false-precision figure)
 Total Estimated Annual Waste = (Redundancy Waste + Underdosing Waste) × 12
 ```
+**Two different compounds on one pathway are not redundancy waste (2027-01-01).** NMN and NR feed the same pathway, but no reviewed study tests them together, so neither is counted as waste. The report states the overlap and its cost instead (`pathway_overlaps`). `services/pathway-overlap.ts` reads the `redundant_pathway` record in `interaction_records` and speaks only for pairs with approved wording (`CLAIMS_COMPLIANCE.md` §9). It never reaches the scoring engine.
+
 **Why this stays a separate number rather than being baked into the composite score:** the dollar figure is the single most persuasive, concrete thing in the whole product — collapsing it into an abstract 0–100 index would bury the exact number that makes someone feel "this paid for itself." Show both, never merge them.
 
 ### Parameter sign-off status
@@ -323,6 +325,7 @@ GET /assessment/{id}/report    (opens directly from the Preview; no email needed
   → { composite_score: number|null,          # null = nothing scored. NEVER 0 for that case.
       not_scored_note: string|null,            # the reason, present only when the score is null
       safety_flag: boolean|null,               # an "avoid" interaction between two compounds
+      pathway_overlaps: [{heading, body, source_ids[]}],   # also on the Preview; information only
       clinician_note: {heading, body}|null,    # the user answered "yes" to the medication question
       stop: [{compound, reason, evidence_tier, source_ids[], est_monthly_waste|null}],
       adjust: [{compound, reason, evidence_tier, source_ids[], monthly_cost|null}],

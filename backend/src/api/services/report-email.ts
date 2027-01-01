@@ -77,6 +77,10 @@ function blocks(r: ReportResponse, reportUrl: string): Block[] {
     for (const note of [r.coverage_note, r.spend_share_note]) if (note) out.push({ kind: 'p', text: note });
   }
 
+  for (const o of r.pathway_overlaps) {
+    out.push({ kind: 'heading', text: o.heading }, { kind: 'p', text: o.body });
+  }
+
   const section = (name: keyof typeof SECTION_COPY, rows: Row[]) => {
     if (rows.length === 0) return;
     out.push({ kind: 'heading', text: name }, { kind: 'p', text: SECTION_COPY[name] }, { kind: 'rows', rows });

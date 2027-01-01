@@ -9,7 +9,7 @@
 // are fully unit-tested.
 import { and, eq, inArray } from 'drizzle-orm';
 import type { EvidenceProvider, ResolvedEvidence, UnreviewedCompound } from './assessment-service.js';
-import type { StackInteraction } from '../../scoring-engine/index.js';
+import type { EvidenceInteraction } from './pathway-overlap.js';
 import type { CompoundRef } from '../../intake-parser/index.js';
 import { selectParameter } from '../../db/goals.js';
 
@@ -118,25 +118,28 @@ export const dbEvidenceProvider: EvidenceProvider = {
       .map((r) => ({ compoundId: r.compoundId, canonicalName: r.canonicalName }));
   },
 
-  async interactions(compoundIds): Promise<StackInteraction[]> {
+  async interactions(compoundIds): Promise<EvidenceInteraction[]> {
     if (compoundIds.length === 0) return [];
     const db = await getDb();
-    const { interactionRecords } = await import('../../db/schema.js');
+    const { interactionRecords, sources } = await import('../../db/schema.js');
     const rows = await db
-      .select()
+      .select({ record: interactionRecords, citation: sources.citation })
       .from(interactionRecords)
+      .leftJoin(sources, eq(sources.sourceId, interactionRecords.sourceId))
       .where(
         and(
           inArray(interactionRecords.compoundIdA, compoundIds),
           inArray(interactionRecords.compoundIdB, compoundIds),
         ),
       );
-    return rows.map((r) => ({
+    return rows.map(({ record: r, citation }) => ({
       compoundIdA: r.compoundIdA,
       compoundIdB: r.compoundIdB,
       severity: r.severity,
       mechanismNote: r.mechanismNote,
       sourceIds: [r.sourceId],
+      interactionType: r.interactionType,
+      sourceShortName: citation ? shortCitation(citation) : null,
     }));
   },
 };
@@ -156,7 +159,7 @@ export async function loadCompoundRefs(): Promise<CompoundRef[]> {
   }));
 }
 
-function shortCitation(citation: string): string {
+export function shortCitation(citation: string): string {
   // Keep the leading author/year-ish fragment for copy; full citation lives in the registry.
   return citation.split(/[.;]/)[0].slice(0, 60).trim();
 }

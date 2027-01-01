@@ -115,6 +115,29 @@ export function redundancyFlag(params: {
 }
 
 /**
+ * NMN and NR taken together (§9, founder-approved 2027-01-01). Do not reword.
+ *
+ * NOT redundancyFlag: that says two products "each contain" the same ingredient, which is false of
+ * these two. It states the shared pathway, the cost, and the limit of what we know. The last
+ * sentence is true only while no reviewed study tests the two together; a test watches for one.
+ */
+export function nmnNrOverlapNote(params: { source: string; monthlyCost: number | null }): {
+  heading: string;
+  body: string;
+} {
+  const cost = params.monthlyCost ? ` Together they cost you about $${round(params.monthlyCost)} a month.` : '';
+  // Source names arrive cut at their first full stop ("Covarrubias AJ, et al"). That suits a name at
+  // the end of a sentence; inside brackets the abbreviation needs its stop back.
+  const source = params.source.replace(/\bet al$/, 'et al.');
+  return {
+    heading: 'NMN and NR overlap',
+    body:
+      `Your body uses both NMN and NR to make NAD+, through the same pathway (${source}).${cost} ` +
+      `Our reviewed research includes no study of the two taken together, so we can't say whether taking both does more than taking one.`,
+  };
+}
+
+/**
  * CLAIMS_COMPLIANCE §4e. Rendered instead of recognizedSummary() when the stack holds a
  * compound the evidence review has not reached, because that sentence ends "and matched each
  * to an evidence tier" — which stops being true the moment one of them has no tier. The old

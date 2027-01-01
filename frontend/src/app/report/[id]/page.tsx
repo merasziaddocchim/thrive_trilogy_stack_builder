@@ -16,6 +16,7 @@ import { RelatedReading } from '@/components/report/RelatedReading';
 import { SafetyFlag } from '@/components/report/SafetyFlag';
 import { ClinicianNote } from '@/components/report/ClinicianNote';
 import { EmailCopy } from '@/components/report/EmailCopy';
+import { PathwayOverlaps } from '@/components/report/PathwayOverlap';
 import { Disclaimer } from '@/components/compliance/Disclaimer';
 import { Button, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
@@ -83,7 +84,8 @@ export default function ReportPage() {
     report.stop.length === 0 &&
     report.adjust.length === 0 &&
     report.keep.length === 0 &&
-    (report.not_yet_reviewed?.compounds.length ?? 0) === 0;
+    (report.not_yet_reviewed?.compounds.length ?? 0) === 0 &&
+    (report.pathway_overlaps?.length ?? 0) === 0;
 
   // "Last reviewed" reflects the ACTUAL evidence review date carried by this report's compounds
   // (the DB `last_reviewed_date` set by the batch-1 sign-off, PR #12) — the max across all rows,
@@ -157,6 +159,7 @@ export default function ReportPage() {
               notScored={report.not_scored_note}
             />
           </div>
+          <PathwayOverlaps overlaps={report.pathway_overlaps} />
           {/* With nothing scored, all three sections would be empty and their empty-state lines
               would be findings nobody made: "Nothing in your stack looks like wasted spend" is
               not something we can say about compounds we never assessed. */}
