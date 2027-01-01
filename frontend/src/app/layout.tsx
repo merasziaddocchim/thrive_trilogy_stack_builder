@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fraunces, Nunito } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
@@ -7,19 +7,24 @@ import { OrganizationSchema } from '@/components/seo/StructuredData';
 import { Analytics } from '@vercel/analytics/next';
 
 // Typography (BRAND_GUIDELINES §4): bold high-contrast editorial serif for display +
-// a warm rounded sans (distinctly rounder than Inter) for body/UI. Self-hosted via
-// next/font — no external font request at runtime, keeps marketing pages fast (TECH §7).
-const display = Fraunces({
-  subsets: ['latin'],
-  weight: ['400', '600', '700', '900'],
-  style: ['normal', 'italic'],
+// a warm rounded sans (distinctly rounder than Inter) for body/UI. No external font request at
+// runtime, keeps marketing pages fast (TECH §7).
+//
+// The files live in ./fonts, NOT next/font/google. That loader downloads them from Google on
+// every build, and on 2027-01-01 a build failed because Google's answer was not in the form this
+// Next.js version expects. These are the same files it was downloading (latin subset, variable
+// weight), with their licences beside them. No italic: nothing on the site uses one.
+const display = localFont({
+  src: './fonts/fraunces-latin.woff2',
+  weight: '400 900',
   variable: '--font-display',
   display: 'swap',
+  adjustFontFallback: 'Times New Roman',
 });
 
-const sans = Nunito({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
+const sans = localFont({
+  src: './fonts/nunito-latin.woff2',
+  weight: '400 800',
   variable: '--font-sans',
   display: 'swap',
 });
