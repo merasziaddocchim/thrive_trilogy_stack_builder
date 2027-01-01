@@ -584,13 +584,21 @@ Parameterized, pre-approved sentence structures. Copy and code should draw from 
 - The redundancy flag above may not be used for this pair. They do not contain the same ingredient.
 - The last sentence becomes false the day a study of both is added. A test fails when that happens, and new wording then needs founder approval. Any other pair needs its own approved wording too.
 
-**Creatine, the condition of its trials (PENDING founder approval, not visible to anyone yet):**
+**Creatine (founder-approved 2027-01-01; not visible to anyone until the evidence is signed off):**
+
+The condition of its trials, shown on every creatine result (Preview, report and email), in the open and never behind a tap:
 > "Most of these trials paired creatine with resistance training. Without exercise, one pooled analysis found no gain in lean mass."
 
-- The founder approved this on 2027-01-01 with "These trials". Reading Kazeminasab 2025 in full then showed that 23 of its 69 trials had no exercise, so that wording was false. "Most of these trials" is the proposed correction.
-- It is shown on every creatine result (Preview, report and email), in the open and never behind a tap. It changes no score, waste figure or section.
-- It says lean mass and nothing wider. In the same paper, squat strength and peak power rose without training.
-- Two creatine rationales are also pending; they are in `backend/src/db/creatine-evidence.ts`. None of this can reach a user before that file is signed off.
+Tier rationale, training and recovery:
+> "Three meta-analyses of randomised trials found greater gains with creatine in most strength measures and in lean mass. These are performance and body-composition measures, so the evidence is rated moderate. The range leaves out short loading phases of about 20 g/day."
+
+Tier rationale, healthy aging:
+> "Findings are mixed. Meta-analyses of randomised trials in older adults found small gains in strength and lean mass with creatine, while a 2-year trial in 237 postmenopausal women found no gain in strength or bone density. These are performance and body-composition measures, so the evidence is rated moderate."
+
+- "Most of" may not be dropped: 23 of the 69 trials in Kazeminasab 2025 had no exercise.
+- The training sentence says lean mass and nothing wider. In the same paper, squat strength and peak power rose without training. It changes no score, waste figure or section.
+- The studied range is 3–10 g a day. The top comes from a 2-year trial that averaged about 10.3 g a day (Chilibeck 2023).
+- The lock is in `backend/src/db/creatine-evidence.ts`. A test checks that the app's wording matches this section.
 
 **Interaction flag (informational, not a warning of harm unless severity = avoid):**
 > "{compound_a} and {compound_b} act on related pathways ({mechanism_note}, {source_short_name}). Consider discussing this combination with a physician."
@@ -654,7 +662,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | §5b item 4: the misuse count now covers all requests, not only report emails. Privacy Policy sentence updated to match, **approved by the founder the same day** | Security update, 2027-01-01 |
 | 2027-01-01 | §6: "NMN Stack" and "NMN vs NR" reclassified from educational to roundup, so they appear only in the Start section with the roundup disclosure | Founder decision, 2027-01-01. Both recommend specific products |
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
-| 2027-01-01 | §9: creatine training sentence added as **pending**, with the reason the approved version needed a correction | Creatine review, 2027-01-01. Kazeminasab 2025 |
+| 2027-01-01 | §9 gains the creatine training sentence and two tier rationales. The first approved version of the sentence said "These trials"; corrected to "Most of these trials" the same day, before anyone saw it | Founder approval, 2027-01-01. Kazeminasab 2025 |
 | 2027-01-01 | §9 gains the NMN + NR pathway-overlap finding, with its limits | Founder approval, 2027-01-01. Evidence: the reviewed `redundant_pathway` record (Covarrubias 2021) |
 
 *Re-verify §8 (state AI law) at minimum quarterly. Re-verify §3 and §6 (FTC guidance) upon any FTC guidance update or enforcement action involving a comparable health-app/comparison-site business model.*

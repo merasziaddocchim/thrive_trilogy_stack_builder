@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   assertCreatineSignedOff,
@@ -80,6 +81,13 @@ test('the rationales name no other tier, and say "mixed" where the findings are 
   }
 });
 
+test('the three approved texts are word for word the ones in CLAIMS_COMPLIANCE §9', () => {
+  const rules = readFileSync(new URL('../../../Docs/CLAIMS_COMPLIANCE.md', import.meta.url), 'utf8');
+  for (const text of [creatineTrainingNote(), ...CREATINE_SCORING_PARAMETERS.map((p) => p.evidenceTierRationale!)]) {
+    assert.ok(rules.includes(`"${text}"`), `not in §9: ${text}`);
+  }
+});
+
 // ---- what a user would see, through the real report builder ----------------------------------
 const provider: EvidenceProvider = {
   async resolve(ids, goalTag) {
@@ -109,7 +117,8 @@ const run = (goalTag: string, ...stackItems: ReturnType<typeof item>[]) => assem
 
 test('the training sentence is on every creatine result: Preview, report and email', async () => {
   const note = creatineTrainingNote();
-  for (const [dose, section] of [[5000, 'keep'], [1000, 'adjust'], [20000, 'adjust']] as const) {
+  // 3-10 g is the approved range. 10 g must read as inside it: a listed 2-year trial averaged that.
+  for (const [dose, section] of [[3000, 'keep'], [10000, 'keep'], [2000, 'adjust'], [20000, 'adjust']] as const) {
     const { preview, report } = await run('training_and_recovery', item(creatine, dose));
     assert.equal(report[section].length, 1, `${dose} mg should be in ${section}`);
     assert.equal(report[section][0].study_context_note, note);

@@ -140,10 +140,8 @@ export function nmnNrOverlapNote(params: { source: string; monthlyCost: number |
 /**
  * The condition the creatine trials were run under (§9). Shown on every creatine result.
  *
- * PENDING FOUNDER APPROVAL. He approved "These trials paired creatine with resistance training" on
- * 2027-01-01. Reading Kazeminasab 2025 in full then showed that 23 of its 69 trials had no exercise,
- * so "These trials" is false and "Most of these trials" is proposed. No user can see it before he
- * decides: creatine has no evidence in the database until db/creatine-evidence.ts is signed off.
+ * Founder-approved copy (2027-01-01), inserted verbatim. Do not reword. "Most of" matters: 23 of the
+ * 69 trials in Kazeminasab 2025 had no exercise, so "These trials" on its own would be false.
  *
  * The second sentence is Delpino 2022, which is why that paper is a listed source of both results.
  * It says lean mass and nothing wider: in Kazeminasab 2025, squat and peak power rose without training.

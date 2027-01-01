@@ -8,8 +8,8 @@
 //   - corrections/2027-01-01-add-creatine.ts refuses to run,
 //   - creatine therefore stays "Not yet reviewed" (§4e) everywhere.
 //
-// TO SIGN OFF: the founder checks the six papers and approves the wording listed in
-// CLAIMS_COMPLIANCE §9. Then set CREATINE_SIGN_OFF to that date, and nothing else, and run
+// TO SIGN OFF: the founder checks the six papers. The wording and range are already approved
+// (CLAIMS_COMPLIANCE §9, 2027-01-01). Then set CREATINE_SIGN_OFF to that date, and nothing else, and run
 // `npm run db:add-creatine` against the live database.
 //
 // Figures come from PubMed abstracts plus the parts of each paper named in its reviewNotes. A
@@ -18,7 +18,7 @@
 import type { sources, doseRecords, scoringParameters } from './schema.js';
 import { BATCH2_COMPOUND_IDS } from './seed-data.js';
 
-/** The day the founder finished checking the papers and the wording. Null = not signed off. */
+/** The day the founder finished checking the papers. Null = not signed off. */
 export const CREATINE_SIGN_OFF: Date | null = null;
 
 export class NotSignedOffError extends Error {}
@@ -137,7 +137,7 @@ export const CREATINE_SOURCES: (typeof sources.$inferInsert)[] = [
     publicationDate: new Date('2023-05-05'),
     ...review,
     reviewNotes:
-      'Dosed by body weight: 0.14 g/kg/day, about 10.3 g at the creatine group mean of 73.3 kg. That average is above the top of the proposed 3-8 g range.',
+      'Dosed by body weight: 0.14 g/kg/day, about 10.3 g at the creatine group mean of 73.3 kg. The top of the range, 10 g, comes from this trial.',
   },
 ];
 
@@ -195,13 +195,15 @@ export const CREATINE_DOSE_RECORDS: (typeof doseRecords.$inferInsert)[] = [
 ];
 
 // ---- SCORING PARAMETERS ----------------------------------------------------
-// Range and tier approved by the founder 2027-01-01. The rationales are PROPOSED: they render to
-// users, so §11.3 needs his approval before sign-off.
+// Range, tier and both rationales approved by the founder 2027-01-01 (§9). Do not reword.
+//
+// The top was first set at 8 g, then corrected to 10 g the same day: Chilibeck 2023 averaged about
+// 10.3 g a day for two years, so "above the range used in human research" was not true at 10 g.
 const parameter = (n: number) => `e0000000-0000-4000-8000-0000000009${String(n).padStart(2, '0')}`;
 const shared = {
   compoundId: creatine,
   recommendedRangeLowMg: 3000,
-  recommendedRangeHighMg: 8000,
+  recommendedRangeHighMg: 10000,
   evidenceTier: 'B_moderate' as const,
   bioavailabilityAdjustmentFactor: 1.0,
   lastReviewedDate: CREATINE_SIGN_OFF,
