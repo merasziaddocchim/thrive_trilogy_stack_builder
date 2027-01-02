@@ -28,7 +28,7 @@ export function SafetyStep({
     <StepShell
       step="Safety"
       title="One last question before your Preview"
-      subtext="Do you take a medication, or have a condition that could affect supplement safety? We don't ask which one — this only helps us flag when a clinician conversation may be worth having."
+      subtext="Are you pregnant or breastfeeding, do you take a medication, or do you have a condition that could affect supplement safety? We don't ask which one — this only helps us flag when a clinician conversation may be worth having."
       onBack={onBack}
       onContinue={onContinue}
       continueDisabled={!state.safety}

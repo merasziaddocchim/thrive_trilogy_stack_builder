@@ -189,7 +189,7 @@ test('"yes" to the medication question puts a physician note on the report', asy
   const { report } = await run([item('nmn', 700, 40)], { safetyAnswer: 'yes' });
   assert.ok(report.clinician_note);
   assert.match(report.clinician_note.heading, /physician/);
-  assert.match(report.clinician_note.body, /does not check your stack against medications/);
+  assert.match(report.clinician_note.body, /does not fully check your stack against any of these/);
   assert.equal(report.safety_flag, false, 'it is not the interaction flag, and must not raise it');
   assert.equal(report.composite_score, 100, 'and it must not move the score');
 });

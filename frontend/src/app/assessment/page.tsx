@@ -18,7 +18,6 @@ import { wakeBackend } from '@/lib/api';
 import { CaptureStep } from '@/components/assessment/CaptureStep';
 import { ConfirmStep } from '@/components/assessment/ConfirmStep';
 import { PriorityStep } from '@/components/assessment/PriorityStep';
-import { RoutineStep } from '@/components/assessment/RoutineStep';
 import { SpendStep } from '@/components/assessment/SpendStep';
 import { SafetyStep } from '@/components/assessment/SafetyStep';
 import { AnalysisStep } from '@/components/assessment/AnalysisStep';
@@ -84,8 +83,6 @@ export default function AssessmentPage() {
       return <ConfirmStep state={state} patch={patch} onBack={back} onContinue={next} />;
     case 'priority':
       return <PriorityStep state={state} patch={patch} onBack={back} onContinue={next} />;
-    case 'routine':
-      return <RoutineStep state={state} patch={patch} onBack={back} onContinue={next} />;
     case 'spend':
       return <SpendStep state={state} patch={patch} onBack={back} onContinue={next} />;
     case 'safety':

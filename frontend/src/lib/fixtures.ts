@@ -326,15 +326,6 @@ export const FIXTURE_REPORT: ReportResponse = {
         ],
       },
     ],
-    tier2: [
-      { brand: 'Renue by Science', product: 'CaAKG (Liposomal)', href: `${BLOG}/go/renue-CaAKG`, category: 'CaAKG' },
-      { brand: 'Renue by Science', product: 'Quercetin (Liposomal)', href: `${BLOG}/go/renue-Quercetin`, category: 'Quercetin' },
-      { brand: 'partiQlar', product: 'Pure Spermidine, 60 Capsules', href: `${BLOG}/go/partiQlar_Spermidine`, category: 'Spermidine' },
-      { brand: 'Calocurb', product: 'Calocurb GLP-1 Activator', href: `${BLOG}/go/calocurb`, category: 'GLP-1 (not a reviewed compound)' },
-      { brand: 'Jinfiniti', product: 'Ultimate Longevity Panel (CLIA-certified testing)', href: `${BLOG}/go/jinfiniti-ultimate`, category: 'Diagnostic testing, not a supplement' },
-      { brand: 'Jinfiniti', product: 'NAD Dosing Protocol ($396 offer)', href: `${BLOG}/go/jinfiniti-dosing-prot`, category: 'Diagnostic testing, not a supplement' },
-      { brand: 'Jinfiniti', product: 'NAD Membership Program (15% recurring)', href: `${BLOG}/go/jinfiniti-nad-memebrship`, category: 'Membership/discount program' },
-    ],
     tier3: [
       // §4e: the Starter Pack contains Quercetin, which is recognized and unreviewed, so the
       // disclosure renders. The Morning Bundle's third item is a proprietary blend rather than

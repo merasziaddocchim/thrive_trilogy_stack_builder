@@ -22,11 +22,6 @@ export interface CatalogProduct {
   href: string;
 }
 
-export interface CatalogTier2Item extends CatalogProduct {
-  /** Compound or category label — NOT an evidence tier (these are not evidence-scored). */
-  category: string;
-}
-
 export interface CatalogBundle extends CatalogProduct {
   /** Human-readable list of what the bundle contains (for the user to judge relevance). */
   containsDisplay: string;
@@ -82,19 +77,6 @@ export const TIER1_PRODUCTS: Record<string, CatalogProduct[]> = {
     { brand: 'partiQlar', product: 'Pure Resveratrol, 60 Capsules', href: blogUrl('/go/partiQlar_Resveratrol') },
   ],
 };
-
-// ---- TIER 2 — "Also available"; NO evidence-tier data, not evidence-scored ----------------
-export const TIER2_ITEMS: CatalogTier2Item[] = [
-  { brand: 'Renue by Science', product: 'CaAKG (Liposomal)', href: blogUrl('/go/renue-CaAKG'), category: 'CaAKG' },
-  { brand: 'Renue by Science', product: 'Quercetin (Liposomal)', href: blogUrl('/go/renue-Quercetin'), category: 'Quercetin' },
-  { brand: 'partiQlar', product: 'Pure Spermidine, 60 Capsules', href: blogUrl('/go/partiQlar_Spermidine'), category: 'Spermidine' },
-  { brand: 'Calocurb', product: 'Calocurb GLP-1 Activator', href: blogUrl('/go/calocurb'), category: 'GLP-1 (not a reviewed compound)' },
-  { brand: 'Jinfiniti', product: 'Ultimate Longevity Panel (CLIA-certified testing)', href: blogUrl('/go/jinfiniti-ultimate'), category: 'Diagnostic testing, not a supplement' },
-  { brand: 'Jinfiniti', product: 'NAD Dosing Protocol ($396 offer)', href: blogUrl('/go/jinfiniti-dosing-prot'), category: 'Diagnostic testing, not a supplement' },
-  // NOTE: /go/jinfiniti-nad-memebrship is spelled exactly as given in the source file (task §5:
-  // do not modify links). The misspelling is in the founder's cloaked redirect, not a typo here.
-  { brand: 'Jinfiniti', product: 'NAD Membership Program (15% recurring)', href: blogUrl('/go/jinfiniti-nad-memebrship'), category: 'Membership/discount program' },
-];
 
 // ---- TIER 3 — bundles; shown only when the stack overlaps their contents ------------------
 // Only the two ITEMIZED bundles are included. The two UNITEMIZED bundles — Longevity Essentials

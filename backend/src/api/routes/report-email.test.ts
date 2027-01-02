@@ -65,7 +65,7 @@ test('the email carries the findings, the disclaimer and the full tier disclosur
 
 test('the only link is the report itself: no products, bundles or articles', async () => {
   const report = await reportFor();
-  assert.ok(report.start_section.tier3.length > 0 && report.article_links.related_reading.length > 0, 'there IS something to leave out');
+  assert.ok(report.start_section.tier1.length > 0 && report.article_links.related_reading.length > 0, 'there IS something to leave out');
   const { text, html } = renderReportEmail(report, URL_);
   assert.deepEqual([...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]), [URL_]);
   assert.deepEqual(text.match(/https?:\/\/\S+/g), [URL_]);

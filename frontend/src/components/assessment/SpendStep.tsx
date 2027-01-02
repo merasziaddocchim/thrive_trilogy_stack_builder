@@ -1,10 +1,10 @@
 'use client';
-// Screen 7 — Spend. Approximate monthly spend (range acceptable) + one audit-focus choice
-// (prompt §9). Capturing spend here is what flips the Preview from State B → State A (§5),
+// Spend. Approximate monthly spend, a range is enough. Optional, like a price on an item.
+// Capturing spend here is what flips the Preview from State B → State A (§5),
 // so the copy frames it as the unlock, not a demand.
 import { useState } from 'react';
 import { StepShell } from './StepShell';
-import { ChoiceButton } from './Choice';
+import { ChoiceButton, SkipLink } from './Choice';
 import type { AuditState } from './audit-state';
 
 // Range buckets keep this a tap, not a typed number (prompt §8).
@@ -15,8 +15,6 @@ const SPEND_BANDS: Array<{ label: string; low: number; high: number }> = [
   { label: '$120–$250 / month', low: 120, high: 250 },
   { label: '$250+ / Unlimited', low: 250, high: 400 },
 ];
-
-const FOCUS = ['Reduce waste', 'Simplify my stack', 'Strengthen evidence', 'Understand dosage'];
 
 export function SpendStep({
   state,
@@ -40,7 +38,7 @@ export function SpendStep({
       subtext="An approximate range is fine. This is what unlocks your Spend Efficiency Index and Estimated Annual Waste."
       onBack={onBack}
       onContinue={onContinue}
-      continueDisabled={!state.auditFocus}
+      continueDisabled={!state.spend}
     >
       <div className="space-y-2.5">
         {SPEND_BANDS.map((b) => (
@@ -56,15 +54,12 @@ export function SpendStep({
           </ChoiceButton>
         ))}
       </div>
-
-      <p className="mt-8 mb-3 font-700 text-headline">What matters most right now?</p>
-      <div className="space-y-2.5">
-        {FOCUS.map((f) => (
-          <ChoiceButton key={f} selected={state.auditFocus === f} onClick={() => patch({ auditFocus: f })}>
-            {f}
-          </ChoiceButton>
-        ))}
-      </div>
+      <SkipLink
+        onClick={() => {
+          patch({ spend: null });
+          onContinue();
+        }}
+      />
     </StepShell>
   );
 }

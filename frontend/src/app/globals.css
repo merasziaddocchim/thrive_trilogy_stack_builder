@@ -27,7 +27,7 @@
   /* --- Text ---------------------------------------------------------------- */
   --headline: oklch(0.235 0.035 264);         /* near-black dark navy, cool */
   --body: oklch(0.474 0.035 259);             /* muted slate-blue-gray */
-  --muted: oklch(0.606 0.028 258);            /* labels, secondary meta */
+  --muted: oklch(0.52 0.028 258);             /* labels, secondary meta. 4.5:1 or more on every surface here */
 
   /* --- Stop / Keep / Start wayfinding (structural only — prompt §7) --------
      Colored left-accents permitted ONLY for these three report sections. */
@@ -35,7 +35,7 @@
   --stop-soft: oklch(0.955 0.03 22);
   --keep: oklch(0.5 0.13 155);                /* green */
   --keep-soft: oklch(0.955 0.04 155);
-  --start: oklch(0.553 0.208 263);            /* royal blue */
+  --start: oklch(0.52 0.208 263);             /* royal blue, 4.5:1 on its own soft fill */
   --start-soft: oklch(0.955 0.028 263);
   /* Adjust — same amber as tier C, under its OWN semantic name. A section colour must not be
      an alias of an Evidence Tier token: they change for different reasons, and an Adjust row

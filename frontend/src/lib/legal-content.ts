@@ -69,7 +69,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'The firewall between your score and our links',
         paragraphs: [
-          'Your Spend Efficiency Index and every Evidence Tier are calculated independently of any affiliate relationship. Products we link to may earn us a commission. This never affects your score, your evidence ratings, or whether a compound is listed under Stop, Adjust, or Keep. Our scoring system cannot see commission data by design. The Start section is different: it shows products only for compounds where we have a link to offer, and those links can earn us a commission.',
+          'Your Spend Efficiency Index and every Evidence Tier are calculated independently of any affiliate relationship. Products we link to may earn us a commission. This never affects your score, your evidence ratings, or whether a compound is listed under Stop, Adjust, or Keep. Our scoring system cannot see commission data by design. The Start section is different: it shows products only for compounds where we have a link to offer, and those links can earn us a commission. It leaves out any compound the report puts under Stop or marks as too high, and any with a safety note if you answered yes to the question about pregnancy, medication or conditions.',
         ],
       },
       {
@@ -82,7 +82,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'Who we link to',
         paragraphs: [
-          'We currently link to products from Renue by Science, NMNBio, Genuine Purity, partiQlar, Jinfiniti, Wonderfeel, and Calocurb, through affiliate networks. We choose which brands to list. Being listed does not mean a product is better than one we do not list.',
+          'We currently link to products from Renue by Science, NMNBio, Genuine Purity, partiQlar, and Wonderfeel, through affiliate networks. We choose which brands to list. Being listed does not mean a product is better than one we do not list.',
         ],
       },
       {
@@ -214,7 +214,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'The health-adjacent data you give us',
         paragraphs: [
-          'The stack and lifestyle information you enter is used to produce your report — not to build an advertising profile. The app never asks for the name of a medication or a diagnosis, so please do not type one into the supplement box.',
+          'The stack information and answers you enter is used to produce your report — not to build an advertising profile. The app never asks for the name of a medication or a diagnosis, so please do not type one into the supplement box.',
         ],
       },
     ],
@@ -245,7 +245,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'What data do you collect, and do you keep my supplement list?',
         paragraphs: [
-          'You enter the supplements you take, a goal, optional lifestyle context, an approximate spend range, and a yes/no answer about medication or conditions (never the specific medication or diagnosis). In-progress answers stay in your browser; once submitted, your intake is stored under a random, identity-free token, with no account or email attached. It cannot be opened after 48 hours, and is then deleted. You can ask us to email you a copy of your report, but you never have to. See our Privacy Policy for detail.',
+          'You enter the supplements you take, a goal, an approximate spend range, and one yes/no answer about pregnancy, medication or conditions (never which one). In-progress answers stay in your browser; once submitted, your intake is stored under a random, identity-free token, with no account or email attached. It cannot be opened after 48 hours, and is then deleted. You can ask us to email you a copy of your report, but you never have to. See our Privacy Policy for detail.',
         ],
       },
       {
@@ -302,9 +302,8 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
         bullets: [
           'A free-text description of the supplements and compounds you currently take — which may include product names, brands, doses, and prices.',
           'The optimization goal you select.',
-          'Optional lifestyle context: diet pattern, activity level, and sleep consistency.',
           'An approximate monthly supplement spend, given as a range.',
-          'A single yes / no / prefer-not-to-say answer about whether you take a medication or have a condition that could affect supplement safety. We do not ask for the name of any medication or any diagnosis. Please do not type one into the supplement box.',
+          'A single yes / no / prefer-not-to-say answer about whether you are pregnant or breastfeeding, take a medication, or have a condition that could affect supplement safety. It is one question for all of these, and we do not ask which one applies. We do not ask for the name of any medication or any diagnosis. Please do not type one into the supplement box.',
         ],
       },
       {
@@ -325,7 +324,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
         heading: 'Email',
         paragraphs: [
           'You never have to give an email address to see your report. Where the report page offers to email you a copy, and you ask for one, we use the address you type to send that email. We do not save it on our servers or link it to your stored assessment.',
-          'The email contains your findings, including the supplements you entered. If you told us you take a medication or have a condition, it also contains the note about that. Our email delivery provider, MailerSend, receives your address and the email in order to deliver it, and keeps delivery records under its own terms. We do not track whether you open the email or click its link.',
+          'The email contains your findings, including the supplements you entered. If you answered yes to the question about pregnancy, medication or conditions, it also contains the note about that. Our email delivery provider, MailerSend, receives your address and the email in order to deliver it, and keeps delivery records under its own terms. We do not track whether you open the email or click its link.',
           'If you also tick the box for updates, we add your address to our mailing list, which is run by MailerLite. We send MailerLite your address only, never anything about your supplements or your answers. You are added only after you confirm from the email MailerLite sends you. The box is never ticked for you, and every update includes an unsubscribe link.',
           'To prevent misuse, our server counts requests from each internet (IP) address: all requests per minute, and report emails per day. Those counts are held in memory only and cleared within a day. They are not saved, and they are not linked to your report.',
         ],

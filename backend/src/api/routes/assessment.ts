@@ -66,8 +66,8 @@ export const assessmentSchema = z.object({
         .optional(),
       // zod strips what is not listed here, WITHOUT an error. These two were missing until
       // 2026-12-31, so the answers to two of the audit's questions were collected, sent, and
-      // discarded. `routine` and `audit_focus` are still sent and still stripped: nothing in the
-      // report uses them.
+      // discarded. `routine` and `audit_focus` were never used, and the app stopped asking on
+      // 2027-01-02. An older open page may still send them; they are stripped.
       monthly_spend: z
         .object({ low: dollars, high: dollars.positive() })
         .refine((r) => r.low <= r.high, { message: 'monthly_spend.low must not exceed high' })

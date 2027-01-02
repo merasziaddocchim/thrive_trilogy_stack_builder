@@ -1,4 +1,4 @@
-// Shown when the user answered "yes" to the medication-or-condition question (CLAIMS_COMPLIANCE
+// Shown when the user answered "yes" to the pregnancy, medication or condition question (CLAIMS_COMPLIANCE
 // §11.4). The Safety screen promises it; until 2026-12-31 the answer never reached the report.
 //
 // Not SafetyFlag. That one reports a finding about two compounds in the stack, in the red used

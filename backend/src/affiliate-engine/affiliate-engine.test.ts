@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { buildStartSection, EXCLUDED_HREFS, type RecognizedForStart } from './index.js';
 import {
   TIER1_PRODUCTS,
-  TIER2_ITEMS,
   TIER3_BUNDLES,
 } from './catalog.js';
 import { SEED_COMPOUND_IDS } from '../db/seed-data.js';
@@ -15,11 +14,10 @@ function recognized(compoundId: string, evidenceTier: RecognizedForStart['eviden
   return { compoundId, canonicalName: `compound-${compoundId}`, evidenceTier };
 }
 
-/** Every href surfaced anywhere in a Start section (tier1 products + tier2 + tier3). */
+/** Every href surfaced anywhere in a Start section (tier1 products + tier3). */
 function allHrefs(section: ReturnType<typeof buildStartSection>): string[] {
   return [
     ...section.tier1.flatMap((g) => g.products.map((p) => p.href)),
-    ...section.tier2.map((i) => i.href),
     ...section.tier3.map((b) => b.href),
   ];
 }
@@ -66,29 +64,27 @@ test('Tier 1: products are listed with NO ranking — source order preserved, al
   );
 });
 
-// ---- TIER 2 -----------------------------------------------------------------
-test('Tier 2: "also available" is always present, carries category labels and no evidence tier', () => {
-  const empty = buildStartSection([]);
-  const withStack = buildStartSection([recognized(C.nmn)]);
-  assert.equal(empty.tier2.length, TIER2_ITEMS.length);
-  assert.deepEqual(empty.tier2, withStack.tier2); // not stack-dependent
-  for (const item of empty.tier2) {
-    assert.ok(item.category && item.category.length > 0);
-    assert.ok(!('evidence_tier' in item)); // never an evidence tier on Tier 2
+// ---- ONLY WHAT FITS ---------------------------------------------------------
+test('nothing is offered for compounds the person does not take', () => {
+  // Until 2027-01-02 every report ended with seven paid links, one of them reading "15% recurring", even
+  // when nothing in the stack was scored.
+  assert.deepEqual(buildStartSection([]), { tier1: [], tier2: [], tier3: [] });
+  for (const id of Object.values(C)) {
+    const s = buildStartSection([recognized(id)]);
+    assert.deepEqual([...s.tier1.map((g) => g.compound_id), ...s.tier2], [id]);
   }
+  const everything = [...Object.values(TIER1_PRODUCTS).flat(), ...TIER3_BUNDLES];
+  for (const p of everything) assert.doesNotMatch(p.product, /recurring|commission|\$/i, p.product);
 });
 
 // ---- TIER 3 -----------------------------------------------------------------
-test('Tier 3: a bundle shows only when the stack contains one of its compounds', () => {
-  const withTmg = buildStartSection([recognized(C.tmg)]);
-  assert.equal(withTmg.tier3.length, 2); // Starter Pack + Morning both contain TMG
-  assert.ok(withTmg.tier3.every((b) => /NMN, TMG/.test(b.contains))); // contents noted in copy
-
-  const withResvOnly = buildStartSection([recognized(C.resveratrol)]);
-  assert.equal(withResvOnly.tier3.length, 0); // neither bundle contains resveratrol
-
-  const emptyStack = buildStartSection([]);
-  assert.equal(emptyStack.tier3.length, 0);
+test('Tier 3: a bundle shows only when the stack holds every reviewed compound in it', () => {
+  const both = buildStartSection([recognized(C.tmg), recognized(C.nmn)]);
+  assert.equal(both.tier3.length, 2);
+  assert.ok(both.tier3.every((b) => /NMN, TMG/.test(b.contains))); // contents noted in copy
+  for (const one of [[], [recognized(C.tmg)], [recognized(C.nmn)], [recognized(C.resveratrol)]]) {
+    assert.equal(buildStartSection(one).tier3.length, 0, 'one shared compound is not enough');
+  }
 });
 
 test('Tier 3: only the two ITEMIZED bundles exist in the catalog', () => {
@@ -141,7 +137,6 @@ test('the two unitemized bundles never appear in Tier 3 for any stack', () => {
 test('all catalog links use the /go/ redirect format exactly (none rewritten)', () => {
   const allCatalogHrefs = [
     ...Object.values(TIER1_PRODUCTS).flat().map((p) => p.href),
-    ...TIER2_ITEMS.map((i) => i.href),
     ...TIER3_BUNDLES.map((b) => b.href),
   ];
   for (const href of allCatalogHrefs) {
@@ -214,8 +209,6 @@ test('REGRESSION: every /go/ path from the founder file survives prefixing intac
   const all = allHrefs(section);
   assert.ok(all.includes(blogUrl('/go/PartiQlar_NMN')));
   assert.ok(all.includes(blogUrl('/go/partiQlar_Resveratrol')));
-  // The founder's own misspelling is preserved, not "corrected".
-  assert.ok(all.includes(blogUrl('/go/jinfiniti-nad-memebrship')));
   // Origin appears exactly once — no double-prefixing.
   for (const href of all) {
     assert.equal(href.split(BLOG_ORIGIN).length - 1, 1, `origin repeated in ${href}`);

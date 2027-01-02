@@ -51,12 +51,12 @@ export const TIER_META: Record<
 };
 
 // The audit journey steps. The neutral, non-clinical progress label is prompt §9's
-// required string: "Stack → Confirm → Priority → Routine → Spend → Safety → Preview".
+// required string: "Stack → Confirm → Priority → Spend → Safety → Preview". Routine was
+// removed on 2027-01-02: nothing used the answers.
 export const JOURNEY_STEPS = [
   'Stack',
   'Confirm',
   'Priority',
-  'Routine',
   'Spend',
   'Safety',
   'Preview',
@@ -110,7 +110,7 @@ export const REVIEWER = {
   name: 'Ziad Meras',
   credential: 'M.Sc. Organic Chemistry',
   lastReviewed: '2027-01-01',
-  legalLastReviewed: '2027-01-01',
+  legalLastReviewed: '2027-01-02',
 } as const;
 
 // Single source of truth for the plain-language description of AI's role, reused on the Report

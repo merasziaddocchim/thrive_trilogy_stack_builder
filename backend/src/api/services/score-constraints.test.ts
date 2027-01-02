@@ -186,15 +186,15 @@ test('§4f: an unreviewed-only stack has no score and therefore no interpretatio
 });
 
 test('§4e: the bundle disclosure is served on the bundle that needs it, and not on the other', async () => {
-  // NMN in the stack makes both NMNBio bundles visible; only the Starter Pack contains an
+  // NMN and TMG together make both NMNBio bundles visible; only the Starter Pack contains an
   // unreviewed compound.
   const { report } = await assembleAssessment(
-    { goalTag: 'healthy_aging', stackItems: [{ compoundId: 'c0000000-0000-4000-8000-000000000001', labelDoseMg: 300, deliveryFormat: 'standard_capsule', pricePaid: 30 }] },
-    providerOf({ 'c0000000-0000-4000-8000-000000000001': ev({ canonicalName: 'NMN' }) }),
+    { goalTag: 'healthy_aging', stackItems: [{ compoundId: 'c0000000-0000-4000-8000-000000000001', labelDoseMg: 300, deliveryFormat: 'standard_capsule', pricePaid: 30 }, { compoundId: 'c0000000-0000-4000-8000-000000000005', labelDoseMg: 300, deliveryFormat: 'standard_capsule', pricePaid: 30 }] },
+    providerOf({ 'c0000000-0000-4000-8000-000000000001': ev({ canonicalName: 'NMN' }), 'c0000000-0000-4000-8000-000000000005': ev({ canonicalName: 'TMG' }) }),
   );
   const starter = report.start_section.tier3.find((b) => b.product === 'Longevity Starter Pack');
   const morning = report.start_section.tier3.find((b) => b.product === 'Morning Bundle');
-  assert.ok(starter && morning, 'both bundles should be visible for an NMN stack');
+  assert.ok(starter && morning, 'both bundles should be visible for a stack of NMN and TMG');
   assert.equal(starter!.unreviewed_note, 'Not evidence-reviewed: Quercetin');
   assert.equal(morning!.unreviewed_note, null, 'a proprietary blend is not an unreviewed compound');
 });

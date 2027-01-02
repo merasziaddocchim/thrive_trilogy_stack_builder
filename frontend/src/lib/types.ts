@@ -78,9 +78,7 @@ export interface AssessmentPayload {
   user_profile: {
     /** A canonical goal tag (lib/goals.ts) or null — NEVER a display label. */
     priority_goal: GoalTag | null;
-    routine: { diet: string | null; activity: string | null; sleep: string | null };
     monthly_spend: { low: number; high: number } | null;
-    audit_focus: string | null;
     safety_flag: 'yes' | 'no' | 'prefer_not_to_say' | null;
   };
 }
@@ -116,7 +114,16 @@ export interface OverlapFlag {
 }
 
 // State A vs State B (prompt §5) is expressed by `sufficient_for_scoring`.
+/** §4i: published warnings, and doses above every study we hold. Wording comes from the backend. */
+export interface SafetyNotesData {
+  heading: string;
+  intro: string;
+  items: Array<{ compound_id: string; compound: string; text: string; source: { label: string; url: string | null } | null }>;
+}
+
 export interface PreviewResponse {
+  /** Absent from older backends. */
+  safety_notes?: SafetyNotesData | null;
   sufficient_for_scoring: boolean;
   /**
    * The one input whose absence keeps the score from showing, or null when it shows:
@@ -173,8 +180,6 @@ export interface DoseComparison {
   outcome_mismatch_note: string | null;
   /** §9: a condition of the trials the reader needs. Absent from older backends. */
   study_context_note?: string | null;
-  /** §4g: the total is above a published upper limit. Absent from older backends. */
-  limit_note?: { text: string; source: { label: string; url: string | null } } | null;
 }
 
 // ---- GET /assessment/{id}/report --------------------------------------------
@@ -190,8 +195,6 @@ export interface EvidenceMeta {
   outcome_mismatch_note: string | null;
   /** §9: a condition of the trials the reader needs. Absent from older backends. */
   study_context_note?: string | null;
-  /** §4g: the total is above a published upper limit. Absent from older backends. */
-  limit_note?: { text: string; source: { label: string; url: string | null } } | null;
 }
 
 // ---- Article cross-links (firewalled article-engine output) -----------------
@@ -288,10 +291,6 @@ export interface StartTier1Group {
   evidence_tier: EvidenceTier;
   products: StartProduct[];
 }
-// Tier 2: "Also available" — NOT evidence-scored, no tier badge.
-export interface StartTier2Item extends StartProduct {
-  category: string;
-}
 // Tier 3: a bundle relevant to the stack; not evidence-scored, contents noted for relevance.
 export interface StartBundle extends StartProduct {
   contains: string;
@@ -302,7 +301,6 @@ export interface StartBundle extends StartProduct {
 }
 export interface StartSectionData {
   tier1: StartTier1Group[];
-  tier2: StartTier2Item[];
   tier3: StartBundle[];
 }
 
@@ -313,7 +311,6 @@ export interface NoEffectEntry {
   finding: string;
   context: string;
   reference: { label: string; url: string | null };
-  limit_note: EvidenceMeta['limit_note'];
   monthly_cost: number | null;
   evidence_tier: EvidenceTier;
   tier_rationale: string;
@@ -323,6 +320,8 @@ export interface NoEffectEntry {
 }
 
 export interface ReportResponse {
+  /** Absent from older backends. */
+  safety_notes?: SafetyNotesData | null;
   /** Spend Efficiency Index, 0–100. NULL when nothing was scored — which is not a score of 0. */
   composite_score: number | null;
   /** What the backend is set up to send. Absent from a backend older than 2027-01-01. */

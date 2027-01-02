@@ -8,7 +8,6 @@ export type StepKey =
   | 'capture'
   | 'confirm'
   | 'priority'
-  | 'routine'
   | 'spend'
   | 'safety'
   | 'analysis'
@@ -18,7 +17,6 @@ export const STEP_ORDER: StepKey[] = [
   'capture',
   'confirm',
   'priority',
-  'routine',
   'spend',
   'safety',
   'analysis',
@@ -37,9 +35,7 @@ export interface AuditState {
    * for every user; `tag` is null for the options that name no outcome (see PRIORITY_OPTIONS).
    */
   priority: { label: string; tag: GoalTag | null } | null;
-  routine: { diet: string | null; activity: string | null; sleep: string | null };
   spend: { low: number; high: number } | null;
-  auditFocus: string | null;
   safety: 'yes' | 'no' | 'prefer_not_to_say' | null;
 }
 
@@ -49,9 +45,7 @@ export const INITIAL_STATE: AuditState = {
   extractedIsSample: false,
   reviewedExtraction: false,
   priority: null,
-  routine: { diet: null, activity: null, sleep: null },
   spend: null,
-  auditFocus: null,
   safety: null,
 };
 

@@ -1,5 +1,5 @@
 // Neutral, non-clinical progress indicator across the context screens (prompt §9):
-// "Stack → Confirm → Priority → Routine → Spend → Safety → Preview".
+// "Stack → Confirm → Priority → Spend → Safety → Preview".
 import { JOURNEY_STEPS, type JourneyStep } from '@/lib/constants';
 
 export function ProgressStepper({ current }: { current: JourneyStep }) {

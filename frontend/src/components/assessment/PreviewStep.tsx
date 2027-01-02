@@ -14,7 +14,8 @@ import { Button, Card, Eyebrow, FixtureTag } from '@/components/ui/primitives';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { TierBadge } from '@/components/ui/EvidenceTier';
 import { PathwayOverlaps } from '@/components/report/PathwayOverlap';
-import { DoseNotice, LimitNote } from '@/components/report/DoseNotice';
+import { SafetyNotes } from '@/components/report/SafetyNotes';
+import { DoseNotice } from '@/components/report/DoseNotice';
 import { IconLayers, IconAlert, IconArrowRight } from '@/components/ui/Icon';
 import {
   TERMS,
@@ -126,6 +127,8 @@ export function PreviewStep({
 
       {/* Banner ONLY when these numbers are fixtures, not a live scored result. */}
       {isSample && <SampleDataBanner className="mt-4" />}
+
+      <SafetyNotes notes={data.safety_notes} />
 
       {/* ---------- STATE A: sufficient — real-looking SEI + waste range ---------- */}
       {stateA && data.spend_efficiency_index !== null && data.estimated_annual_waste && (
@@ -255,7 +258,6 @@ export function PreviewStep({
                 {d.study_context_note && (
                   <p className="mt-1.5 text-sm text-body">{d.study_context_note}</p>
                 )}
-                <LimitNote note={d.limit_note} className="mt-1.5" />
               </li>
             ))}
           </ul>

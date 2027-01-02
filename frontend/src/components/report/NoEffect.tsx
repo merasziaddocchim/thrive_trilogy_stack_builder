@@ -5,7 +5,6 @@
 // study is shown with the finding. All wording comes from the backend.
 import type { ReportResponse } from '@/lib/types';
 import { TierBadge, TierDisclosure } from '@/components/ui/EvidenceTier';
-import { LimitNote } from './DoseNotice';
 import { SourceList } from './SourceList';
 
 export function NoEffect({ data }: { data: ReportResponse['no_effect'] }) {
@@ -38,7 +37,6 @@ export function NoEffect({ data }: { data: ReportResponse['no_effect'] }) {
                 </a>
               )}
             </p>
-            <LimitNote note={n.limit_note} className="mt-2" />
             <div className="mt-3 border-t border-border pt-3">
               <TierDisclosure
                 tier={n.evidence_tier}

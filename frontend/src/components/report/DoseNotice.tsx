@@ -17,23 +17,3 @@ export function DoseNotice({ notice }: { notice?: { heading: string; body: strin
     </div>
   );
 }
-
-/** Above a published upper limit. Sits with the finding, in the open, with its source. */
-export function LimitNote({ note, className = '' }: { note?: LimitNoteData | null; className?: string }) {
-  if (!note) return null;
-  return (
-    <p className={`text-sm text-body ${className}`}>
-      {note.text}{' '}
-      {note.source.url && (
-        <a href={note.source.url} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
-          {note.source.label}
-        </a>
-      )}
-    </p>
-  );
-}
-
-export interface LimitNoteData {
-  text: string;
-  source: { label: string; url: string | null };
-}

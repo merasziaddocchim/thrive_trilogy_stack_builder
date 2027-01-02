@@ -41,6 +41,8 @@ NOTE — resolved: source file also listed a second partiQlar NR entry ("partiQl
 | Genuine Purity | Liposomal Trans-Resveratrol | /go/gen-trans-reservatrol |
 | partiQlar | Pure Resveratrol, 60 Capsules | /go/partiQlar_Resveratrol |
 
+> **2027-01-02: not shown any more.** These seven were listed on every report, whatever the person took. They are kept here as a record.
+
 ## TIER 2 — No evidence-tier data yet (show in separate "Also available" section, NO evidence tier badge, clear visual/copy distinction from Tier 1)
 
 | Brand | Product | Link | Compound/Category |
