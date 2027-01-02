@@ -35,10 +35,11 @@ export interface ScoredCompoundInput {
   contributingSourceIds: string[];
 
   /**
-   * Key identifying a shared active ingredient across products (e.g. a NAD+ precursor
-   * pathway). Products with the same key are candidates for redundancy waste. Optional.
+   * A product whose whole price is waste, because the person's other products of the same compound
+   * already cover it. Decided before scoring (api/services/combine-products.ts). `labelDoseMg` is then
+   * the total of all of them, which is the dose that is too high.
    */
-  sharedIngredientKey?: string;
+  isExtra?: boolean;
 }
 
 /** An interaction between two compounds in the stack (from interaction_records). */

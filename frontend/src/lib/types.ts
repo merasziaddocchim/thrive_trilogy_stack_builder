@@ -46,6 +46,8 @@ export interface ExtractedItem {
   asksElemental?: boolean;
   /** The user's answer. Cleared whenever the dose or the compound changes. */
   doseBasis?: DoseBasis | null;
+  /** The user said yes to an uncertain match. Until then the item is not sent as that compound. */
+  matchConfirmed?: boolean;
   /** True when the user (not the extractor) created or edited this row. */
   userEdited?: boolean;
   /**
@@ -164,6 +166,8 @@ export interface DoseComparison {
   percent_delta: number; // signed; negative = below the range we compare with
   /** §4d: a reviewed study used this dose. Absent from older backends. */
   studied_doses_note?: string | null;
+  /** §4d: several products were added up. */
+  combined_note?: string | null;
   source_short_name: string;
   /** CLAIMS_COMPLIANCE §4c disclosure, or null when the outcome matched. */
   outcome_mismatch_note: string | null;

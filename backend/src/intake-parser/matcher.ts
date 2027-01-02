@@ -63,6 +63,10 @@ export const AMBIGUOUS_INPUTS: ReadonlySet<string> = new Set(['ala', 'akg', 'bet
  *   vitamin e      — with the D, B and K vitamins ruled out by their codes, the next nearest
  *                    label was "betaine", so it reached TMG.
  *
+ * The second block was found on 2027-01-02 by running common supplement names through the matcher:
+ * beta-alanine came back as TMG, and a visitor was told to stop the TMG they really take. Biotin came back
+ * as Fisetin, thiamine as L-theanine, lysine as Glycine.
+ *
  * When one of these is added to the registry, REMOVE it here in the same change: an exact label
  * match is checked first, so it would still resolve, but the entry would then be misleading.
  */
@@ -76,6 +80,11 @@ export const NOT_IN_REGISTRY: ReadonlySet<string> = new Set([
   'carnosine',
   'dhea',
   'vitamin e',
+  'beta alanine', 'l citrulline', 'citrulline', 'l tyrosine', 'l arginine', 'l glutamine', 'glutamine',
+  'carnitine', 'l lysine', 'lysine', 'leucine', 'eaa', 'cystine', 'cysteine', 'methionine',
+  'casein', 'biotin', 'thiamine', 'pantothenic acid', 'methylfolate', 'folinic acid',
+  'calcium citrate', 'strontium', 'zeaxanthin', 'grape seed extract', 'nicotine',
+  'dihydroberberine', 'nadh', 'nrh', 'theacrine', 'uridine',
 ]);
 
 export interface MatchResult {

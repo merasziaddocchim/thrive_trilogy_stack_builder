@@ -233,7 +233,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'How is the score calculated?',
         paragraphs: [
-          'The Spend Efficiency Index combines how close your doses are to studied ranges with the strength of the human evidence behind each compound. Weaker evidence caps the achievable score no matter how well something is dosed. The full method is on our methodology page.',
+          'The Spend Efficiency Index combines how close your doses are to the ranges we compare with and the strength of the human evidence behind each compound. Weaker evidence caps the achievable score no matter how well something is dosed. The full method is on our methodology page.',
         ],
       },
       {
@@ -273,7 +273,7 @@ export const LEGAL_CONTENT: Record<string, LegalDoc> = {
       {
         heading: 'Evidence Tiers',
         paragraphs: [
-          'Tiers are derived mechanically from the studies behind a compound, so they are auditable rather than a matter of opinion. Tier A reflects meta-analyses or multiple independent human RCTs. A tier is usually taken off when the studies measured a marker or performance, such as blood pressure or strength, instead of a health outcome. A high tier means a result is well supported, even when the result is that something had no effect. Tier D reflects in-vitro, animal-only, or a single small human study, for which no dose-adequacy verdict is made.',
+          'Tiers are derived mechanically from the studies behind a compound, so they are auditable rather than a matter of opinion. Tier A needs randomized human trials that were pooled together. A tier is usually taken off when the studies measured a marker or performance, such as blood pressure or strength, instead of a health outcome. A high tier means a result is well supported, even when the result is that something had no effect. Tier D means there are no controlled human trials, and no dose-adequacy verdict is made.',
         ],
       },
       {

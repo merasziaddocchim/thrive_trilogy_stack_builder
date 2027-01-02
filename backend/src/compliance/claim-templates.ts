@@ -60,6 +60,27 @@ export function studiedDosesNote(params: { lowMg: number; highMg: number }): str
 }
 
 /**
+ * Several products of one compound, judged as one dose (§4d). Null for a single product with a dose.
+ */
+export function combinedProductsNote(params: { counted: number; unread: number }): string | null {
+  const all = params.counted + params.unread;
+  if (all < 2) return null;
+  if (params.unread === 0) return `This adds up your ${all} products.`;
+  return `This counts ${params.counted} of your ${all} products. We couldn't read a daily dose for the rest.`;
+}
+
+/**
+ * A product under Stop because the others already cover it (§4d). True whichever is higher, our range or
+ * the studied doses: the total is above both.
+ */
+export function extraProductNote(params: { productMg: number; totalMg: number; restMg: number }): string {
+  return (
+    `Your products of this compound add up to ${params.totalMg} mg a day, which is above the range we compare with and above every amount tested in the studies we reviewed. ` +
+    `Without this ${params.productMg} mg product, the rest still add up to ${params.restMg} mg.`
+  );
+}
+
+/**
  * Outcome-mismatch disclosure (CLAIMS_COMPLIANCE §4b). Rendered on every surface that shows a
  * finding scored against an outcome other than the one the user chose.
  *

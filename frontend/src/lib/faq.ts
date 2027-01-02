@@ -21,7 +21,7 @@ export const HOMEPAGE_FAQ: readonly FaqItem[] = [
   },
   {
     q: 'How is my Spend Efficiency Index calculated?',
-    a: "By deterministic scoring software, not an AI model. Your dosing is compared against evidence-tier ceilings, ranging A through D. Weaker evidence caps your score regardless of how well you're dosed, so you can't score well on a compound that isn't well-supported.",
+    a: "By deterministic scoring software, not an AI model. Your dose is compared with the range we set for each compound, and its evidence tier, A through D, sets a ceiling. Weaker evidence caps your score regardless of how well you're dosed, so you can't score well on a compound that isn't well-supported.",
   },
   {
     q: 'Do you sell or share my data?',
@@ -33,6 +33,6 @@ export const HOMEPAGE_FAQ: readonly FaqItem[] = [
   },
   {
     q: 'How do you evidence-tier compounds?',
-    a: 'Every compound in our database is checked by a credentialed reviewer against the original published research, not just AI-summarized. Evidence tiers, A through D, reflect the real strength of that research.',
+    a: 'Every compound we score is checked by a credentialed reviewer against the original published research, not just AI-summarized. Evidence tiers, A through D, reflect the real strength of that research. Compounds we recognize but have not reviewed get no tier and no score.',
   },
 ] as const;

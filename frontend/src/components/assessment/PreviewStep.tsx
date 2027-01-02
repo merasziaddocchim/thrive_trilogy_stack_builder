@@ -251,6 +251,7 @@ export function PreviewStep({
                 {d.studied_doses_note && (
                   <p className="mt-1.5 text-sm text-body">{d.studied_doses_note}</p>
                 )}
+                {d.combined_note && <p className="mt-1.5 text-sm text-body">{d.combined_note}</p>}
                 {d.study_context_note && (
                   <p className="mt-1.5 text-sm text-body">{d.study_context_note}</p>
                 )}

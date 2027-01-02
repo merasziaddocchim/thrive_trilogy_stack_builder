@@ -31,12 +31,13 @@ import {
   doseComparison,
   withinRangeNote,
   studiedDosesNote,
+  extraProductNote,
   noStudiedRangeNote,
   redundancyFlag,
   recognizedSummary,
   type TierLetter,
 } from '../../compliance/claim-templates.js';
-import { routeFinding, type FindingSection } from '../../compliance/finding-routing.js';
+import { routeFinding } from '../../compliance/finding-routing.js';
 import { studyContextNote } from '../../compliance/study-context.js';
 import type { SourceLink } from '../../compliance/source-links.js';
 import type { LimitNote } from '../../compliance/supplement-limits.js';
@@ -84,7 +85,10 @@ export interface CompoundContext {
    * beside a product as though they had told us.
    */
   statedPrice: number | null;
-  isRedundant: boolean;
+  /** §4d: a product the others already cover. Null for the row that is judged on its dose. */
+  extra: { productMg: number; totalMg: number; restMg: number } | null;
+  /** Says that several products were added up, or that one could not be. Null for a single product. */
+  combinedNote: string | null;
   tierRationale: string;
   lastReviewed: string; // ISO date
   reviewerName: string;
@@ -202,6 +206,8 @@ export interface PreviewResponse {
     studied_range: { low: number; high: number; unit: string };
     /** §4d: the dose is outside our range, but a reviewed study used it. Null otherwise. */
     studied_doses_note: string | null;
+    /** §4d: several products were added up. Null for a single product. */
+    combined_note: string | null;
     percent_delta: number;
     source_short_name: string;
     /** §4b: the dose range is the other of the two things the disclosure covers. */
@@ -243,7 +249,7 @@ function isTierAB(t: TierLetter): boolean {
  * and is excluded from the score it would otherwise be describing.
  */
 function scoreConstraints(contexts: CompoundContext[]): ScoreConstraints {
-  const ranges = contexts.map((c) => c.sub.withinStudiedRange);
+  const ranges = contexts.map((c) => (c.extra ? false : c.sub.withinStudiedRange));
   return {
     doses: ranges.includes(false) ? 'some_outside' : ranges.includes(null) ? 'unknown' : 'all_inside',
     evidenceCaps: contexts.some((c) => c.sub.evidenceCeiling < MAX_EVIDENCE_CEILING),
@@ -283,7 +289,8 @@ export function buildPreview(
           studied_range: { low: c.input.rangeLowMg as number, high: c.input.rangeHighMg as number, unit: 'mg' },
           percent_delta: c.percentDelta,
           source_short_name: c.sourceShortName,
-          studied_doses_note: c.isRedundant ? null : dosesNote(c),
+          studied_doses_note: dosesNote(c),
+          combined_note: c.combinedNote,
           outcome_mismatch_note: c.outcomeMismatchNote,
           study_context_note: studyContextNote(c.input.compoundId),
           limit_note: c.limitNote,
@@ -505,20 +512,20 @@ function noEffectEntry(n: NoEffectItem): NoEffectEntry {
  * No branch here instructs a dose. Every sentence states the user's dose, the range we compare with,
  * and the distance between them, which is the §4d boundary between evidence and prescription.
  */
-function reasonFor(c: CompoundContext, section: FindingSection): string {
+function reasonFor(c: CompoundContext): string {
   const { canonicalName: compound, labelDoseMg: amount, rangeLowMg: rangeLow, rangeHighMg: rangeHigh } = c.input;
   if (rangeLow == null || rangeHigh == null) return noStudiedRangeNote(compound);
-  if (c.sub.withinStudiedRange) return withinRangeNote({ compound, amount, unit: 'mg', rangeLow, rangeHigh });
-  const comparison = doseComparison({ compound, amount, unit: 'mg', percent: c.percentDelta, rangeLow, rangeHigh });
-  // Only in Adjust: a duplicate in Stop IS counted as waste, whatever its dose.
-  const note = section === 'adjust' ? dosesNote(c) : null;
-  return note ? `${comparison} ${note}` : comparison;
+  if (c.extra) return extraProductNote(c.extra);
+  const comparison = c.sub.withinStudiedRange
+    ? withinRangeNote({ compound, amount, unit: 'mg', rangeLow, rangeHigh })
+    : doseComparison({ compound, amount, unit: 'mg', percent: c.percentDelta, rangeLow, rangeHigh });
+  return [comparison, dosesNote(c), c.combinedNote].filter(Boolean).join(' ');
 }
 
 /** Null unless the dose is outside our range and inside what reviewed studies gave people. */
 function dosesNote(c: CompoundContext): string | null {
   const { studiedLowMg: lowMg, studiedHighMg: highMg } = c.input;
-  if (c.sub.withinStudiedRange !== false || !c.sub.usedInStudies || lowMg == null || highMg == null) return null;
+  if (c.extra || c.sub.withinStudiedRange !== false || !c.sub.usedInStudies || lowMg == null || highMg == null) return null;
   return studiedDosesNote({ lowMg, highMg });
 }
 
@@ -560,7 +567,7 @@ export function buildReport(
     // anything about placement — it only builds the row for whichever section §4d names.
     const section = routeFinding({
       evidenceTier: c.input.evidenceTier,
-      isRedundant: c.isRedundant,
+      isRedundant: c.extra != null,
       directionOfEvidence: c.directionOfEvidence,
       withinStudiedRange: c.sub.withinStudiedRange,
     });
@@ -568,10 +575,10 @@ export function buildReport(
     if (section === 'stop') {
       // A redundant copy wastes its whole cost; anything else Stopped wastes the portion its
       // dosing shortfall accounts for. Unchanged from the previous implementation.
-      const wastedFraction = c.isRedundant ? 1 : c.sub.usedInStudies ? 0 : (100 - c.sub.dosingAccuracy) / 100;
+      const wastedFraction = c.extra ? 1 : c.sub.usedInStudies ? 0 : (100 - c.sub.dosingAccuracy) / 100;
       stop.push({
         compound: c.input.canonicalName,
-        reason: reasonFor(c, section),
+        reason: reasonFor(c),
         est_monthly_waste: c.statedPrice == null ? null : round2(c.statedPrice * wastedFraction),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),
@@ -579,7 +586,7 @@ export function buildReport(
     } else if (section === 'adjust') {
       adjust.push({
         compound: c.input.canonicalName,
-        reason: reasonFor(c, section),
+        reason: reasonFor(c),
         monthly_cost: c.statedPrice == null ? null : round2(c.statedPrice),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),
@@ -587,7 +594,7 @@ export function buildReport(
     } else {
       keep.push({
         compound: c.input.canonicalName,
-        note: reasonFor(c, section),
+        note: reasonFor(c),
         monthly_cost: c.statedPrice == null ? null : round2(c.statedPrice),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),

@@ -19,10 +19,10 @@ export const revalidate = 3600; // ISR — regenerate without a live backend dep
 const TIERS: EvidenceTier[] = ['A', 'B', 'C', 'D'];
 
 const TIER_DEF: Record<EvidenceTier, string> = {
-  A: '≥1 meta-analysis or ≥2 independent human RCTs, adequate combined sample, relevant population.',
-  B: 'A single human RCT, or multiple consistent cohort studies.',
-  C: 'Observational/cohort only, or animal studies with mechanistic plausibility.',
-  D: 'In-vitro or animal-only evidence, or a single small human study.',
+  A: 'Randomized human trials, pooled together, that measured a health outcome or an established clinical marker.',
+  B: 'Randomized human trials, one step short of Tier A. Usually they measured an indirect marker or physical performance.',
+  C: 'Human studies that have not been independently confirmed: one trial of an indirect marker or performance, trials that disagree, or studies without a control group.',
+  D: 'No controlled human trials: laboratory or animal work, reviews, or uncontrolled human studies of an indirect marker.',
 };
 
 export default function MethodologyPage() {
@@ -80,7 +80,8 @@ export default function MethodologyPage() {
         <h2 className="text-xl font-700 text-headline">Evidence Tiers (A / B / C / D)</h2>
         <p className="mt-3 text-body">
           Every compound-level finding shows its Evidence Tier. The tier is derived mechanically
-          from the underlying studies, so it is auditable rather than a judgment call.
+          from the underlying studies, so it is auditable rather than a judgment call. A tier
+        says how strong the evidence is, not whether the compound worked.
         </p>
         <ul className="mt-4 space-y-3">
           {TIERS.map((t) => (

@@ -30,27 +30,23 @@ export const TERMS = {
 // language limit so copy authors can't overclaim above a tier.
 export const TIER_META: Record<
   EvidenceTier,
-  { label: string; short: string; phrasingCeiling: string }
+  { label: string; short: string }
 > = {
   A: {
     label: 'Strong',
     short: 'A',
-    phrasingCeiling: 'Plain dose comparison permitted (meta-analysis or ≥2 human RCTs).',
   },
   B: {
     label: 'Moderate',
     short: 'B',
-    phrasingCeiling: 'Dose comparison permitted, singular source ("a clinical trial found…").',
   },
   C: {
     label: 'Limited',
     short: 'C',
-    phrasingCeiling: 'Comparison must be prefaced "preliminary research suggests…".',
   },
   D: {
     label: 'Preliminary',
     short: 'D',
-    phrasingCeiling: 'No dose-adequacy verdict permitted (non-human / single small study).',
   },
 };
 
@@ -113,7 +109,7 @@ export const LEGAL_EMAIL = 'legal@thrivetrilogy.com';
 export const REVIEWER = {
   name: 'Ziad Meras',
   credential: 'M.Sc. Organic Chemistry',
-  lastReviewed: '2026-07-20',
+  lastReviewed: '2027-01-01',
   legalLastReviewed: '2027-01-01',
 } as const;
 
@@ -178,6 +174,12 @@ export const DOSE_FIELD_LABEL = 'Dose per day';
 export const CONFIRM_DOSE_UNCLEAR =
   "We couldn't tell your daily dose from this. Use the pencil to enter it, or this item won't be scored.";
 
+/** An uncertain match is asked about, and left out of the score until it is answered. */
+export const matchQuestion = (typed: string, name: string) => `You typed “${typed}”. Is that ${name}?`;
+export const MATCH_YES = 'Yes, that’s it';
+export const MATCH_NO = 'No, it’s something else';
+export const MATCH_OPEN = 'We’re not sure what one or more items are. Answer the question to have them scored, or continue again to leave them out.';
+
 /** Badge for a match that genuinely is uncertain — the only case that keeps warning styling. */
 export const CONFIRM_UNCERTAIN_BADGE = 'Not sure about this match';
 
@@ -215,6 +217,21 @@ export const ELEMENTAL_OPEN =
 /** Confirm screen: a corrected name could not be looked up. Interface copy, not a claim. */
 export const CONFIRM_LOOKUP_FAILED =
   'We couldn\'t look up the name you changed. If you continue, that item is left out of your score.';
+
+/**
+ * Home page: example findings. They must be what the app would really say: a test builds each one from
+ * the backend's own sentences and evidence, and fails if they differ. The old ones showed NMN at a tier
+ * and range it does not have, and called a shared pathway "redundant spend", which §9 forbids.
+ */
+export const HOME_EXAMPLES = {
+  dose: 'Your current intake of Berberine is 450 mg — 50% below the range we compare with (900–1500 mg).',
+  doseNote: 'Pooled randomized trials in people.',
+  overlap: 'NMN and NR overlap. Together they cost you about $72 a month.',
+  overlapNote:
+    "Our reviewed research includes no study of the two taken together, so we can't say whether taking both does more than taking one.",
+  extra: 'Your current intake of Resveratrol is 250 mg, within the range we compare with (150–500 mg).',
+  extraNote: 'Trials in people disagree, so this compound can score at most 60 out of 100.',
+} as const;
 
 /** Report: the waste card when we do not know what the scored compounds cost. */
 export const WASTE_EXPLAINED =

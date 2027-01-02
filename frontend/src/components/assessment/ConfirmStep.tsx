@@ -14,6 +14,7 @@ import { matchName } from '@/lib/data';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { StepShell } from './StepShell';
 import { composeDose } from './dose';
+import { isOpenMatch } from './open-match';
 import { ElementalQuestion } from './ElementalQuestion';
 import { Button } from '@/components/ui/primitives';
 import { IconPencil, IconTrash, IconPlus, IconAlert, IconCheck } from '@/components/ui/Icon';
@@ -25,6 +26,10 @@ import {
   CONFIRM_NO_DOSE_BODY,
   CONFIRM_UNCERTAIN_BADGE,
   CONFIRM_DOSE_UNCLEAR,
+  MATCH_NO,
+  MATCH_OPEN,
+  MATCH_YES,
+  matchQuestion,
   DOSE_FIELD_LABEL,
   perDay,
   CONFIRM_LOOKUP_FAILED,
@@ -72,6 +77,7 @@ function applyMatch(item: ExtractedItem, found: ExtractedItem): ExtractedItem {
     compoundId: found.compoundId,
     confidence: found.confidence,
     needsMatch: false,
+    matchConfirmed: false,
     asksElemental: found.asksElemental,
     doseBasis: null,
     // A dose we asked about is still open after the name is corrected: only the name was looked up.
@@ -118,7 +124,7 @@ function ItemFlag({ item }: { item: ExtractedItem }) {
       </span>
     );
   }
-  if (item.confidence === 'low') {
+  if (isOpenMatch(item)) {
     return (
       <span className="inline-flex items-center gap-1 rounded-pill bg-tier-c-soft px-2 py-0.5 text-xs font-600 text-tier-c">
         <IconAlert className="h-3.5 w-3.5" /> {CONFIRM_UNCERTAIN_BADGE}
@@ -159,7 +165,7 @@ function ItemRow({
   const [unitDraft, setUnitDraft] = useState(item.dose?.unit ?? '');
   // The yellow border marks an uncertain MATCH only. A recognized compound waiting on a dose is
   // not a problem to flag — it is a field to fill.
-  const flagged = item.confidence !== 'high' && !item.needsMatch;
+  const flagged = isOpenMatch(item) || (item.confidence === 'unmatched' && !item.needsMatch);
   // The draft, or the stored amount when it came from somewhere else (a dose typed in the name).
   const amountText = amountDraft || (item.dose ? String(item.dose.amount) : '');
 
@@ -189,13 +195,13 @@ function ItemRow({
                   {unitInferredNote(item.rawText, item.dose.unit)}
                 </p>
               )}
-              {item.doseState === 'missing' && item.confidence === 'high' && (
+              {item.doseState === 'missing' && item.confidence !== 'unmatched' && !isOpenMatch(item) && (
                 <p className="mt-1 text-xs text-muted">{CONFIRM_NO_DOSE_BODY}</p>
               )}
               {item.doseState === 'unclear' && (
                 <p className="mt-1 text-xs font-600 text-headline">{CONFIRM_DOSE_UNCLEAR}</p>
               )}
-              {item.rawText && item.doseState !== 'assumed' && (
+              {item.rawText && item.doseState !== 'assumed' && !isOpenMatch(item) && (
                 <p className="mt-1 text-xs text-muted">You typed: “{item.rawText}”</p>
               )}
             </>
@@ -215,6 +221,7 @@ function ItemRow({
                       compoundId: null,
                       confidence: 'unmatched',
                       needsMatch: true,
+                      matchConfirmed: false,
                       asksElemental: false,
                       doseBasis: null,
                       userEdited: true,
@@ -307,7 +314,34 @@ function ItemRow({
           </button>
         </div>
       </div>
-      {!editing && <ElementalQuestion item={item} onChange={onChange} />}
+      {!editing && isOpenMatch(item) && (
+        <fieldset className="mt-3 rounded-md bg-surface-subtle p-3">
+          <legend className="float-left w-full text-sm font-700 text-headline">
+            {matchQuestion(item.rawText, item.canonicalName ?? '')}
+          </legend>
+          <div className="clear-both flex flex-wrap gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => onChange({ ...item, matchConfirmed: true })}
+              className="min-h-[44px] rounded-pill border border-accent px-4 text-sm font-700 text-accent"
+            >
+              {MATCH_YES}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                // Kept as an item we do not know, and opened so the name can be corrected. Nothing is dropped.
+                onChange({ ...item, canonicalName: null, compoundId: null, confidence: 'unmatched', asksElemental: false, doseBasis: null, userEdited: true });
+                setEditing(true);
+              }}
+              className="min-h-[44px] rounded-pill border border-border px-4 text-sm font-700 text-headline"
+            >
+              {MATCH_NO}
+            </button>
+          </div>
+        </fieldset>
+      )}
+      {!editing && !isOpenMatch(item) && <ElementalQuestion item={item} onChange={onChange} />}
     </li>
   );
 }
@@ -338,7 +372,7 @@ export function ConfirmStep({
   const isPending = (i: ExtractedItem) => Boolean(i.needsMatch && i.canonicalName?.trim());
 
   /** Asked what the dose counts, and not answered. "Not sure" is an answer. */
-  const isOpenQuestion = (i: ExtractedItem) => Boolean(i.asksElemental && i.dose && !i.doseBasis);
+  const isOpenQuestion = (i: ExtractedItem) => Boolean(i.asksElemental && i.dose && !i.doseBasis && !isOpenMatch(i));
 
   /** Look one item up and show the result, unless its name changed again in the meantime. */
   const lookUp = async (item: ExtractedItem): Promise<ExtractedItem | null> => {
@@ -368,7 +402,7 @@ export function ConfirmStep({
   };
 
   // Names still waiting are looked up before moving on. If any is not a sure match, stay here
-  // once so the user sees the result; pressing Continue again accepts it.
+  // once so the user sees the result. A guess still needs a yes (open-match.ts).
   const handleContinue = async () => {
     let list = items;
     if (items.some(isPending) && !lookupFailed) {
@@ -376,8 +410,8 @@ export function ConfirmStep({
       if (!result.allSure) return;
       list = result.list;
     }
-    // Same once-only stop for an open magnesium question. Continuing again leaves it out.
-    if (!reminded && list.some(isOpenQuestion)) {
+    // Same once-only stop for an open question. Continuing again leaves those items out.
+    if (!reminded && list.some((i) => isOpenQuestion(i) || isOpenMatch(i))) {
       setReminded(true);
       return;
     }
@@ -390,7 +424,7 @@ export function ConfirmStep({
   // — because a doseless item was demoted to 'low' — announced "2 items need a quick look"
   // over two compounds we had matched exactly. Items awaiting a dose are prompted on the row
   // itself and are not counted here; at zero the banner does not render at all.
-  const uncertainCount = items.filter((i) => i.confidence !== 'high' && !i.needsMatch).length;
+  const uncertainCount = items.filter((i) => isOpenMatch(i) || (i.confidence === 'unmatched' && !i.needsMatch)).length;
 
   return (
     <StepShell
@@ -445,6 +479,11 @@ export function ConfirmStep({
         <IconPlus className="h-4 w-4" /> Add something we missed
       </button>
 
+      {reminded && items.some(isOpenMatch) && (
+        <p role="alert" className="mt-4 text-sm font-600 text-headline">
+          {MATCH_OPEN}
+        </p>
+      )}
       {reminded && items.some(isOpenQuestion) && (
         <p role="alert" className="mt-4 text-sm font-600 text-headline">
           {ELEMENTAL_OPEN}

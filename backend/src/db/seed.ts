@@ -23,6 +23,8 @@ import {
   SEED_SCORING_PARAMETERS,
 } from './seed-data.js';
 import { EVIDENCE_PACKS } from './evidence-packs.js';
+import { EVIDENCE_UPDATES } from './evidence-updates.js';
+import { loadUpdate } from './load-evidence-update.js';
 
 async function main() {
   // Insertion order respects foreign keys: sources & compounds first, then records that
@@ -41,6 +43,7 @@ async function main() {
     await db.insert(doseRecords).values(pack.doseRecords).onConflictDoNothing();
     await db.insert(scoringParameters).values(pack.parameters).onConflictDoNothing();
   }
+  for (const update of EVIDENCE_UPDATES) if (update.signOff != null) await loadUpdate(update);
 
   console.log(
     `Seeded evidence batch 1: ${SEED_SOURCES.length} sources, ${SEED_COMPOUNDS.length} compounds, ` +

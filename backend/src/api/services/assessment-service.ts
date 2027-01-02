@@ -3,7 +3,6 @@
 // Pure given the provider, so it is testable with a fake provider (no DB).
 import {
   scoreStack,
-  redundantItems,
   type ScoredCompoundInput,
   type ScoredItem,
   type DeliveryFormat,
@@ -19,7 +18,7 @@ import {
   type RecognizedCompound,
   type ReportResponse,
 } from './report-builder.js';
-import { tierLetter, outcomeMismatchNote, elementalDoseUnknownNote, NO_EFFECT_PREVIEW } from '../../compliance/claim-templates.js';
+import { tierLetter, outcomeMismatchNote, combinedProductsNote, elementalDoseUnknownNote, NO_EFFECT_PREVIEW } from '../../compliance/claim-templates.js';
 import { elementalDose, type DoseBasis } from '../../compliance/elemental-dose.js';
 import { limitNote } from '../../compliance/supplement-limits.js';
 import { noEffectText } from '../../compliance/no-effect.js';
@@ -27,6 +26,7 @@ import type { SourceLink } from '../../compliance/source-links.js';
 // The affiliate-engine is firewalled from scoring; the orchestrator (this file) is the seam that
 // composes scoring output with the affiliate Start section — affiliate never feeds the score.
 import { buildStartSection, type RecognizedForStart } from '../../affiliate-engine/index.js';
+import { splitExtras, sumMg, type Product } from './combine-products.js';
 import { findPathwayOverlaps, type EvidenceInteraction } from './pathway-overlap.js';
 // Same seam for article cross-links: the article-engine is firewalled from scoring, and this
 // orchestrator composes its output with the scored report. Articles never feed the score.
@@ -260,29 +260,48 @@ export async function assembleAssessment(
   }
   const isNoEffect = new Set(noEffect.map((n) => n.compoundId));
 
-  // Scorable items: a matched compound, an interpretable dose, and resolved evidence.
-  const inputs: ScoredCompoundInput[] = [];
-  const evForInput: ResolvedEvidence[] = [];
-  const priceForInput: Array<number | null> = [];
+  // Scorable products: a matched compound, an interpretable dose, and resolved evidence, by compound.
+  interface Entry extends Product { stated: number | null }
+  const entries = new Map<string, Entry[]>();
   const share = unpricedShare(intake);
+  const shareMid = share ? (share.low + share.high) / 2 : 0;
   const unclearDose = new Set<string>();
+  const unreadDoses = new Map<string, number>();
   for (const item of intake.stackItems) {
-    if (!item.compoundId || item.labelDoseMg == null) continue;
-    const ev = evidence.get(item.compoundId);
-    if (!ev || isNoEffect.has(item.compoundId)) continue;
-    // §4g: a mineral dose counts only once the user has said it is the mineral itself.
-    if (elementalDose(item.compoundId) && item.doseBasis !== 'elemental') {
-      unclearDose.add(item.compoundId);
+    const id = item.compoundId;
+    if (!id || !evidence.has(id) || isNoEffect.has(id)) continue;
+    if (item.labelDoseMg == null) {
+      unreadDoses.set(id, (unreadDoses.get(id) ?? 0) + 1);
       continue;
     }
-    inputs.push({
-      compoundId: item.compoundId,
+    // §4g: a mineral dose counts only once the user has said it is the mineral itself.
+    if (elementalDose(id) && item.doseBasis !== 'elemental') {
+      unclearDose.add(id);
+      continue;
+    }
+    const stated = statedPrice(item);
+    (entries.get(id) ?? entries.set(id, []).get(id)!).push({ doseMg: item.labelDoseMg, stated, dollars: stated ?? shareMid });
+  }
+
+  // One row per compound, on everything taken of it together (§4d). Extras get a row of their own.
+  interface Row { compoundId: string; ev: ResolvedEvidence; products: Entry[]; doseMg: number; isExtra: boolean }
+  const rows: Row[] = [];
+  const extraRows: Row[] = [];
+  for (const [compoundId, products] of entries) {
+    const ev = evidence.get(compoundId)!;
+    const { kept, extra } = splitExtras(products, { lowMg: ev.rangeLowMg, highMg: ev.rangeHighMg, studiedHighMg: ev.studiedDoses?.highMg ?? null });
+    rows.push({ compoundId, ev, products: kept, doseMg: sumMg(kept), isExtra: false });
+    for (const e of extra) extraRows.push({ compoundId, ev, products: [e], doseMg: sumMg(products), isExtra: true });
+  }
+  rows.push(...extraRows);
+
+  const inputsAt = (unpriced: number): ScoredCompoundInput[] =>
+    rows.map(({ compoundId, ev, products, doseMg, isExtra }) => ({
+      compoundId,
       canonicalName: ev.canonicalName,
-      labelDoseMg: item.labelDoseMg,
-      deliveryFormat: item.deliveryFormat ?? 'standard_capsule',
-      // The midpoint of the item's share weights the composite; the ends of the share set the
-      // ends of the waste range, below.
-      dollarsSpent: statedPrice(item) ?? (share ? (share.low + share.high) / 2 : 0),
+      labelDoseMg: doseMg,
+      deliveryFormat: 'standard_capsule',
+      dollarsSpent: products.reduce((sum, p) => sum + (p.stated ?? unpriced), 0),
       rangeLowMg: ev.rangeLowMg,
       rangeHighMg: ev.rangeHighMg,
       studiedLowMg: ev.studiedDoses?.lowMg ?? null,
@@ -290,15 +309,14 @@ export async function assembleAssessment(
       bioavailabilityAdjustmentFactor: ev.bioavailabilityAdjustmentFactor,
       evidenceTier: ev.evidenceTier,
       contributingSourceIds: ev.contributingSourceIds,
-      // Same compound bought as two products = shared active ingredient (redundancy).
-      // Two different compounds on one pathway (NMN and NR) are deliberately NOT grouped here:
-      // that would count one of them as waste, which no reviewed study supports. The overlap is
-      // stated instead. See pathway-overlap.ts.
-      sharedIngredientKey: item.compoundId,
-    });
-    evForInput.push(ev);
-    priceForInput.push(statedPrice(item));
-  }
+      // Two different compounds on one pathway (NMN and NR) are never extras of each other: that would
+      // count one of them as waste, which no reviewed study supports. See pathway-overlap.ts.
+      isExtra,
+    }));
+  // The midpoint of the share weights the composite; its ends set the ends of the waste range, below.
+  const inputs = inputsAt(shareMid);
+  /** What the user said this row costs, or null when any product in it has no price of its own. */
+  const priceOf = (row: Row) => (row.products.some((p) => p.stated == null) ? null : row.products.reduce((sum, p) => sum + p.stated!, 0));
 
   const interactions = await provider.interactions(compoundIds);
   // Keyed on the compounds entered, not on the ones scored: an overlap does not need a dose.
@@ -307,16 +325,12 @@ export async function assembleAssessment(
     intake.stackItems.map((item) => ({ compoundId: item.compoundId, statedPrice: statedPrice(item) })),
   );
   const midpoint = scoreStack(inputs, interactions);
-  const usesShare = share != null && priceForInput.some((p) => p == null);
+  const usesShare = share != null && rows.some((row) => priceOf(row) == null);
 
   // With a spend RANGE the waste range has to span it: the low end is the waste if they spend the
   // least the range allows, the high end if they spend the most. Scoring at each end reuses the
   // engine's own waste rules instead of restating them here.
-  const wasteWithShareAt = (dollars: number) =>
-    scoreStack(
-      inputs.map((input, i) => (priceForInput[i] == null ? { ...input, dollarsSpent: dollars } : input)),
-      interactions,
-    ).waste;
+  const wasteWithShareAt = (dollars: number) => scoreStack(inputsAt(dollars), interactions).waste;
   const result = usesShare
     ? {
         ...midpoint,
@@ -329,55 +343,45 @@ export async function assembleAssessment(
     : midpoint;
 
   const scored: ScoredItem[] = inputs.map((item, i) => ({ item, sub: result.subScores[i] }));
-  const redundant = redundantItems(scored);
 
-  // A published limit covers everything taken together, so products of one mineral are added up.
-  const totalMg = (id: string) => inputs.reduce((sum, x) => sum + (x.compoundId === id ? x.labelDoseMg : 0), 0);
+  // A published limit covers everything taken together, extras included.
+  const totalMg = (id: string) => sumMg(entries.get(id) ?? []);
   const [unclearId] = unclearDose;
   const doseNotice = unclearId
     ? elementalDoseUnknownNote({ mineral: elementalDose(unclearId)!.mineral, partly: totalMg(unclearId) > 0 })
     : null;
 
   const contexts: CompoundContext[] = scored.map((s, i) => {
-    const ev = evForInput[i];
+    const row = rows[i];
+    const { ev, compoundId } = row;
+    const own = row.products[0];
     return {
       input: s.item,
       sub: s.sub,
-      statedPrice: priceForInput[i],
-      isRedundant: redundant.has(s),
+      statedPrice: priceOf(row),
+      extra: row.isExtra ? { productMg: own.doseMg, totalMg: row.doseMg, restMg: rows.find((r) => r.compoundId === compoundId)!.doseMg } : null,
+      combinedNote: row.isExtra ? null : combinedProductsNote({ counted: row.products.length, unread: unreadDoses.get(compoundId) ?? 0 }),
       tierRationale: ev.tierRationale,
       lastReviewed: ev.lastReviewed,
       reviewerName: ev.reviewerName,
       sourceShortName: ev.sourceShortName,
       sources: ev.sources ?? [],
-      // Once per mineral: on the copy §4d keeps, not on the duplicates it stops.
-      limitNote: redundant.has(s)
-        ? null
-        : limitNote(s.item.compoundId, totalMg(s.item.compoundId), unclearDose.has(s.item.compoundId)),
+      // Once per compound, not again on the extras.
+      limitNote: row.isExtra ? null : limitNote(compoundId, totalMg(compoundId), unclearDose.has(compoundId) || unreadDoses.has(compoundId)),
       percentDelta: percentDelta(s.sub.effectiveDoseMg, s.item.rangeLowMg, s.item.rangeHighMg),
       outcomeMismatchNote: mismatchFor(ev),
       directionOfEvidence: ev.directionOfEvidence,
     };
   });
 
-  // Overlap groups: same compound appearing in >1 product.
-  const overlaps: OverlapGroup[] = [];
-  const byKey = new Map<string, CompoundContext[]>();
-  for (const c of contexts) {
-    const key = c.input.sharedIngredientKey ?? c.input.compoundId;
-    (byKey.get(key) ?? byKey.set(key, []).get(key)!).push(c);
-  }
-  for (const group of byKey.values()) {
-    if (group.length < 2) continue;
+  // Overlap groups: the same compound in more than one product. A fact about the stack, not waste.
+  const overlaps: OverlapGroup[] = [...entries].flatMap(([id, products]) => {
+    if (products.length < 2) return [];
     // The sentence says what they ARE spending, so it takes stated prices only. One product
     // without a price makes the total unknown, not smaller.
-    const prices = group.map((c) => c.statedPrice).filter((p): p is number => p != null);
-    overlaps.push({
-      sharedIngredient: group[0].input.canonicalName,
-      productCount: group.length,
-      approxMonthlyCost: prices.length === group.length ? prices.reduce((a, b) => a + b, 0) : null,
-    });
-  }
+    const total = products.some((p) => p.stated == null) ? null : products.reduce((sum, p) => sum + p.stated!, 0);
+    return [{ sharedIngredient: evidence.get(id)!.canonicalName, productCount: products.length, approxMonthlyCost: total }];
+  });
 
   // Spend is known for the scored compounds when any of them carries a price or a share.
   const spendKnown = inputs.some((i) => i.dollarsSpent > 0);

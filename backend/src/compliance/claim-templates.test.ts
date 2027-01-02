@@ -22,6 +22,8 @@ import {
   doseComparison,
   withinRangeNote,
   studiedDosesNote,
+  combinedProductsNote,
+  extraProductNote,
   redundancyFlag,
   recognizedSummary,
   tierDisclosure,
@@ -77,6 +79,8 @@ const RENDERED: Array<{ name: string; text: string }> = [
       rangeHigh: 1500,
     }),
   },
+  { name: 'combinedProductsNote', text: `${combinedProductsNote({ counted: 2, unread: 0 })} ${combinedProductsNote({ counted: 1, unread: 1 })}` },
+  { name: 'extraProductNote', text: extraProductNote({ productMg: 1000, totalMg: 2000, restMg: 1000 }) },
   { name: 'studiedDosesNote', text: studiedDosesNote({ lowMg: 100, highMg: 1200 }) },
   {
     name: 'redundancyFlag',

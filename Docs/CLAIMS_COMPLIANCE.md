@@ -99,6 +99,12 @@ articles that do not themselves test the compound in people; or the human
 evidence is both uncontrolled and limited to an indirect marker. This is
 the weakest tier.
 
+**The short form on the methodology page (founder-approved 2027-01-02).** A test checks it word for word:
+- **A:** "Randomized human trials, pooled together, that measured a health outcome or an established clinical marker."
+- **B:** "Randomized human trials, one step short of Tier A. Usually they measured an indirect marker or physical performance."
+- **C:** "Human studies that have not been independently confirmed: one trial of an indirect marker or performance, trials that disagree, or studies without a control group."
+- **D:** "No controlled human trials: laboratory or animal work, reviews, or uncontrolled human studies of an indirect marker."
+
 None of these four tiers states whether the compound worked. Tier describes
 how strong the evidence is, not what it found. A compound can sit at Tier C
 because one good trial found nothing, which is a different situation from
@@ -250,6 +256,14 @@ left without a dose and the user is asked:
 
 ---
 
+**An uncertain match is never scored (wording founder-approved 2027-01-02).**
+The Confirm screen asks, and only a yes lets the guess through. Without an answer the
+item counts as one we could not recognize. Beta-alanine was once guessed to be TMG, and
+the report told that person to stop the TMG they really took.
+> You typed “NMM 500mg”. Is that NMN (Nicotinamide Mononucleotide)?
+> Yes, that’s it / No, it’s something else
+> We’re not sure what one or more items are. Answer the question to have them scored, or continue again to leave them out.
+
 ## 4c. Outcome matching disclosure (originated 2026-08-01)
 
 A user's stated priority goal selects which compound-outcome scoring parameter
@@ -289,8 +303,8 @@ Sections are evaluated in this order, and the first matching rule places the
 item.
 
 Stop. The spend is not buying the user anything. An item is placed here when
-it duplicates another item resolving to the same compound and is not the
-best-dosed of those duplicates; when its Evidence Tier is D; or when its
+the user's other products of the same compound already cover it (see "Several
+products of one compound" below); when its Evidence Tier is D; or when its
 recorded direction of evidence is null or negative, meaning an adequate
 study looked and found no effect, or found harm. An absent direction of
 evidence means the value has not been derived and is never grounds for Stop.
@@ -333,6 +347,16 @@ For six of the seven scored compounds that was contradicted by our own study rec
 
 Beside Estimated Annual Waste:
 > "An estimate range across a year: duplicate products, plus part of the spend on doses that no study we reviewed has used. Never a single false-precision figure."
+
+**Several products of one compound (founder-approved 2027-01-02).** They are
+one dose from several bottles, so they are added up and get one row. A product is
+extra, and goes to Stop, only when the total is above both our range and every dose a
+reviewed study used, and the others still reach the range without it. Between products
+that could equally go, the dearer one does. Before this, every copy but one went to Stop:
+two 250 mg NMN capsules, together inside the range, were reported as waste.
+> "This adds up your 2 products."
+> "This counts 1 of your 2 products. We couldn't read a daily dose for the rest."
+> "Your products of this compound add up to 2000 mg a day, which is above the range we compare with and above every amount tested in the studies we reviewed. Without this 1000 mg product, the rest still add up to 1000 mg."
 
 **Section descriptions (founder-approved 2027-01-01; "the studied range" became "the range we compare with" on 2027-01-02, founder-approved the same day).** A compound with mixed
 findings is not grounds for Stop, so it lands in Adjust or Keep. Section 4a
@@ -813,6 +837,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
 | 2027-01-01 | §5b items 1 and 2 corrected, 4a and 4b added: deletion happens at the next sweep, hosting companies are third parties, and the operator and the companies are named. Legal page wording **approved by the founder the same day**. Not reviewed by a lawyer | Legal page review, 2027-01-01 |
 | 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **approved by the founder the same day** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
+| 2027-01-02 | §4d: products of one compound are added up before anything is called a duplicate. §4b: an uncertain match needs a yes. §4: short tier definitions for the methodology page. Wording founder-approved | Audit of the live app, step 1 |
 | 2027-01-02 | §4b, §4d, §4f, §9: the range is called ours, a dose that a reviewed study used is not waste, and every dose is per day. Wording **approved by the founder the same day** | Found on the live app: NR 2000 mg was "above the range used in human research" beside a cited trial at 2000 mg |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
 | 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
