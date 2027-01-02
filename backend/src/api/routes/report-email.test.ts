@@ -53,7 +53,7 @@ test('the email carries the findings, the disclaimer and the full tier disclosur
   for (const body of [text, html.replace(/&#39;/g, "'")]) {
     assert.ok(body.includes(REPORT_DISCLAIMER));
     assert.match(body, /Talk to a physician before changing your stack/);
-    assert.match(body, /20% below the range used in human research/);
+    assert.match(body, /20% below the range we compare with/);
     assert.match(body, /Evidence Tier C\. Two small trials\. Last reviewed 2026-07-20 by Ziad Meras\./);
     assert.match(body, /cover 2 of the 3 compounds you entered/);
     assert.match(body, /Creatine/);

@@ -159,7 +159,7 @@ export const FIXTURE_PREVIEW_STATE_A: PreviewResponse = {
       outcome_mismatch_note: null,
       user_dose: { amount: 250, unit: 'mg' },
       studied_range: { low: 300, high: 500, unit: 'mg' },
-      percent_delta: -17, // below studied range
+      percent_delta: -17, // below the range we compare with
       source_short_name: 'Yoshino 2021',
     },
     {
@@ -177,7 +177,7 @@ export const FIXTURE_PREVIEW_STATE_A: PreviewResponse = {
   // §4f: this sample stack has doses outside their ranges AND sub-A tiers, so both constraints
   // bind and the both-bind sentence is the correct one for it.
   interpretation_note:
-    'Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.',
+    'Some of your doses sit outside the range we compare with, and the evidence behind some compounds limits how high this score can go.',
 };
 
 // ---- PREVIEW — STATE B: insufficient data for full scoring (prompt §5) ------
@@ -257,7 +257,7 @@ export const FIXTURE_REPORT: ReportResponse = {
     {
       compound: 'Berberine',
       note:
-        'Your current intake of 1,000 mg/day sits within the range used in human research (900–1,500 mg). Evidence is strong for this compound.',
+        'Your current intake of 1,000 mg/day sits within the range we compare with (900–1,500 mg). Evidence is strong for this compound.',
       monthly_cost: 22,
       evidence_tier: 'A',
       outcome_mismatch_note: null,
@@ -270,7 +270,7 @@ export const FIXTURE_REPORT: ReportResponse = {
     {
       compound: 'TMG (Trimethylglycine)',
       note:
-        'Your intake of 1,000 mg is within the studied range. TMG supports methylation, relevant if you also take NMN.',
+        'Your intake of 1,000 mg is within the range we compare with. TMG supports methylation, relevant if you also take NMN.',
       monthly_cost: 9,
       evidence_tier: 'B',
       outcome_mismatch_note: null,
@@ -442,5 +442,5 @@ export const FIXTURE_REPORT: ReportResponse = {
   total_estimated_annual_waste: { low: 340, high: 520 },
   coverage_note: 'This score and the waste estimate cover 4 of the 5 compounds you entered.',
   interpretation_note:
-    'Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.',
+    'Some of your doses sit outside the range we compare with, and the evidence behind some compounds limits how high this score can go.',
 };

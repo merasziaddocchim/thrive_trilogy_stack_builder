@@ -1,5 +1,5 @@
 // =============================================================================
-// CLAIM TEMPLATE GUARDS — the two defects found auditing preliminaryDoseNote (2026-07-31).
+// CLAIM TEMPLATE GUARDS — the two defects found auditing a withdrawn sentence (2026-07-31).
 //
 // claim-templates.ts is the ONLY source of user-facing finding text (CLAIMS_COMPLIANCE §9,
 // TECH_DOCS §4), so a wrong sentence here is wrong on every report that renders it. Both
@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import {
   doseComparison,
   withinRangeNote,
-  preliminaryDoseNote,
+  studiedDosesNote,
   redundancyFlag,
   recognizedSummary,
   tierDisclosure,
@@ -65,7 +65,6 @@ const RENDERED: Array<{ name: string; text: string }> = [
       percent: -33,
       rangeLow: 1500,
       rangeHigh: 6000,
-      sourceShortName: 'McRae 2013',
     }),
   },
   {
@@ -78,7 +77,7 @@ const RENDERED: Array<{ name: string; text: string }> = [
       rangeHigh: 1500,
     }),
   },
-  { name: 'preliminaryDoseNote', text: preliminaryDoseNote('NMN (Nicotinamide Mononucleotide)', 250, 'mg') },
+  { name: 'studiedDosesNote', text: studiedDosesNote({ lowMg: 100, highMg: 1200 }) },
   {
     name: 'redundancyFlag',
     text: redundancyFlag({ productCount: 2, sharedIngredient: 'NMN', monthlyCost: 60 }),
@@ -242,21 +241,15 @@ test('GUARD: no template claims evidence is non-human for a parameter with human
     const humanSources = designs.filter((d) => HUMAN_DESIGNS.has(d));
     if (humanSources.length === 0) continue; // nothing to contradict
 
-    // The sentence this parameter would actually render. Tier A/B take doseComparison;
-    // everything else falls to preliminaryDoseNote (report-builder.ts reasonFor).
-    const tier = String(p.evidenceTier).charAt(0);
-    const text =
-      tier === 'A' || tier === 'B'
-        ? doseComparison({
-            compound: compoundName(p.compoundId as string),
-            amount: 1000,
-            unit: 'mg',
-            percent: -33,
-            rangeLow: p.recommendedRangeLowMg as number,
-            rangeHigh: p.recommendedRangeHighMg as number,
-            sourceShortName: 'a contributing source',
-          })
-        : preliminaryDoseNote(compoundName(p.compoundId as string), 1000, 'mg');
+    // The sentence this parameter would actually render, at every tier (report-builder.ts reasonFor).
+    const text = doseComparison({
+      compound: compoundName(p.compoundId as string),
+      amount: 1000,
+      unit: 'mg',
+      percent: -33,
+      rangeLow: p.recommendedRangeLowMg as number,
+      rangeHigh: p.recommendedRangeHighMg as number,
+    });
 
     for (const pattern of NON_HUMAN_CLAIMS) {
       if (pattern.test(text)) {

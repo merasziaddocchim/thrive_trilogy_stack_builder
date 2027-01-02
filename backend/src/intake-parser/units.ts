@@ -24,3 +24,17 @@ export function normalizeUnit(raw: string | null | undefined): KnownUnit | null 
 export function usableDefaultUnit(stored: string | null | undefined): KnownUnit | null {
   return normalizeUnit(stored);
 }
+
+/**
+ * A unit as people write it after a number. Longest first, so "mg" is never read as "g". Used only to
+ * READ text: everything downstream still sees KNOWN_UNITS and nothing else.
+ */
+export const UNIT_PATTERN = String.raw`(?:mcg|µg|ug|micrograms?|microgrammes?|mg|milligrams?|milligrammes?|gms?|grams?|grammes?|g|i\.u\.?|iu|ui|international\s+units?)(?![a-z0-9])`;
+
+/** The canonical unit for text that matched UNIT_PATTERN. "UI" is IU in French, Spanish and Italian. */
+export function readUnit(written: string): KnownUnit {
+  const u = written.toLowerCase();
+  if (/^(?:mcg|µg|ug|micro)/.test(u)) return 'mcg';
+  if (/^(?:mg|milli)/.test(u)) return 'mg';
+  return u.startsWith('g') ? 'g' : 'iu';
+}

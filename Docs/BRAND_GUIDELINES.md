@@ -46,7 +46,7 @@ Use these terms consistently across UI, marketing copy, and code (component/vari
 | Dollar estimate | **Estimated Annual Waste** | Always paired with a range (low–high), never a single false-precision number, per `TECH_DOCS.md` §2 |
 | The underlying database | Internal only — never named/exposed as a product feature name to users | Avoid inventing a cute internal-engine brand name (see §10 — "V8 Engine" is exactly what to avoid) |
 
-Adjust names a dose problem, not a compound problem. An item in Adjust is one whose amount sits outside the range used in human research, and nothing in that section may read as a reason to stop taking it. The section name carries the action and the sentence carries the evidence, so no sentence in Adjust may instruct a specific amount.
+Adjust names a dose problem, not a compound problem. An item in Adjust is one whose amount sits outside the range we compare with, and nothing in that section may read as a reason to stop taking it. The section name carries the action and the sentence carries the evidence, so no sentence in Adjust may instruct a specific amount.
 
 ---
 
@@ -90,7 +90,7 @@ The homepage identity above is built for editorial marketing pages. The **Stack 
 All claim-language rules live in `CLAIMS_COMPLIANCE.md` §4, §9, §10 — this section only adds brand-voice flavor on top of already-approved templates, it does not create new claim types.
 
 **Brand-voice application of the approved dose-comparison template (CLAIMS_COMPLIANCE.md §9):**
-> "Your {compound} dose is {percent}% below the studied range." — clean, numeric-led, no adjectives. This *is* the brand voice; the compliance rule and the tone rule point the same direction here, which is generally true throughout this product.
+> "Your {compound} dose is {percent}% below the range we compare with." — clean, numeric-led, no adjectives. This *is* the brand voice; the compliance rule and the tone rule point the same direction here, which is generally true throughout this product.
 
 Do not add hedging softeners like "we think" or confidence-inflating words like "clearly" — both are voice violations independent of the compliance check, since they either undercut the "data speaks for itself" authority or overstate certainty.
 

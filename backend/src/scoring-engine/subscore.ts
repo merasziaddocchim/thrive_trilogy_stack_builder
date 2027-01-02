@@ -19,5 +19,6 @@ export function computeCompoundSubScore(item: ScoredCompoundInput): CompoundSubS
     effectiveDoseMg: eff,
     evidenceTier: item.evidenceTier,
     withinStudiedRange: isWithinRange(eff, item.rangeLowMg, item.rangeHighMg),
+    usedInStudies: isWithinRange(eff, item.studiedLowMg ?? null, item.studiedHighMg ?? null) === true,
   };
 }

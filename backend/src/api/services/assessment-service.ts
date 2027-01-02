@@ -32,6 +32,7 @@ import { findPathwayOverlaps, type EvidenceInteraction } from './pathway-overlap
 // orchestrator composes its output with the scored report. Articles never feed the score.
 import { buildArticleLinks, type RecognizedForArticles } from '../../article-engine/index.js';
 import type { EvidenceTier, EvidenceDirection } from '../../db/schema.js';
+import type { StudiedDoses } from '../../db/studied-doses.js';
 
 /** A user's stack item as captured/confirmed (mirrors user_stack_items). */
 export interface StoredStackItem {
@@ -81,6 +82,8 @@ export interface ResolvedEvidence {
   directionOfEvidence: EvidenceDirection | null;
   rangeLowMg: number | null;
   rangeHighMg: number | null;
+  /** Lowest and highest dose in the reviewed studies of this compound (db/studied-doses.ts). */
+  studiedDoses?: StudiedDoses | null;
   /** For the user's delivery format; defaults to 1 when unknown. */
   bioavailabilityAdjustmentFactor: number;
   evidenceTier: EvidenceTier;
@@ -282,6 +285,8 @@ export async function assembleAssessment(
       dollarsSpent: statedPrice(item) ?? (share ? (share.low + share.high) / 2 : 0),
       rangeLowMg: ev.rangeLowMg,
       rangeHighMg: ev.rangeHighMg,
+      studiedLowMg: ev.studiedDoses?.lowMg ?? null,
+      studiedHighMg: ev.studiedDoses?.highMg ?? null,
       bioavailabilityAdjustmentFactor: ev.bioavailabilityAdjustmentFactor,
       evidenceTier: ev.evidenceTier,
       contributingSourceIds: ev.contributingSourceIds,

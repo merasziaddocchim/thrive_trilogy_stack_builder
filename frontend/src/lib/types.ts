@@ -17,8 +17,9 @@ export type MatchConfidence = 'high' | 'low' | 'unmatched';
  *   explicit — the user supplied a unit.
  *   assumed  — a bare number resolved via the compound's stored default unit. Must be shown.
  *   missing  — no number, or no default unit available. Nothing is invented.
+ *   unclear  — a number, but not what it comes to per day. The user is asked.
  */
-export type DoseState = 'explicit' | 'assumed' | 'missing';
+export type DoseState = 'explicit' | 'assumed' | 'missing' | 'unclear';
 
 /** What a mineral dose counts (§4g). Only "elemental" can be compared with studies. */
 export type DoseBasis = 'elemental' | 'compound' | 'unsure';
@@ -32,6 +33,7 @@ export interface ExtractedItem {
   canonicalName: string | null;
   /** Matched compound_id from the compounds table, if resolved. */
   compoundId: string | null;
+  /** Per day. */
   dose: { amount: number; unit: string } | null;
   deliveryFormat: DeliveryFormat | null;
   /** Approx price paid per month, if the user supplied it. */
@@ -159,7 +161,9 @@ export interface DoseComparison {
   evidence_tier: EvidenceTier;
   user_dose: { amount: number; unit: string };
   studied_range: { low: number; high: number; unit: string };
-  percent_delta: number; // signed; negative = below studied range
+  percent_delta: number; // signed; negative = below the range we compare with
+  /** §4d: a reviewed study used this dose. Absent from older backends. */
+  studied_doses_note?: string | null;
   source_short_name: string;
   /** CLAIMS_COMPLIANCE §4c disclosure, or null when the outcome matched. */
   outcome_mismatch_note: string | null;

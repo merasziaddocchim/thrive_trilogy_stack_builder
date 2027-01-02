@@ -24,6 +24,9 @@ import {
   CONFIRM_NO_DOSE_BADGE,
   CONFIRM_NO_DOSE_BODY,
   CONFIRM_UNCERTAIN_BADGE,
+  CONFIRM_DOSE_UNCLEAR,
+  DOSE_FIELD_LABEL,
+  perDay,
   CONFIRM_LOOKUP_FAILED,
   ELEMENTAL_OPEN,
   unitInferredNote,
@@ -71,7 +74,8 @@ function applyMatch(item: ExtractedItem, found: ExtractedItem): ExtractedItem {
     needsMatch: false,
     asksElemental: found.asksElemental,
     doseBasis: null,
-    ...(item.doseState === 'explicit' ? {} : { dose: found.dose, doseState: found.doseState }),
+    // A dose we asked about is still open after the name is corrected: only the name was looked up.
+    ...(item.doseState === 'explicit' || (item.doseState === 'unclear' && !found.dose) ? {} : { dose: found.dose, doseState: found.doseState }),
   };
 }
 
@@ -122,7 +126,7 @@ function ItemFlag({ item }: { item: ExtractedItem }) {
     );
   }
   // Recognized. The only remaining question is the dose — a neutral prompt, not a warning.
-  if (item.doseState === 'missing') {
+  if (item.doseState === 'missing' || item.doseState === 'unclear') {
     return (
       <span className="inline-flex items-center gap-1 rounded-pill bg-surface-subtle px-2 py-0.5 text-xs font-600 text-body">
         <IconPlus className="h-3.5 w-3.5" /> {CONFIRM_NO_DOSE_BADGE}
@@ -174,7 +178,7 @@ function ItemRow({
                 {item.canonicalName || <span className="text-muted">Unnamed item</span>}
               </p>
               <p className="mt-0.5 text-sm text-body">
-                {item.dose ? `${item.dose.amount} ${item.dose.unit}` : 'Dose not recognized'}
+                {item.dose ? perDay(`${item.dose.amount} ${item.dose.unit}`) : 'Dose not recognized'}
                 {item.deliveryFormat ? ` · ${DELIVERY_LABELS[item.deliveryFormat]}` : ''}
               </p>
               {/* §4b: an inferred unit MUST be shown, stating the value as entered and the unit
@@ -187,6 +191,9 @@ function ItemRow({
               )}
               {item.doseState === 'missing' && item.confidence === 'high' && (
                 <p className="mt-1 text-xs text-muted">{CONFIRM_NO_DOSE_BODY}</p>
+              )}
+              {item.doseState === 'unclear' && (
+                <p className="mt-1 text-xs font-600 text-headline">{CONFIRM_DOSE_UNCLEAR}</p>
               )}
               {item.rawText && item.doseState !== 'assumed' && (
                 <p className="mt-1 text-xs text-muted">You typed: “{item.rawText}”</p>
@@ -228,7 +235,7 @@ function ItemRow({
                   the choice is the user's, made visibly, or there is no dose. */}
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <label className="text-xs font-600 text-muted">Dose</label>
+                  <label className="text-xs font-600 text-muted">{DOSE_FIELD_LABEL}</label>
                   <input
                     inputMode="decimal"
                     value={amountText}

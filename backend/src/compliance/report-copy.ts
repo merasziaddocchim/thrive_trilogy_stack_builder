@@ -20,8 +20,8 @@ export const SAFETY_FLAG_COPY = {
  */
 export const SECTION_COPY = {
   Stop: "Duplicate spend, and compounds the reviewed evidence doesn't support.",
-  Adjust: 'Your dose is outside the studied range.',
-  Keep: 'Your dose is inside the studied range.',
+  Adjust: 'Your dose is outside the range we compare with.',
+  Keep: 'Your dose is inside the range we compare with.',
 } as const;
 
 /** Frontend: lib/constants.ts WASTE_NOT_ESTIMATED */

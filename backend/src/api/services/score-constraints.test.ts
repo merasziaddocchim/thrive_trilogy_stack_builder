@@ -15,10 +15,10 @@ import {
 } from './assessment-service.js';
 
 const S = {
-  NEITHER: 'Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A.',
-  EVIDENCE: 'Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
-  DOSING: 'Some of your doses sit outside the range used in human research, which is what limits this score.',
-  BOTH: 'Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.',
+  NEITHER: 'Every dose we scored sits inside the range we compare with, and every compound we scored is at Evidence Tier A.',
+  EVIDENCE: 'Every dose we scored sits inside the range we compare with. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
+  DOSING: 'Some of your doses sit outside the range we compare with, which is what limits this score.',
+  BOTH: 'Some of your doses sit outside the range we compare with, and the evidence behind some compounds limits how high this score can go.',
 };
 
 const ev = (over: Partial<ResolvedEvidence>): ResolvedEvidence => ({

@@ -30,7 +30,7 @@ import {
   NO_EFFECT_NOT_SCORED,
   doseComparison,
   withinRangeNote,
-  preliminaryDoseNote,
+  studiedDosesNote,
   noStudiedRangeNote,
   redundancyFlag,
   recognizedSummary,
@@ -200,6 +200,8 @@ export interface PreviewResponse {
     evidence_tier: TierLetter;
     user_dose: { amount: number; unit: string };
     studied_range: { low: number; high: number; unit: string };
+    /** §4d: the dose is outside our range, but a reviewed study used it. Null otherwise. */
+    studied_doses_note: string | null;
     percent_delta: number;
     source_short_name: string;
     /** §4b: the dose range is the other of the two things the disclosure covers. */
@@ -281,6 +283,7 @@ export function buildPreview(
           studied_range: { low: c.input.rangeLowMg as number, high: c.input.rangeHighMg as number, unit: 'mg' },
           percent_delta: c.percentDelta,
           source_short_name: c.sourceShortName,
+          studied_doses_note: c.isRedundant ? null : dosesNote(c),
           outcome_mismatch_note: c.outcomeMismatchNote,
           study_context_note: studyContextNote(c.input.compoundId),
           limit_note: c.limitNote,
@@ -493,38 +496,30 @@ function noEffectEntry(n: NoEffectItem): NoEffectEntry {
  * finding that put it there, regardless of its Evidence Tier: a section that names an action
  * must show its reason." Gating the dose comparison on Tier A/B — the previous behaviour —
  * would put a Tier C item under a heading that names an action while saying nothing about what
- * to adjust. The studied range is what was studied; the tier says how much confidence to place
- * in the finding, not whether the range exists.
+ * to adjust. The tier says how much confidence to place in the finding, not whether a range exists.
  *
- * No branch here instructs a dose. Every sentence states the user's dose, the studied range,
+ * The same sentence is used in every section, so a row in Stop says the truth about its dose too. It
+ * used to say "Studies of NMN have used doses around 5000 mg", quoting the user's own number back as if
+ * a study had used it (2027-01-02).
+ *
+ * No branch here instructs a dose. Every sentence states the user's dose, the range we compare with,
  * and the distance between them, which is the §4d boundary between evidence and prescription.
  */
 function reasonFor(c: CompoundContext, section: FindingSection): string {
-  const tier = tierLetter(c.input.evidenceTier);
-  const hasRange = c.input.rangeLowMg != null && c.input.rangeHighMg != null;
+  const { canonicalName: compound, labelDoseMg: amount, rangeLowMg: rangeLow, rangeHighMg: rangeHigh } = c.input;
+  if (rangeLow == null || rangeHigh == null) return noStudiedRangeNote(compound);
+  if (c.sub.withinStudiedRange) return withinRangeNote({ compound, amount, unit: 'mg', rangeLow, rangeHigh });
+  const comparison = doseComparison({ compound, amount, unit: 'mg', percent: c.percentDelta, rangeLow, rangeHigh });
+  // Only in Adjust: a duplicate in Stop IS counted as waste, whatever its dose.
+  const note = section === 'adjust' ? dosesNote(c) : null;
+  return note ? `${comparison} ${note}` : comparison;
+}
 
-  if (!hasRange) {
-    // Nothing to compare against. On an Adjust row §4d requires that be said outright; in the
-    // other sections the pre-existing hedged note still applies.
-    return section === 'adjust'
-      ? noStudiedRangeNote(c.input.canonicalName)
-      : preliminaryDoseNote(c.input.canonicalName, c.input.labelDoseMg, 'mg');
-  }
-
-  if (section === 'adjust' || isTierAB(tier)) {
-    return doseComparison({
-      compound: c.input.canonicalName,
-      amount: c.input.labelDoseMg,
-      unit: 'mg',
-      percent: c.percentDelta,
-      rangeLow: c.input.rangeLowMg as number,
-      rangeHigh: c.input.rangeHighMg as number,
-      sourceShortName: c.sourceShortName,
-    });
-  }
-
-  // Tier C/D outside Adjust → hedged, no dose-adequacy verdict.
-  return preliminaryDoseNote(c.input.canonicalName, c.input.labelDoseMg, 'mg');
+/** Null unless the dose is outside our range and inside what reviewed studies gave people. */
+function dosesNote(c: CompoundContext): string | null {
+  const { studiedLowMg: lowMg, studiedHighMg: highMg } = c.input;
+  if (c.sub.withinStudiedRange !== false || !c.sub.usedInStudies || lowMg == null || highMg == null) return null;
+  return studiedDosesNote({ lowMg, highMg });
 }
 
 export function buildReport(
@@ -573,7 +568,7 @@ export function buildReport(
     if (section === 'stop') {
       // A redundant copy wastes its whole cost; anything else Stopped wastes the portion its
       // dosing shortfall accounts for. Unchanged from the previous implementation.
-      const wastedFraction = c.isRedundant ? 1 : (100 - c.sub.dosingAccuracy) / 100;
+      const wastedFraction = c.isRedundant ? 1 : c.sub.usedInStudies ? 0 : (100 - c.sub.dosingAccuracy) / 100;
       stop.push({
         compound: c.input.canonicalName,
         reason: reasonFor(c, section),
@@ -592,16 +587,7 @@ export function buildReport(
     } else {
       keep.push({
         compound: c.input.canonicalName,
-        note:
-          c.input.rangeLowMg != null && c.input.rangeHighMg != null
-            ? withinRangeNote({
-                compound: c.input.canonicalName,
-                amount: c.input.labelDoseMg,
-                unit: 'mg',
-                rangeLow: c.input.rangeLowMg,
-                rangeHigh: c.input.rangeHighMg,
-              })
-            : reasonFor(c, section),
+        note: reasonFor(c, section),
         monthly_cost: c.statedPrice == null ? null : round2(c.statedPrice),
         ...meta(c),
         ...learnMoreFor(c.input.compoundId),
