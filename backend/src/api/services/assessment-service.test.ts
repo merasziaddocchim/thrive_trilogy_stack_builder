@@ -120,7 +120,7 @@ test('report categorizes: underdosed Tier B NMN → Adjust with a dose-compariso
   const { report } = await assembleAssessment(withSpend, provider);
   const nmn = report.adjust.find((a) => a.compound === 'NMN');
   assert.ok(nmn, 'NMN should be in Adjust');
-  assert.match(nmn.reason, /17% below the range used in human research \(300–500 mg\)/);
+  assert.match(nmn.reason, /17% below the range we compare with \(300–500 mg\)/);
   assert.ok(!report.stop.some((s) => s.compound === 'NMN'), 'underdosing is not a reason to Stop');
 });
 

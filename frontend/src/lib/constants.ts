@@ -168,6 +168,16 @@ export const CONFIRM_NO_DOSE_BADGE = 'Add a dose';
 export const CONFIRM_NO_DOSE_BODY =
   'No dose entered. We can still show your evidence tier, but not whether your dose is in range.';
 
+/**
+ * Every dose on this screen is what the person takes in a DAY, worked out from what they typed: "500 mg
+ * 3 times a day" shows as 1500 mg per day. Proposed 2027-01-02, awaiting founder approval.
+ */
+export const perDay = (dose: string) => `${dose} per day`;
+export const DOSE_FIELD_LABEL = 'Dose per day';
+/** A number was typed, but it can be read in two ways ("250-500 mg", "500 mg, 2 capsules"). */
+export const CONFIRM_DOSE_UNCLEAR =
+  "We couldn't tell your daily dose from this. Use the pencil to enter it, or this item won't be scored.";
+
 /** Badge for a match that genuinely is uncertain — the only case that keeps warning styling. */
 export const CONFIRM_UNCERTAIN_BADGE = 'Not sure about this match';
 
@@ -207,6 +217,8 @@ export const CONFIRM_LOOKUP_FAILED =
   'We couldn\'t look up the name you changed. If you continue, that item is left out of your score.';
 
 /** Report: the waste card when we do not know what the scored compounds cost. */
+export const WASTE_EXPLAINED =
+  'An estimate range across a year: duplicate products, plus part of the spend on doses that no study we reviewed has used. Never a single false-precision figure.';
 export const WASTE_NOT_ESTIMATED =
   'Not estimated. We don\'t have a monthly spend for the compounds we scored.';
 
@@ -229,14 +241,14 @@ export const WASTE_NOT_ESTIMATED =
 // =============================================================================
 export const SECTION_DESCRIPTIONS = {
   Stop: 'Duplicate spend, and compounds the reviewed evidence doesn\'t support.',
-  Adjust: 'Your dose is outside the studied range. Open each item to see what the studies found.',
-  Keep: 'Your dose is inside the studied range. Open each item to see what the studies found.',
+  Adjust: 'Your dose is outside the range we compare with. Open each item to see what the studies found.',
+  Keep: 'Your dose is inside the range we compare with. Open each item to see what the studies found.',
 } as const;
 
 export const SECTION_EMPTY_STATES = {
   Stop: 'Nothing in your stack looks like wasted spend.',
-  Adjust: 'Every dose we could check sits inside its studied range.',
-  Keep: 'Nothing in your stack is currently inside its studied range.',
+  Adjust: 'Every dose we could check sits inside the range we compare with.',
+  Keep: 'Nothing in your stack is currently inside the range we compare with.',
 } as const;
 
 // Shown when the server is asleep and a visitor is waiting for it. Founder-approved 2027-01-01. The

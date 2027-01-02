@@ -12,25 +12,31 @@ export function tierLetter(tier: EvidenceTier): TierLetter {
   return tier.charAt(0) as TierLetter;
 }
 
-/** Dose comparison — permitted for Tier A/B only (CLAIMS §4/§9). */
+/**
+ * Where a dose sits against the range we compare with (§9).
+ *
+ * Never "the range used in human research": it is our own selection, narrower than what has been studied,
+ * and the old wording was false for six of the seven scored compounds (2027-01-02). Not "the range we
+ * use" either, which can be read as an instruction to take it.
+ * It also named one paper as the basis of the whole range; the row lists every paper instead.
+ */
 export function doseComparison(params: {
   compound: string;
   amount: number;
   unit: string;
-  percent: number; // signed; negative = below the studied range
+  percent: number; // signed; negative = below the range
   rangeLow: number;
   rangeHigh: number;
-  sourceShortName: string;
 }): string {
   const dir = params.percent < 0 ? 'below' : 'above';
   return (
     `Your current intake of ${params.compound} is ${params.amount} ${params.unit} — ` +
-    `${Math.abs(params.percent)}% ${dir} the range used in human research ` +
-    `(${params.rangeLow}–${params.rangeHigh} ${params.unit}), based on ${params.sourceShortName}.`
+    `${Math.abs(params.percent)}% ${dir} the range we compare with ` +
+    `(${params.rangeLow}–${params.rangeHigh} ${params.unit}).`
   );
 }
 
-/** Within-range statement (Tier A/B) — a factual comparison, no benefit claim (CLAIMS §0). */
+/** Within-range statement — a factual comparison, no benefit claim (CLAIMS §0). */
 export function withinRangeNote(params: {
   compound: string;
   amount: number;
@@ -40,33 +46,17 @@ export function withinRangeNote(params: {
 }): string {
   return (
     `Your current intake of ${params.compound} is ${params.amount} ${params.unit}, within the ` +
-    `range used in human research (${params.rangeLow}–${params.rangeHigh} ${params.unit}).`
+    `range we compare with (${params.rangeLow}–${params.rangeHigh} ${params.unit}).`
   );
 }
 
 /**
- * Dose language for Tier C/D — heavily hedged, NO dose-adequacy verdict (CLAIMS §4/§9).
- *
- * Wording replaced 2026-07-31 (founder-approved). The previous sentence began "Preliminary,
- * non-human research on X..." and was false on every parameter it fired for: under §4a, Tier C
- * means the human evidence is UNREPLICATED, explicitly not that it is animal-only — §4a says so
- * in terms ("A Tier C rating does NOT mean the evidence is animal-only or poor quality"). Every
- * C_limited parameter in batch 1 is backed by human controlled trials. It also rendered
- * "Preliminary", Tier D's public label (CLAIMS §4), on Tier C rows.
- *
- * `amount` is REQUIRED: the approved wording has no variant for a missing dose, and the only
- * caller reaches this after the scoring gate, which drops any item whose labelDoseMg is null.
- * Typing it as required means "doses around undefined mg" cannot be constructed.
- *
- * `_unit` is retained so the existing call site is untouched, but is deliberately unused: the
- * approved wording fixes the unit as mg, which is correct by construction because `labelDoseMg`
- * has already been normalised to milligrams by toMg() before it reaches here.
+ * For a dose outside our range that a reviewed study did give people (§4d). The figures come from
+ * dose_records (db/studied-doses.ts), never from our range.
  */
-export function preliminaryDoseNote(compound: string, amount: number, _unit?: string): string {
-  return (
-    `Studies of ${compound} have used doses around ${amount} mg. ` +
-    `That evidence has not been independently replicated, so an optimal dose has not been established.`
-  );
+export function studiedDosesNote(params: { lowMg: number; highMg: number }): string {
+  const doses = params.lowMg === params.highMg ? `a dose of ${params.lowMg} mg` : `doses from ${params.lowMg} to ${params.highMg} mg`;
+  return `Studies we reviewed have tested ${doses}, so we don't count this as waste.`;
 }
 
 /**
@@ -298,15 +288,15 @@ export interface ScoreConstraints {
 export function scoreInterpretation(c: ScoreConstraints): string | null {
   if (c.doses === 'unknown') return null;
   if (c.doses === 'some_outside' && c.evidenceCaps) {
-    return `Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.`;
+    return `Some of your doses sit outside the range we compare with, and the evidence behind some compounds limits how high this score can go.`;
   }
   if (c.doses === 'some_outside') {
-    return `Some of your doses sit outside the range used in human research, which is what limits this score.`;
+    return `Some of your doses sit outside the range we compare with, which is what limits this score.`;
   }
   if (c.evidenceCaps) {
-    return `Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.`;
+    return `Every dose we scored sits inside the range we compare with. What limits this score is the strength of the evidence behind these compounds, not your dosing.`;
   }
-  return `Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A.`;
+  return `Every dose we scored sits inside the range we compare with, and every compound we scored is at Evidence Tier A.`;
 }
 
 /**

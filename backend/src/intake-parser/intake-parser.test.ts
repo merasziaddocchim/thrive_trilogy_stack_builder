@@ -368,7 +368,8 @@ test('a comma after a number that belongs to the NAME is not a separator', async
 });
 
 test('a dose of zero is a misread, so it is asked for rather than scored', async () => {
-  for (const line of ['NMN 0 mg', 'NMN 0', 'NMN 1 000 mg']) {
+  // "NMN 1 000 mg" was in this list until 2027-01-02. It is now read as 1000 mg (daily-dose.test.ts).
+  for (const line of ['NMN 0 mg', 'NMN 0', 'NMN 000 mg']) {
     const [item] = await parseIntake(line, COMPOUNDS);
     assert.equal(item.dose, null, line);
     assert.equal(item.doseState, 'missing', line);

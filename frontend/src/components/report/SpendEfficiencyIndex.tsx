@@ -6,7 +6,7 @@
 // NOTHING SCORED IS NOT A SCORE OF ZERO (CLAIMS_COMPLIANCE §4e). `score` is null when no compound
 // was scored; rendering that as "0/100" told people whose supplements we simply have not
 // reviewed that they had failed. The reason takes the number's place, and the waste card goes.
-import { TERMS, EVIDENCE_TIER_CEILINGS, WASTE_NOT_ESTIMATED } from '@/lib/constants';
+import { TERMS, EVIDENCE_TIER_CEILINGS, WASTE_EXPLAINED, WASTE_NOT_ESTIMATED } from '@/lib/constants';
 
 export function SpendEfficiencyIndex({
   score,
@@ -77,10 +77,7 @@ export function SpendEfficiencyIndex({
             <p className="nums-tabular mt-1 font-display text-2xl font-700 text-headline">
               ${waste.low.toLocaleString()}–${waste.high.toLocaleString()}
             </p>
-            <p className="mt-2 text-sm text-muted">
-              An estimate range across a year — redundant and underdosed spend combined. Never a
-              single false-precision figure.
-            </p>
+            <p className="mt-2 text-sm text-muted">{WASTE_EXPLAINED}</p>
           </>
         ) : (
           <p className="mt-2 text-sm text-body">{WASTE_NOT_ESTIMATED}</p>

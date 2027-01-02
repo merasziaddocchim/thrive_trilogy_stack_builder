@@ -69,7 +69,7 @@ export default function HomePage() {
             {
               icon: <IconScale className="h-6 w-6" />,
               title: 'Dose vs. research',
-              body: 'Where the evidence allows, your dose compared against the range actually used in human research — above, below, or within.',
+              body: 'Where the evidence allows, your dose compared with the range we set — above, below, or within.',
             },
             {
               icon: <IconMagnifier className="h-6 w-6" />,
@@ -102,7 +102,7 @@ export default function HomePage() {
             <Card>
               <TierBadge tier="B" />
               <p className="mt-3 font-600 text-headline">
-                Your NMN dose is 17% below the range used in human research (300–500 mg).
+                Your NMN dose is 17% below the range we compare with (300–500 mg).
               </p>
               <p className="mt-2 text-sm text-muted">Based on a single human trial. Tier B.</p>
             </Card>

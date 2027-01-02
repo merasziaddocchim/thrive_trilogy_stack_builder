@@ -52,6 +52,8 @@ export function underdosingWasteMonthly(
   let point = 0;
   for (const s of scored) {
     if (redundantItemIds.has(s)) continue;
+    // A dose that a reviewed study gave people is not waste, even outside the range we compare with.
+    if (s.sub.usedInStudies) continue;
     const da = s.sub.dosingAccuracy;
     if (da >= 100) continue;
     const shortfall = (100 - da) / 100;

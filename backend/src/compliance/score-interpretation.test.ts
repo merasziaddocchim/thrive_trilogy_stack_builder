@@ -34,7 +34,7 @@ test('the four states produce four distinct sentences', () => {
 test('neither constraint binds', () => {
   assert.equal(
     NEITHER,
-    'Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A.',
+    'Every dose we scored sits inside the range we compare with, and every compound we scored is at Evidence Tier A.',
   );
   for (const other of [EVIDENCE, DOSING, BOTH]) assert.notEqual(NEITHER, other);
 });
@@ -42,7 +42,7 @@ test('neither constraint binds', () => {
 test('evidence binds, dosing does not — the live 2026-08-06 case', () => {
   assert.equal(
     EVIDENCE,
-    'Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
+    'Every dose we scored sits inside the range we compare with. What limits this score is the strength of the evidence behind these compounds, not your dosing.',
   );
   // The specific defect: it must NOT say anything sits outside a studied range.
   assert.ok(!/sit outside the range/.test(EVIDENCE), 'must not claim doses are outside range');
@@ -52,7 +52,7 @@ test('evidence binds, dosing does not — the live 2026-08-06 case', () => {
 test('dosing binds, evidence does not', () => {
   assert.equal(
     DOSING,
-    'Some of your doses sit outside the range used in human research, which is what limits this score.',
+    'Some of your doses sit outside the range we compare with, which is what limits this score.',
   );
   for (const other of [NEITHER, EVIDENCE, BOTH]) assert.notEqual(DOSING, other);
 });
@@ -60,7 +60,7 @@ test('dosing binds, evidence does not', () => {
 test('both bind', () => {
   assert.equal(
     BOTH,
-    'Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go.',
+    'Some of your doses sit outside the range we compare with, and the evidence behind some compounds limits how high this score can go.',
   );
   for (const other of [NEITHER, EVIDENCE, DOSING]) assert.notEqual(BOTH, other);
 });

@@ -2,7 +2,7 @@
 // NO PRESCRIPTIVE DOSE — CLAIMS_COMPLIANCE §4d.
 //
 // "No section may render a prescriptive dose. A finding may state the user's dose, the range
-// used in human research, and the distance between them. It may not instruct the user to take
+// we compare with, and the distance between them. It may not instruct the user to take
 // a specific amount. ... Recommending a dose is clinical advice and this product does not give
 // it."
 //
@@ -29,7 +29,7 @@ const PRESCRIPTIVE = [
   /\b(?:aim for|move to|go up to|go down to|switch to|adjust to|raise it to|lower it to)\b/i,
   /\b(?:we|our|the)\s+recommend(?:ed|s|ation)?\b/i,
   // AN AMOUNT IS REQUIRED on this one. §4d forbids instructing "a specific amount", and the
-  // bare phrase is not that: the founder-approved preliminaryDoseNote ends "so an optimal dose
+  // bare phrase is not that: a founder-approved note, withdrawn 2027-01-02, ended "so an optimal dose
   // has not been established", which DENIES that a specific amount is known. Matching the words
   // alone flagged that sentence, which would have meant either weakening the rule or rewriting
   // approved copy. Requiring a quantity separates the assertion from its negation.
@@ -149,7 +149,7 @@ test('ANTI-VACUITY: the guard catches the sentences it exists to stop', async ()
   const mustNotFire = [
     'Studies of Fisetin have used doses around 200 mg. That evidence has not been independently replicated, so an optimal dose has not been established.',
     'Our reviewed database has no studied dose range for Spermidine, so your dose could not be compared against research.',
-    'Your current intake of Berberine is 500 mg — 44% below the range used in human research (900–1500 mg), based on Meta-analysis.',
+    'Your current intake of Berberine is 500 mg — 44% below the range we compare with (900–1500 mg).',
   ];
   for (const ok of mustNotFire) {
     const hit = PRESCRIPTIVE.find((p) => p.test(ok));
@@ -163,7 +163,7 @@ test('§4d: every Adjust row states the finding that put it there', async () => 
   for (const r of report.adjust) {
     // Either a distance statement, or — when there is no range — the reason there is no
     // distance to state. A row under a heading naming an action must say why it is there.
-    const statesDistance = /\d+% (?:below|above) the range used in human research/.test(r.reason);
+    const statesDistance = /\d+% (?:below|above) the range we compare with/.test(r.reason);
     const statesNoRange = /no studied dose range for/.test(r.reason);
     assert.ok(
       statesDistance || statesNoRange,
@@ -180,7 +180,7 @@ test('§4d: a Tier C item ABOVE its range still gets the distance statement', as
   const tmg = report.adjust.find((a) => a.compound.startsWith('TMG'));
   assert.ok(tmg, 'TMG 8000 mg against 2500-5000 mg belongs in Adjust');
   assert.equal(tmg.evidence_tier, 'C');
-  assert.match(tmg.reason, /60% above the range used in human research \(2500–5000 mg\)/);
+  assert.match(tmg.reason, /60% above the range we compare with \(2500–5000 mg\)/);
 });
 
 test('§4d: an item with no studied range lands in Adjust and says so', async () => {

@@ -232,7 +232,7 @@ export function PreviewStep({
       {/* Dose comparisons — Tier A/B ONLY, and only in State A (prompt §5). */}
       {stateA && data.dose_comparisons.length > 0 && (
         <section className="mt-8">
-          <h2 className="text-lg font-700 text-headline">Dose vs. studied range</h2>
+          <h2 className="text-lg font-700 text-headline">Your dose and the range we compare with</h2>
           <ul className="mt-3 space-y-2">
             {data.dose_comparisons.map((d) => (
               <li key={d.compound} className="rounded-lg border border-border bg-surface p-4">
@@ -245,9 +245,12 @@ export function PreviewStep({
                 )}
                 <p className="mt-1 text-sm text-body">
                   {d.percent_delta === 0
-                    ? `Your current intake of ${d.user_dose.amount} ${d.user_dose.unit} is within the range used in human research (${d.studied_range.low}–${d.studied_range.high} ${d.studied_range.unit}), based on ${d.source_short_name}.`
-                    : `Your current intake of ${d.compound} is ${d.user_dose.amount} ${d.user_dose.unit} — ${Math.abs(d.percent_delta)}% ${d.percent_delta < 0 ? 'below' : 'above'} the range used in human research (${d.studied_range.low}–${d.studied_range.high} ${d.studied_range.unit}), based on ${d.source_short_name}.`}
+                    ? `Your current intake of ${d.user_dose.amount} ${d.user_dose.unit} is within the range we compare with (${d.studied_range.low}–${d.studied_range.high} ${d.studied_range.unit}).`
+                    : `Your current intake of ${d.compound} is ${d.user_dose.amount} ${d.user_dose.unit} — ${Math.abs(d.percent_delta)}% ${d.percent_delta < 0 ? 'below' : 'above'} the range we compare with (${d.studied_range.low}–${d.studied_range.high} ${d.studied_range.unit}).`}
                 </p>
+                {d.studied_doses_note && (
+                  <p className="mt-1.5 text-sm text-body">{d.studied_doses_note}</p>
+                )}
                 {d.study_context_note && (
                   <p className="mt-1.5 text-sm text-body">{d.study_context_note}</p>
                 )}

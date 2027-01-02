@@ -12,6 +12,7 @@ import type { EvidenceProvider, ResolvedEvidence, UnreviewedCompound } from './a
 import type { EvidenceInteraction } from './pathway-overlap.js';
 import type { CompoundRef } from '../../intake-parser/index.js';
 import { selectParameter } from '../../db/goals.js';
+import { studiedDoses } from '../../db/studied-doses.js';
 import { sourceLinks } from '../../compliance/source-links.js';
 import { ELEMENTAL_IDS } from '../../compliance/elemental-dose.js';
 
@@ -29,7 +30,7 @@ export const dbEvidenceProvider: EvidenceProvider = {
     if (compoundIds.length === 0) return map;
 
     const db = await getDb();
-    const { scoringParameters, compounds, sources } = await import('../../db/schema.js');
+    const { scoringParameters, compounds, sources, doseRecords } = await import('../../db/schema.js');
 
     const params = await db
       .select()
@@ -52,6 +53,13 @@ export const dbEvidenceProvider: EvidenceProvider = {
       (cited.length ? await db.select().from(sources).where(inArray(sources.sourceId, cited)) : []).map((s) => [s.sourceId, s]),
     );
 
+    // Every reviewed study of the compound, whatever outcome it measured.
+    const doses = await db
+      .select({ compoundId: doseRecords.compoundId, studiedDoseMinMg: doseRecords.studiedDoseMinMg, studiedDoseMaxMg: doseRecords.studiedDoseMaxMg })
+      .from(doseRecords)
+      .innerJoin(sources, eq(sources.sourceId, doseRecords.sourceId))
+      .where(and(inArray(doseRecords.compoundId, compoundIds), eq(sources.extractionStatus, 'human_reviewed')));
+
     for (const id of compoundIds) {
       const forCompound = params.filter((p) => p.compoundId === id);
       // CLAIMS_COMPLIANCE §4b: exact goal match, else highest Evidence Tier, ties by goal_tag
@@ -73,6 +81,7 @@ export const dbEvidenceProvider: EvidenceProvider = {
         directionOfEvidence: p.directionOfEvidence,
         rangeLowMg: p.recommendedRangeLowMg,
         rangeHighMg: p.recommendedRangeHighMg,
+        studiedDoses: studiedDoses(doses.filter((d) => d.compoundId === id)),
         bioavailabilityAdjustmentFactor: p.bioavailabilityAdjustmentFactor ?? 1,
         evidenceTier: p.evidenceTier,
         contributingSourceIds: p.contributingSourceIds,

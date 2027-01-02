@@ -8,7 +8,7 @@ Technical hooks that enforce CLAIMS_COMPLIANCE.md at the API layer (TECH_DOCS §
   a stub. It is the only source of user-facing finding/headline text: every string the
   API renders about a compound comes from one of its functions, so no freehand or
   LLM-generated claim sentence can reach a response. Exports `tierLetter`,
-  `doseComparison`, `withinRangeNote`, `preliminaryDoseNote`, `redundancyFlag`,
+  `doseComparison`, `withinRangeNote`, `studiedDosesNote`, `redundancyFlag`,
   `recognizedSummary`, `tierDisclosure`, plus the `TierLetter` type. Tier-appropriate
   hedging is built in per CLAIMS_COMPLIANCE §4 — Tier C/D never state a dose-adequacy
   verdict.

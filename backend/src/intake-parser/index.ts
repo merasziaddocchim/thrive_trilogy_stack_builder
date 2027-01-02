@@ -21,6 +21,9 @@ export { HeuristicExtractor, LlmExtractor } from './extractor.js';
 export { matchCompound, normalize, HIGH_CONFIDENCE_THRESHOLD, LOW_CONFIDENCE_THRESHOLD } from './matcher.js';
 export { KNOWN_UNITS, normalizeUnit, usableDefaultUnit, type KnownUnit } from './units.js';
 
+/** A bare number above this was not meant in grams, even where grams are the compound's unit. */
+const MAX_BARE_GRAMS = 100;
+
 export interface ParseOptions {
   /** Defaults to the deterministic HeuristicExtractor; inject LlmExtractor in production. */
   extractor?: Extractor;
@@ -33,7 +36,7 @@ export interface ParseOptions {
  * (CLAIMS_COMPLIANCE §4b):
  *
  *   `confidence` — did we recognize the compound? Purely the matcher's verdict.
- *   `doseState`  — is the dose complete? explicit / assumed / missing.
+ *   `doseState`  — is the dose complete? explicit / assumed / missing / unclear.
  *
  * Until 2026-08-01 a recognized compound with no interpretable dose was downgraded to 'low'
  * confidence, which rendered "Low confidence — please check" beside a compound we had matched
@@ -51,19 +54,22 @@ export async function parseIntake(
   opts: ParseOptions = {},
 ): Promise<ParsedItem[]> {
   const extractor = opts.extractor ?? new HeuristicExtractor();
-  const candidates = await extractor.extract(text);
+  const candidates = await extractor.extract(text, compounds);
 
   return candidates.map((c, i) => {
     const match = matchCompound(c.nameGuess, compounds);
 
     let dose = c.dose;
-    let doseState: DoseState = dose != null ? 'explicit' : 'missing';
+    let doseState: DoseState = dose != null ? 'explicit' : c.doseUnclear ? 'unclear' : 'missing';
 
     if (dose == null && c.unitlessAmount != null) {
       // Only the matched compound's own stored unit may resolve this — never a constant, a
       // product label, a brand catalogue, or any affiliate source (CLAIMS_COMPLIANCE §4b).
       const unit = usableDefaultUnit(match.compound?.defaultUnit);
-      if (unit != null) {
+      if (unit === 'g' && c.unitlessAmount > MAX_BARE_GRAMS) {
+        // "creatine 5000" is 5000 mg to whoever typed it. Ask, rather than score five kilograms.
+        doseState = 'unclear';
+      } else if (unit != null) {
         dose = { amount: c.unitlessAmount, unit };
         doseState = 'assumed';
       }

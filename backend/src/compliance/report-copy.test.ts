@@ -37,7 +37,7 @@ test('Adjust and Keep describe the dose, never the evidence (§4a, §4d)', () =>
   }
 });
 
-test('"outside the studied range" is true of every Adjust row: no scored compound lacks a range', () => {
+test('"outside the range we compare with" is true of every Adjust row: no scored compound lacks a range', () => {
   // §4d also sends a compound WITHOUT a studied range to Adjust. If one is ever added, this fails and
   // the sentence above it needs new wording.
   for (const p of [...SEED_SCORING_PARAMETERS, ...CREATINE.parameters, ...MAGNESIUM.parameters]) {

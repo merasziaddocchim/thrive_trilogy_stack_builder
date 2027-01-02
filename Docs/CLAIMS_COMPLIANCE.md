@@ -241,6 +241,13 @@ Compound-match confidence and dose completeness are separate states and must
 be presented separately. The absence of a dose is not evidence of an uncertain
 compound match and must not be rendered as one.
 
+**A dose is per day (2027-01-02, wording awaiting founder approval).** Studied ranges
+are per day, so the daily amount is worked out from what was typed, and the Confirm
+screen shows it as "1500 mg per day" above the user's own words. Where the text can be
+read in two ways ("250-500 mg", "500 mg, 2 capsules"), nothing is chosen. The item is
+left without a dose and the user is asked:
+> "We couldn't tell your daily dose from this. Use the pencil to enter it, or this item won't be scored."
+
 ---
 
 ## 4c. Outcome matching disclosure (originated 2026-08-01)
@@ -291,7 +298,7 @@ One exception: a null finding on a nutrient listed in §4h goes to its own
 section instead.
 
 Adjust. The dose needs the user's attention. An item is placed here when its
-dose falls outside the range used in human research, or when no studied dose
+dose falls outside the range we compare with, or when no studied dose
 range exists for it and the dose therefore cannot be checked against
 research. Any item placed in Adjust must state the finding that put it
 there, regardless of its Evidence Tier: a section that names an action must
@@ -308,17 +315,31 @@ to Stop as well would penalise the same fact twice and tell the user to
 abandon a compound the reviewed evidence does not contradict.
 
 No section may render a prescriptive dose. A finding may state the user's
-dose, the range used in human research, and the distance between them. It
+dose, the range we compare with, and the distance between them. It
 may not instruct the user to take a specific amount. The section name
 carries the action and the sentence carries the evidence. Recommending a
 dose is clinical advice and this product does not give it.
 
-**Section descriptions (founder-approved 2027-01-01).** A compound with mixed
+**The range is ours, and we say so (2027-01-02, wording awaiting founder approval).**
+The range in `scoring_parameters` is our selection. It is narrower than what studies
+have given people, so it may never be called "the range used in human research".
+For six of the seven scored compounds that was contradicted by our own study records.
+- A dose outside our range that a reviewed study did use is **not counted as waste**,
+  and the row says so. It still lands in Adjust, and the score does not change.
+- The studied doses are read from `dose_records` and never typed in by hand.
+- A duplicate is still waste, whatever its dose.
+- No row may quote the user's own number back as a dose that studies used.
+> "Studies we reviewed have tested doses from {lowest} to {highest} mg, so we don't count this as waste."
+
+Beside Estimated Annual Waste:
+> "An estimate range across a year: duplicate products, plus part of the spend on doses that no study we reviewed has used. Never a single false-precision figure."
+
+**Section descriptions (founder-approved 2027-01-01; "the studied range" became "the range we compare with" on 2027-01-02, awaiting founder approval).** A compound with mixed
 findings is not grounds for Stop, so it lands in Adjust or Keep. Section 4a
 says mixed findings must never be presented as positive, so these two
 descriptions speak only of the dose:
-> **Adjust:** "Your dose is outside the studied range. Open each item to see what the studies found."
-> **Keep:** "Your dose is inside the studied range. Open each item to see what the studies found."
+> **Adjust:** "Your dose is outside the range we compare with. Open each item to see what the studies found."
+> **Keep:** "Your dose is inside the range we compare with. Open each item to see what the studies found."
 
 The emailed copy uses the first sentence of each: it has nothing to open and
 prints every detail. If a scored compound without a studied range is ever
@@ -394,14 +415,15 @@ sentence used where a dose is outside and evidence caps the score states the
 dose as a fact and attributes the limit to the evidence, so it is true whether
 or not dosing also bound.
 
-The four approved sentences (a test checks that the code matches them):
+The four approved sentences (a test checks that the code matches them). On 2027-01-02 "the range used in
+human research" became "the range we compare with" in all four, awaiting founder approval:
 
 | A scored dose is outside its range | Evidence caps the score | Sentence |
 |---|---|---|
-| no | no | Every dose we scored sits inside the range used in human research, and every compound we scored is at Evidence Tier A. |
-| no | yes | Every dose we scored sits inside the range used in human research. What limits this score is the strength of the evidence behind these compounds, not your dosing. |
-| yes | no | Some of your doses sit outside the range used in human research, which is what limits this score. |
-| yes | yes | Some of your doses sit outside the range used in human research, and the evidence behind some compounds limits how high this score can go. |
+| no | no | Every dose we scored sits inside the range we compare with, and every compound we scored is at Evidence Tier A. |
+| no | yes | Every dose we scored sits inside the range we compare with. What limits this score is the strength of the evidence behind these compounds, not your dosing. |
+| yes | no | Some of your doses sit outside the range we compare with, which is what limits this score. |
+| yes | yes | Some of your doses sit outside the range we compare with, and the evidence behind some compounds limits how high this score can go. |
 
 "Every dose we scored" replaced "Every dose you entered" on 2027-01-01. A stack
 can hold items that were not reviewed or not recognized. Their doses were never
@@ -678,11 +700,13 @@ This is the least settled area and the one most likely to change before launch. 
 
 Parameterized, pre-approved sentence structures. Copy and code should draw from these rather than freehand new claim language; anything not covered here goes through the escalation path (§11).
 
-**Dose comparison (Tier A/B only):**
-> "Your current intake of {compound} is {amount} — {percent}% {above/below} the range used in human research ({range_low}–{range_high} {unit}), based on {source_short_name}."
+**Dose comparison, every tier (2027-01-02, awaiting founder approval):**
+> "Your current intake of {compound} is {amount} — {percent}% {above/below} the range we compare with ({range_low}–{range_high} {unit})."
+> "Your current intake of {compound} is {amount}, within the range we compare with ({range_low}–{range_high} {unit})."
 
-**Dose comparison (Tier C/D — heavily hedged):**
-> "Preliminary, non-human research on {compound} has used doses around {amount}. Human clinical data on optimal dosing is not yet available."
+- "Based on {source}" is gone. It credited the whole range to the first paper listed, which was not always where its ends came from. The row still lists and links every paper.
+- Not "the range we use": it can be read as an instruction, and the §4d guard rejects it.
+- The old Tier C/D sentence ("... has used doses around {amount}") is withdrawn. It inserted the user's own dose.
 
 **Redundancy flag:**
 > "You're taking {n} products that each contain {shared_ingredient}. Combined, you're spending approximately ${amount}/month on overlapping sources."
@@ -789,6 +813,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
 | 2027-01-01 | §5b items 1 and 2 corrected, 4a and 4b added: deletion happens at the next sweep, hosting companies are third parties, and the operator and the companies are named. Legal page wording **approved by the founder the same day**. Not reviewed by a lawyer | Legal page review, 2027-01-01 |
 | 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **approved by the founder the same day** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
+| 2027-01-02 | §4b, §4d, §4f, §9: the range is called ours, a dose that a reviewed study used is not waste, and every dose is per day. **Wording awaiting founder approval** | Found on the live app: NR 2000 mg was "above the range used in human research" beside a cited trial at 2000 mg |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
 | 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
 | 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording founder-approved | Founder approval, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |

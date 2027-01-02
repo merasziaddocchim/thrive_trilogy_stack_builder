@@ -21,6 +21,12 @@ export interface ScoredCompoundInput {
   /** Studied range from scoring_parameters; null when no interpretable range exists. */
   rangeLowMg: number | null;
   rangeHighMg: number | null;
+  /**
+   * The lowest and highest dose any reviewed study of this compound gave. Wider than the range above, or
+   * absent when unknown. Used for waste only: it never changes the score.
+   */
+  studiedLowMg?: number | null;
+  studiedHighMg?: number | null;
   /** Multiplier for the user's delivery format (defaults to 1 when unknown). */
   bioavailabilityAdjustmentFactor: number;
 
@@ -55,6 +61,8 @@ export interface CompoundSubScore {
   evidenceTier: EvidenceTier;
   /** True when a studied range existed and the effective dose was inside it. */
   withinStudiedRange: boolean | null;
+  /** The dose is one that a reviewed study gave people, inside our range or not. */
+  usedInStudies: boolean;
 }
 
 export interface DollarWaste {

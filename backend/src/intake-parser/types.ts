@@ -20,8 +20,11 @@ export type MatchConfidence = 'high' | 'low' | 'unmatched';
  *   assumed  — a bare number resolved via the matched compound's stored default_unit. Must be
  *              disclosed to the user and remain editable before scoring (§4b).
  *   missing  — no number, or no usable default_unit. No unit is invented; dose stays null.
+ *   unclear  — there is a number, but not what it comes to per day ("250-500 mg", "500 mg, 2
+ *              capsules"). Dose stays null and the user is asked. Added 2027-01-02: these were guessed
+ *              and shown as recognized.
  */
-export type DoseState = 'explicit' | 'assumed' | 'missing';
+export type DoseState = 'explicit' | 'assumed' | 'missing' | 'unclear';
 
 /** A minimal view of a compound the parser matches against (from the compounds table). */
 export interface CompoundRef {
@@ -37,6 +40,7 @@ export interface CompoundRef {
 export interface RawCandidate {
   rawText: string;
   nameGuess: string;
+  /** Per DAY, whatever the text said: "500 mg 3 times a day" is 1500 mg. */
   dose: { amount: number; unit: string } | null;
   /**
    * A quantity the user typed with NO unit ("NMN 250"). Distinct from `dose: null`, which means
@@ -45,6 +49,8 @@ export interface RawCandidate {
    * matching, so it stays unresolved here by design.
    */
   unitlessAmount: number | null;
+  /** A number was typed, but what it comes to per day cannot be known from the text. */
+  doseUnclear?: boolean;
   deliveryFormat: DeliveryFormat | null;
   monthlyPrice: number | null;
 }
@@ -71,5 +77,6 @@ export interface ParsedItem {
  * production extractor both implement this, so the matching layer is agnostic to how spans
  * were produced. */
 export interface Extractor {
-  extract(text: string): Promise<RawCandidate[]>;
+  /** `compounds` lets the heuristic tell two products on one line from one product with a long name. */
+  extract(text: string, compounds?: CompoundRef[]): Promise<RawCandidate[]>;
 }
