@@ -13,7 +13,7 @@ import {
   IconReceipt,
   IconArrowRight,
 } from '@/components/ui/Icon';
-import { TERMS, REVIEWER, AI_ROLE_NOTE } from '@/lib/constants';
+import { TERMS, REVIEWER, AI_ROLE_NOTE, HOME_EXAMPLES } from '@/lib/constants';
 import { FaqSection } from '@/components/home/FaqSection';
 import { FaqPageSchema } from '@/components/seo/StructuredData';
 
@@ -64,7 +64,7 @@ export default function HomePage() {
             {
               icon: <IconLayers className="h-6 w-6" />,
               title: 'Overlap',
-              body: 'Duplicate or overlapping active ingredients across the products you take — the same compound paid for twice.',
+              body: 'Duplicate or overlapping active ingredients across the products you take — and what they cost together.',
             },
             {
               icon: <IconScale className="h-6 w-6" />,
@@ -100,29 +100,25 @@ export default function HomePage() {
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             <Card>
-              <TierBadge tier="B" />
-              <p className="mt-3 font-600 text-headline">
-                Your NMN dose is 17% below the range we compare with (300–500 mg).
-              </p>
-              <p className="mt-2 text-sm text-muted">Based on a single human trial. Tier B.</p>
+              <TierBadge tier="A" />
+              <p className="mt-3 font-600 text-headline">{HOME_EXAMPLES.dose}</p>
+              <p className="mt-2 text-sm text-muted">{HOME_EXAMPLES.doseNote}</p>
             </Card>
             <Card>
               <span className="inline-flex rounded-pill bg-stop-soft px-2.5 py-1 text-xs font-700 text-stop">
                 Overlap
               </span>
               <p className="mt-3 font-600 text-headline">
-                2 products in this stack each contain a NAD+ precursor — about $72/month on
-                overlapping sources.
+                {HOME_EXAMPLES.overlap}
               </p>
-              <p className="mt-2 text-sm text-muted">Redundant spend, not a benefit.</p>
+              <p className="mt-2 text-sm text-muted">{HOME_EXAMPLES.overlapNote}</p>
             </Card>
             <Card>
               <TierBadge tier="C" />
               <p className="mt-3 font-600 text-headline">
-                Preliminary, non-human research on this compound has used varied doses. Human
-                dosing data isn&apos;t available yet.
+                {HOME_EXAMPLES.extra}
               </p>
-              <p className="mt-2 text-sm text-muted">Tier C — not yet confirmed in human trials.</p>
+              <p className="mt-2 text-sm text-muted">{HOME_EXAMPLES.extraNote}</p>
             </Card>
           </div>
         </div>
@@ -140,7 +136,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 text-body">
               A free {TERMS.preview} shows what we recognized and how strong the evidence is. The
-              full {TERMS.sei}, {TERMS.annualWaste}, and your Stop / Keep / Start report open right
+              full {TERMS.sei}, {TERMS.annualWaste}, and your Stop / Adjust / Keep / Start report open right
               after it. No email needed.
             </p>
             <p className="mt-3 text-sm text-muted">
@@ -170,11 +166,11 @@ export default function HomePage() {
               </div>
             </div>
             <div className="mt-6 space-y-2">
-              {(['Stop', 'Keep', 'Start'] as const).map((s) => (
+              {(['Stop', 'Adjust', 'Keep', 'Start'] as const).map((s) => (
                 <div
                   key={s}
                   className={`flex items-center gap-3 rounded-md border-l-4 bg-surface-subtle px-3 py-2 ${
-                    s === 'Stop' ? 'border-stop' : s === 'Keep' ? 'border-keep' : 'border-start'
+                    s === 'Stop' ? 'border-stop' : s === 'Adjust' ? 'border-adjust' : s === 'Keep' ? 'border-keep' : 'border-start'
                   }`}
                 >
                   <span className="w-12 text-sm font-700 text-headline">{s}</span>

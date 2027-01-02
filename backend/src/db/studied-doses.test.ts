@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { studiedDoses } from './studied-doses.js';
 import { EVIDENCE_PACKS } from './evidence-packs.js';
+import { EVIDENCE_UPDATES } from './evidence-updates.js';
 import { SEED_COMPOUNDS, SEED_DOSE_RECORDS, SEED_SCORING_PARAMETERS, SEED_SOURCES } from './seed-data.js';
 import { noEffectText } from '../compliance/no-effect.js';
 import { assembleAssessment, type EvidenceProvider, type ResolvedEvidence } from '../api/services/assessment-service.js';
@@ -16,8 +17,9 @@ import { assembleAssessment, type EvidenceProvider, type ResolvedEvidence } from
 const PARAMETERS = [...SEED_SCORING_PARAMETERS, ...EVIDENCE_PACKS.flatMap((p) => p.parameters)].filter(
   (p) => !noEffectText(p.compoundId as string, p.directionOfEvidence ?? null), // vitamin D3 is never scored (§4h)
 );
-const RECORDS = [...SEED_DOSE_RECORDS, ...EVIDENCE_PACKS.flatMap((p) => p.doseRecords)];
-const SOURCES = [...SEED_SOURCES, ...EVIDENCE_PACKS.flatMap((p) => p.sources)];
+const UPDATES = EVIDENCE_UPDATES.filter((u) => u.signOff != null);
+const RECORDS = [...SEED_DOSE_RECORDS, ...EVIDENCE_PACKS.flatMap((p) => p.doseRecords), ...UPDATES.flatMap((u) => u.doseRecords)];
+const SOURCES = [...SEED_SOURCES, ...EVIDENCE_PACKS.flatMap((p) => p.sources), ...UPDATES.flatMap((u) => u.sources)];
 const nameOf = (id: string) => SEED_COMPOUNDS.find((c) => c.compoundId === id)!.canonicalName as string;
 const spanOf = (id: string) => studiedDoses(RECORDS.filter((r) => r.compoundId === id))!;
 
@@ -44,10 +46,10 @@ test('the studied doses come from the study records', () => {
   const spans = Object.fromEntries([...new Set(PARAMETERS.map((p) => p.compoundId as string))].map((id) => [nameOf(id).split(' (')[0], Object.values(spanOf(id))]));
   assert.deepEqual(spans, {
     NMN: [100, 1200],
-    NR: [1000, 2000],
-    Resveratrol: [75, 150],
+    NR: UPDATES.length ? [100, 2000] : [1000, 2000],
+    Resveratrol: UPDATES.length ? [40, 500] : [75, 150],
     Berberine: [500, 1500],
-    TMG: [2500, 6000],
+    TMG: UPDATES.length ? [1500, 6000] : [2500, 6000],
     Creatine: [1000, 35000],
     Magnesium: [20, 637],
   });
@@ -94,7 +96,7 @@ test('the score itself did not move: it still compares with our range', async ()
 
 test('a duplicate is still waste, so its row never says otherwise', async () => {
   const nmn = PARAMETERS.find((p) => nameOf(p.compoundId as string).startsWith('NMN') && p.goalTag === 'metabolic_health')!;
-  const r = await report(nmn, 1000, 2);
+  const r = await report(nmn, 1300, 2); // one 1300 mg product is above every study; two leave one to spare
   assert.equal(r.stop.length, 1);
   assert.doesNotMatch(r.stop[0].reason, /don't count this as waste|have used doses around/);
   assert.equal(r.stop[0].est_monthly_waste, 50);

@@ -128,3 +128,16 @@ test('every registry label, typed on its own, comes back as itself with no inven
   }
   assert.deepEqual(wrong, []);
 });
+
+test('common supplements we do not hold are never offered as something else', async () => {
+  // Each of these came back as a guess on 2027-01-02. The names mean one specific, different substance.
+  for (const name of [
+    'beta-alanine', 'L-citrulline', 'citrulline', 'L-tyrosine', 'L-arginine', 'L-glutamine', 'glutamine', 'carnitine', 'L-lysine', 'lysine',
+    'leucine', 'EAA', 'casein', 'biotin', 'thiamine', 'pantothenic acid', 'methylfolate', 'folinic acid', 'calcium citrate', 'strontium',
+    'zeaxanthin', 'grape seed extract', 'nicotine', 'dihydroberberine', 'NADH', 'NRH', 'cystine', 'cysteine', 'methionine', 'theacrine', 'uridine',
+  ]) {
+    const [item] = await parseIntake(`${name} 500 mg`, refs);
+    assert.equal(item.compoundId, null, `${name} became ${item.canonicalName}`);
+    assert.equal(item.confidence, 'unmatched');
+  }
+});

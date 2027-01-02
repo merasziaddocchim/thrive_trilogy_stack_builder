@@ -2,6 +2,7 @@
 // Kept separate so the request contract lives in one place.
 import type { AssessmentPayload } from '@/lib/types';
 import type { AuditState } from './audit-state';
+import { isOpenMatch } from './open-match';
 
 export function buildAssessmentPayload(state: AuditState): AssessmentPayload {
   return {
@@ -11,7 +12,9 @@ export function buildAssessmentPayload(state: AuditState): AssessmentPayload {
       // it divides that range up. A blank row the user added and never filled in is not an item.
       .filter((i) => i.compoundId || i.canonicalName?.trim() || i.rawText.trim())
       .map((i) => ({
-        compound_id: i.compoundId,
+        // A guess the user has not said yes to is an item we could not recognize. It is never scored:
+        // beta-alanine was once guessed to be TMG, and the report said to stop the real TMG.
+        compound_id: isOpenMatch(i) ? null : i.compoundId,
         canonical_name: i.canonicalName,
         dose: i.dose,
         delivery_format: i.deliveryFormat,

@@ -108,15 +108,14 @@ test('a "caution" interaction does not cap the score but is returned as a note',
 });
 
 // ---- Dollar waste ----------------------------------------------------------
-test('redundancy waste = cost of every product beyond the best-dosed keeper in a group', () => {
-  // Two NAD+ precursors sharing a pathway. NMN is well dosed (DA 100); NR is underdosed
-  // (150mg in a 250–500 range → DA 60), so the well-dosed NMN is the keeper and the $20 NR
-  // is redundant spend, regardless of price.
-  const nmn = base({ compoundId: 'nmn', labelDoseMg: 300, dollarsSpent: 30, sharedIngredientKey: 'nad_precursor' });
-  const nr = base({ compoundId: 'nr', labelDoseMg: 150, dollarsSpent: 20, sharedIngredientKey: 'nad_precursor' });
-  const r = scoreStack([nmn, nr]);
-  assert.equal(r.waste.redundancyMonthly, 20); // the non-keeper's monthly cost
-  assert.equal(r.waste.annualHigh >= r.waste.annualLow, true);
+test('redundancy waste = the whole price of every extra product, and only that', () => {
+  // Which product is extra is decided before scoring (combine-products.test.ts).
+  const kept = base({ compoundId: 'nmn', labelDoseMg: 300, dollarsSpent: 30 });
+  const extra = base({ compoundId: 'nmn', labelDoseMg: 900, dollarsSpent: 20, isExtra: true });
+  const r = scoreStack([kept, extra]);
+  assert.equal(r.waste.redundancyMonthly, 20);
+  assert.equal(r.waste.underdosingMonthlyHigh, 0, 'never counted a second time for its dose');
+  assert.equal(scoreStack([kept, { ...extra, isExtra: false }]).waste.redundancyMonthly, 0);
 });
 
 test('estimated annual waste is always a low–high range, never a single figure', () => {

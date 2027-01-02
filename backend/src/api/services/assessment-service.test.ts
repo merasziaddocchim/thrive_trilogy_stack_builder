@@ -230,18 +230,16 @@ test('§4d: a Tier C item inside its range lands in Keep, not Stop', async () =>
   assert.equal(report.adjust.length, 0);
 });
 
-test('§4d: duplicates — the extra Stops, the best-dosed copy continues to Adjust or Keep', async () => {
-  const dup: StoredIntake = {
-    goalTag: 'healthy_aging',
-    stackItems: [
-      { compoundId: 'cmp_berberine', labelDoseMg: 1000, deliveryFormat: 'standard_capsule', pricePaid: 22 }, // in range
-      { compoundId: 'cmp_berberine', labelDoseMg: 200, deliveryFormat: 'standard_capsule', pricePaid: 15 }, // way below
-    ],
-  };
-  const { report } = await assembleAssessment(dup, provider);
-  assert.equal(report.stop.length, 1, 'exactly one copy is the redundant extra');
-  assert.equal(report.stop[0].compound, 'Berberine');
-  assert.equal(report.stop[0].est_monthly_waste, 15, 'the extra wastes its whole cost — the cheaper, worse-dosed one');
-  assert.equal(report.keep.length, 1, 'the best-dosed copy is judged on its own dose');
-  assert.equal(report.keep[0].compound, 'Berberine');
+test('§4d: duplicates — judged on the total, and Stop is only for a product the others already cover', async () => {
+  const berberine = (labelDoseMg: number, pricePaid: number) =>
+    ({ compoundId: 'cmp_berberine', labelDoseMg, deliveryFormat: 'standard_capsule' as const, pricePaid });
+  const inside = (await assembleAssessment({ goalTag: 'healthy_aging', stackItems: [berberine(1000, 22), berberine(200, 15)] }, provider)).report;
+  assert.deepEqual([inside.stop.length, inside.adjust.length, inside.keep.length], [0, 0, 1]);
+  assert.match(inside.keep[0].note, /1200 mg/);
+
+  const over = (await assembleAssessment({ goalTag: 'healthy_aging', stackItems: [berberine(1000, 22), berberine(600, 15)] }, provider)).report;
+  assert.equal(over.stop.length, 1, 'exactly one is extra');
+  assert.equal(over.stop[0].est_monthly_waste, 15, '600 mg goes: without the other, 600 mg would be below the range');
+  assert.equal(over.keep.length, 1);
+  assert.match(over.keep[0].note, /1000 mg/);
 });

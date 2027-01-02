@@ -127,7 +127,6 @@ function scoreWith(params: LiveParam[], tierOf: (p: LiveParam) => EvidenceTier) 
       bioavailabilityAdjustmentFactor: p.bioFactor,
       evidenceTier: tierOf(p),
       contributingSourceIds: p.sourceIds,
-      sharedIngredientKey: compoundId,
     };
   });
   return scoreStack(inputs);

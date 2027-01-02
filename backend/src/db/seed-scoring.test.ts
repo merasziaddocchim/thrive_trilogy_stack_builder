@@ -30,7 +30,6 @@ function input(
     bioavailabilityAdjustmentFactor: p.bioavailabilityAdjustmentFactor ?? 1,
     evidenceTier: p.evidenceTier,
     contributingSourceIds: p.contributingSourceIds,
-    sharedIngredientKey: compoundId,
   };
 }
 

@@ -21,7 +21,7 @@ import type {
 
 export * from './types.js';
 export { computeCompoundSubScore } from './subscore.js';
-export { redundantItems, computeDollarWaste, type ScoredItem } from './waste.js';
+export { computeDollarWaste, type ScoredItem } from './waste.js';
 export { EVIDENCE_CEILINGS, OVERDOSE_PENALTY_SLOPE, SAFETY_AVOID_CAP } from './constants.js';
 
 /**

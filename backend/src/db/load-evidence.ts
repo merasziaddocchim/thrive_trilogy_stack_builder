@@ -8,12 +8,18 @@
 // To withdraw a compound, set its sign-off back to null first. Otherwise the next deploy adds back
 // whatever was deleted.
 import { EVIDENCE_PACKS } from './evidence-packs.js';
+import { EVIDENCE_UPDATES } from './evidence-updates.js';
 import { loadPack } from './load-evidence-pack.js';
+import { loadUpdate } from './load-evidence-update.js';
 
 async function main(): Promise<void> {
   for (const pack of EVIDENCE_PACKS) {
     if (pack.signOff == null) console.log(`${pack.name}: not signed off, skipped.`);
     else await loadPack(pack);
+  }
+  for (const update of EVIDENCE_UPDATES) {
+    if (update.signOff == null) console.log(`${update.name}: not signed off, skipped.`);
+    else await loadUpdate(update);
   }
 }
 
