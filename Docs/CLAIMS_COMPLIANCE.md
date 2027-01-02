@@ -241,7 +241,7 @@ Compound-match confidence and dose completeness are separate states and must
 be presented separately. The absence of a dose is not evidence of an uncertain
 compound match and must not be rendered as one.
 
-**A dose is per day (2027-01-02, wording awaiting founder approval).** Studied ranges
+**A dose is per day (2027-01-02, wording founder-approved the same day).** Studied ranges
 are per day, so the daily amount is worked out from what was typed, and the Confirm
 screen shows it as "1500 mg per day" above the user's own words. Where the text can be
 read in two ways ("250-500 mg", "500 mg, 2 capsules"), nothing is chosen. The item is
@@ -320,7 +320,7 @@ may not instruct the user to take a specific amount. The section name
 carries the action and the sentence carries the evidence. Recommending a
 dose is clinical advice and this product does not give it.
 
-**The range is ours, and we say so (2027-01-02, wording awaiting founder approval).**
+**The range is ours, and we say so (2027-01-02, wording founder-approved the same day).**
 The range in `scoring_parameters` is our selection. It is narrower than what studies
 have given people, so it may never be called "the range used in human research".
 For six of the seven scored compounds that was contradicted by our own study records.
@@ -334,7 +334,7 @@ For six of the seven scored compounds that was contradicted by our own study rec
 Beside Estimated Annual Waste:
 > "An estimate range across a year: duplicate products, plus part of the spend on doses that no study we reviewed has used. Never a single false-precision figure."
 
-**Section descriptions (founder-approved 2027-01-01; "the studied range" became "the range we compare with" on 2027-01-02, awaiting founder approval).** A compound with mixed
+**Section descriptions (founder-approved 2027-01-01; "the studied range" became "the range we compare with" on 2027-01-02, founder-approved the same day).** A compound with mixed
 findings is not grounds for Stop, so it lands in Adjust or Keep. Section 4a
 says mixed findings must never be presented as positive, so these two
 descriptions speak only of the dose:
@@ -416,7 +416,7 @@ dose as a fact and attributes the limit to the evidence, so it is true whether
 or not dosing also bound.
 
 The four approved sentences (a test checks that the code matches them). On 2027-01-02 "the range used in
-human research" became "the range we compare with" in all four, awaiting founder approval:
+human research" became "the range we compare with" in all four, founder-approved the same day:
 
 | A scored dose is outside its range | Evidence caps the score | Sentence |
 |---|---|---|
@@ -700,7 +700,7 @@ This is the least settled area and the one most likely to change before launch. 
 
 Parameterized, pre-approved sentence structures. Copy and code should draw from these rather than freehand new claim language; anything not covered here goes through the escalation path (§11).
 
-**Dose comparison, every tier (2027-01-02, awaiting founder approval):**
+**Dose comparison, every tier (founder-approved 2027-01-02):**
 > "Your current intake of {compound} is {amount} — {percent}% {above/below} the range we compare with ({range_low}–{range_high} {unit})."
 > "Your current intake of {compound} is {amount}, within the range we compare with ({range_low}–{range_high} {unit})."
 
@@ -813,7 +813,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
 | 2027-01-01 | §5b items 1 and 2 corrected, 4a and 4b added: deletion happens at the next sweep, hosting companies are third parties, and the operator and the companies are named. Legal page wording **approved by the founder the same day**. Not reviewed by a lawyer | Legal page review, 2027-01-01 |
 | 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **approved by the founder the same day** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
-| 2027-01-02 | §4b, §4d, §4f, §9: the range is called ours, a dose that a reviewed study used is not waste, and every dose is per day. **Wording awaiting founder approval** | Found on the live app: NR 2000 mg was "above the range used in human research" beside a cited trial at 2000 mg |
+| 2027-01-02 | §4b, §4d, §4f, §9: the range is called ours, a dose that a reviewed study used is not waste, and every dose is per day. Wording **approved by the founder the same day** | Found on the live app: NR 2000 mg was "above the range used in human research" beside a cited trial at 2000 mg |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
 | 2027-01-01 | §9 gains the magnesium context sentence and tier rationale | Founder approval, 2027-01-01. Argeros 2025, Mohammadi 2026, Dickinson 2006 |
 | 2027-01-01 | **Added §4g: mineral doses.** A magnesium dose is compared with studies only when the user says it counts the magnesium itself. All wording founder-approved | Founder approval, 2027-01-01. 21 CFR 101.36; NIH Office of Dietary Supplements |

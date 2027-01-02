@@ -170,7 +170,7 @@ export const CONFIRM_NO_DOSE_BODY =
 
 /**
  * Every dose on this screen is what the person takes in a DAY, worked out from what they typed: "500 mg
- * 3 times a day" shows as 1500 mg per day. Proposed 2027-01-02, awaiting founder approval.
+ * 3 times a day" shows as 1500 mg per day. Founder-approved 2027-01-02. Do not reword.
  */
 export const perDay = (dose: string) => `${dose} per day`;
 export const DOSE_FIELD_LABEL = 'Dose per day';
