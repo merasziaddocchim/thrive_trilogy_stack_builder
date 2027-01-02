@@ -563,7 +563,7 @@ know the reader's level.
 Doses in IU are converted for vitamin D only, at 40 IU to 1 mcg (NIH). Every
 other compound's IU stays unconverted (§4b).
 
-## 4i. Safety notes (2027-01-02, rule and wording awaiting founder approval)
+## 4i. Safety notes (2027-01-02, rule and wording founder-approved the same day)
 
 The live app said nothing about 20 g of berberine a day and never mentioned
 pregnancy. A safety note now comes first on the Preview, the report and the
@@ -580,8 +580,8 @@ emailed copy, above the score.
   shown whenever the compound is in the stack, whatever the dose. Each was read on
   the page it links to. A new one needs a source and founder approval.
 - **Zinc, selenium and vitamin C:** the three limits come from NIH fact sheets that
-  refuse automated reading. They were seen in search results only, so the founder
-  checks them on the page before approval.
+  refuse automated reading. They were first seen in search results only. The founder
+  was asked to check them on the page and approved them (2027-01-02).
 - **No product link** is offered for a compound under Stop, for one with a "too
   much" note, or, when the person answers yes to the health question, for one with
   a caution (§6).
@@ -679,7 +679,7 @@ Source: 16 CFR Part 255 (Guides Concerning Endorsements and Testimonials); FTC's
 
 **Direct implication for this product:** the diagnosis score and the "start" (affiliate) recommendations must be computed by genuinely independent logic — affiliate relationships must never influence `evidence_tier`, `recommended_range`, or the composite score. This has to be true, checkable, and stated, not just asserted. Suggested public claim: *"Your Stack Score is calculated independently of any affiliate relationship. Products we link to may earn us a commission; this never affects your score or evidence ratings."*
 
-**What may be offered (2027-01-02, awaiting founder approval).** Products are shown only for reviewed compounds in the person's own stack, and a bundle only when the stack holds every reviewed compound in it. Findings can take a product away (§4i) and never add or rank one. The former "Also available" list, seven products unrelated to the stack, is gone.
+**What may be offered (founder-approved 2027-01-02).** Products are shown only for reviewed compounds in the person's own stack, and a bundle only when the stack holds every reviewed compound in it. Findings can take a product away (§4i) and never add or rank one. The former "Also available" list, seven products unrelated to the stack, is gone.
 
 **FTC's four-factor "clear and conspicuous" test** — every disclosure on the platform should pass all four:
 1. **Proximity** — physically close to the claim/link it qualifies
@@ -835,7 +835,7 @@ Tier rationale, metabolic health:
 **A monthly spend range stood in for missing prices** (method: `TECH_DOCS.md` §2 Step 0):
 > "Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose."
 
-**The user answered yes to the pregnancy, medication or condition question** (pregnancy added 2027-01-02, awaiting founder approval; §11 item 4; rendered at the top of the report whenever the answer is "yes", whatever the stack holds):
+**The user answered yes to the pregnancy, medication or condition question** (pregnancy added and founder-approved 2027-01-02; §11 item 4; rendered at the top of the report whenever the answer is "yes", whatever the stack holds):
 > **Talk to a physician before changing your stack**
 > "You told us you are pregnant or breastfeeding, take a medication, or have a condition that could affect supplement safety. This report does not fully check your stack against any of these, so go over it with a physician before you start, stop, or change anything."
 
@@ -885,7 +885,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
 | 2027-01-01 | §5b items 1 and 2 corrected, 4a and 4b added: deletion happens at the next sweep, hosting companies are third parties, and the operator and the companies are named. Legal page wording **approved by the founder the same day**. Not reviewed by a lawyer | Legal page review, 2027-01-01 |
 | 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **approved by the founder the same day** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
-| 2027-01-02 | New §4i: safety notes for high doses, pregnancy, medicines and the liver. §6: products only for compounds in the stack, and none under Stop, too high, or with a caution that applies. §5b: the lifestyle and "what matters most" questions are gone. **Wording awaiting founder approval** | Audit of the live app, step 2 |
+| 2027-01-02 | New §4i: safety notes for high doses, pregnancy, medicines and the liver. §6: products only for compounds in the stack, and none under Stop, too high, or with a caution that applies. §5b: the lifestyle and "what matters most" questions are gone. Wording founder-approved | Audit of the live app, step 2 |
 | 2027-01-02 | §4d: products of one compound are added up before anything is called a duplicate. §4b: an uncertain match needs a yes. §4: short tier definitions for the methodology page. Wording founder-approved | Audit of the live app, step 1 |
 | 2027-01-02 | §4b, §4d, §4f, §9: the range is called ours, a dose that a reviewed study used is not waste, and every dose is per day. Wording **approved by the founder the same day** | Found on the live app: NR 2000 mg was "above the range used in human research" beside a cited trial at 2000 mg |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |

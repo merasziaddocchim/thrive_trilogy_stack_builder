@@ -23,7 +23,7 @@ const nih = (nutrient: string, page: string): SourceLink => ({
 
 export const MAGNESIUM_LIMIT_MG = 350; // from supplements and medicines only
 export const VITAMIN_D_LIMIT_IU = 4000; // from every source, food included
-// From every source. The fact sheets refuse automated reading, so the founder checks these three by eye.
+// From every source. The fact sheets refuse automated reading; founder-approved 2027-01-02 (CLAIMS §4i).
 export const ZINC_LIMIT_MG = 40;
 export const SELENIUM_LIMIT_MCG = 400;
 export const VITAMIN_C_LIMIT_MG = 2000;
