@@ -358,22 +358,58 @@ export function spendShareNote(): string {
   return `Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose.`;
 }
 
+/** §4i. Above the notes at the top of the Preview, the report and the email. */
+export const SAFETY_NOTES_HEADING = 'Safety notes for what you take';
+export const SAFETY_NOTES_INTRO = 'These are not part of your score. Talk to a physician or pharmacist if any of them applies to you.';
+
+/** §4i: more than our range and more than any study we hold. Says what we do not know, and no harm we cannot show. */
+export function aboveAllStudiesNote(params: { compound: string; totalMg: number; atLeast: boolean }): string {
+  return (
+    `Your daily total is ${params.atLeast ? 'at least ' : ''}${round(params.totalMg)} mg of ${params.compound}. ` +
+    `That is above the range we compare with and above every amount tested in the studies we reviewed, so we can't say it is safe. ` +
+    `Talk to a physician before going on with this amount.`
+  );
+}
+
+/** §4i: over a US upper limit for a nutrient we have not reviewed. Amounts arrive with their unit. */
+export function nutrientLimitNote(params: { nutrient: string; total: string; limit: string; atLeast: boolean; compoundWeight?: string }): string {
+  return (
+    `Your supplements add up to ${params.atLeast ? 'at least ' : ''}${params.total} of ${params.nutrient}. ` +
+    `That is above ${params.limit}, the US daily upper limit for ${params.nutrient} from food and supplements together. ` +
+    (params.compoundWeight ? `If your label gives the weight of a whole compound, such as ${params.compoundWeight}, the ${params.nutrient} in it is less. ` : '') +
+    `Talk to a physician before going on with this amount.`
+  );
+}
+
+/** §4i: published cautions, each read on the page that safety-notes.ts links beside it. */
+export const CAUTIONS = {
+  berberine: 'People who are pregnant or breastfeeding should not use berberine, and it should not be given to infants. It might also interact with medicines.',
+  ashwagandha:
+    'Ashwagandha should be avoided during pregnancy and should not be used while breastfeeding. It might interact with some medicines, including those for diabetes, high blood pressure and the thyroid, and with sedatives. Liver injury has been reported, although rarely.',
+  curcumin: 'Turmeric supplements may be unsafe during pregnancy. Liver damage has been reported in some people who used curcumin products made to absorb better.',
+  greenTeaExtract: 'Liver injury has been reported in some people who used green tea extracts, although it is uncommon. Green tea may also interact with medicines.',
+  coq10: 'CoQ10 may interact with warfarin, a blood thinner, and with insulin. It may also not be compatible with some types of cancer treatment.',
+  melatonin:
+    'People with epilepsy, and people who take blood thinners, need to be under medical supervision when taking melatonin. Its safety in pregnancy and breastfeeding has not been studied enough.',
+  vitaminK2:
+    'In one study, low doses of vitamin K2 weakened the effect of a blood thinner of the same type as warfarin. Its authors say people who take these medicines should avoid vitamin K2 supplements.',
+} as const;
+
 /**
  * §11.4 — shown when the user answered YES to the medication-or-condition question. That screen
  * promises the report "will highlight when a conversation with a qualified clinician may be
  * appropriate", and until 2026-12-31 nothing did: the answer was dropped at the API.
  *
- * It says plainly that the report does NOT check medications, because the app never asks which
- * one. It repeats the question's own words and infers nothing further about the person.
- *
- * Founder-approved copy (2026-12-31), inserted verbatim. Do not reword.
+ * It says plainly that the report does not fully check these, because the app never asks which one
+ * applies. It repeats the question's own words and infers nothing further about the person.
+ * Pregnancy and breastfeeding were added 2027-01-02.
  */
 export function clinicianNote(): { heading: string; body: string } {
   return {
     heading: 'Talk to a physician before changing your stack',
     body:
-      'You told us you take a medication or have a condition that could affect supplement safety. ' +
-      'This report does not check your stack against medications or conditions, so go over it with ' +
+      'You told us you are pregnant or breastfeeding, take a medication, or have a condition that could affect supplement safety. ' +
+      'This report does not fully check your stack against any of these, so go over it with ' +
       'a physician before you start, stop, or change anything.',
   };
 }

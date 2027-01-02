@@ -22,6 +22,8 @@ import {
   doseComparison,
   withinRangeNote,
   studiedDosesNote,
+  aboveAllStudiesNote,
+  nutrientLimitNote,
   combinedProductsNote,
   extraProductNote,
   redundancyFlag,
@@ -81,6 +83,8 @@ const RENDERED: Array<{ name: string; text: string }> = [
   },
   { name: 'combinedProductsNote', text: `${combinedProductsNote({ counted: 2, unread: 0 })} ${combinedProductsNote({ counted: 1, unread: 1 })}` },
   { name: 'extraProductNote', text: extraProductNote({ productMg: 1000, totalMg: 2000, restMg: 1000 }) },
+  { name: 'aboveAllStudiesNote', text: aboveAllStudiesNote({ compound: 'Berberine', totalMg: 20000, atLeast: true }) },
+  { name: 'nutrientLimitNote', text: nutrientLimitNote({ nutrient: 'zinc', total: '100 mg', limit: '40 mg', atLeast: false, compoundWeight: 'zinc gluconate' }) },
   { name: 'studiedDosesNote', text: studiedDosesNote({ lowMg: 100, highMg: 1200 }) },
   {
     name: 'redundancyFlag',
@@ -346,7 +350,7 @@ test('the copy approved on 2026-12-31 renders word for word, and matches CLAIMS_
     [clinicianNote().heading, 'Talk to a physician before changing your stack'],
     [
       clinicianNote().body,
-      'You told us you take a medication or have a condition that could affect supplement safety. This report does not check your stack against medications or conditions, so go over it with a physician before you start, stop, or change anything.',
+      'You told us you are pregnant or breastfeeding, take a medication, or have a condition that could affect supplement safety. This report does not fully check your stack against any of these, so go over it with a physician before you start, stop, or change anything.',
     ],
   ] as const;
   const doc = readFileSync(new URL('../../../Docs/CLAIMS_COMPLIANCE.md', import.meta.url), 'utf8');

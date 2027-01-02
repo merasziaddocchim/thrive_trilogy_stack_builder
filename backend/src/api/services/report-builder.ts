@@ -37,10 +37,10 @@ import {
   recognizedSummary,
   type TierLetter,
 } from '../../compliance/claim-templates.js';
-import { routeFinding } from '../../compliance/finding-routing.js';
+import { routeFinding, type FindingSection } from '../../compliance/finding-routing.js';
 import { studyContextNote } from '../../compliance/study-context.js';
 import type { SourceLink } from '../../compliance/source-links.js';
-import type { LimitNote } from '../../compliance/supplement-limits.js';
+import type { SafetyNotes } from '../../compliance/safety-notes.js';
 import type { NoEffectText } from '../../compliance/no-effect.js';
 import { EVIDENCE_CEILINGS } from '../../scoring-engine/constants.js';
 import type { ScoredCompoundInput, CompoundSubScore, StackScoreResult } from '../../scoring-engine/index.js';
@@ -68,7 +68,6 @@ export interface NoEffectItem {
   text: NoEffectText;
   /** NULL when any product of it has no stated price. */
   monthlyCost: number | null;
-  limitNote: LimitNote | null;
 }
 
 export interface DoseNotice {
@@ -94,8 +93,6 @@ export interface CompoundContext {
   reviewerName: string;
   sourceShortName: string;
   sources: SourceLink[];
-  /** §4g, or null when the total is within the limit or the compound has none. */
-  limitNote: LimitNote | null;
   /** Signed % of effective dose vs studied range (negative = below). 0 when within/unknown. */
   percentDelta: number;
   /**
@@ -178,6 +175,8 @@ export interface PreviewResponse {
   overlap_flags: Array<{ shared_ingredient: string; product_count: number; approx_monthly_cost: number | null }>;
   /** Different compounds on one pathway (§9). Information only: never in the score or waste. */
   pathway_overlaps: PathwayOverlap[];
+  /** §4i: published warnings and totals above every study. Shown first; null when there are none. */
+  safety_notes: SafetyNotes | null;
   /** §4g: a mineral left out because we do not know what its dose counts. */
   dose_notice: DoseNotice | null;
   spend_efficiency_index: number | null;
@@ -214,8 +213,6 @@ export interface PreviewResponse {
     outcome_mismatch_note: string | null;
     /** §9: a condition of the trials the reader needs, or null for most compounds. */
     study_context_note: string | null;
-    /** §4g: the total is above a published upper limit for supplements. */
-    limit_note: LimitNote | null;
   }>;
 }
 
@@ -269,6 +266,7 @@ export function buildPreview(
     usesShare: boolean;
     pathwayOverlaps: PathwayOverlap[];
     doseNotice: DoseNotice | null;
+    safetyNotes: SafetyNotes | null;
   },
 ): PreviewResponse {
   const sufficient = opts.blockedBy == null;
@@ -293,7 +291,6 @@ export function buildPreview(
           combined_note: c.combinedNote,
           outcome_mismatch_note: c.outcomeMismatchNote,
           study_context_note: studyContextNote(c.input.compoundId),
-          limit_note: c.limitNote,
         }))
     : [];
 
@@ -340,6 +337,7 @@ export function buildPreview(
       approx_monthly_cost: o.approxMonthlyCost,
     })),
     pathway_overlaps: opts.pathwayOverlaps,
+    safety_notes: opts.safetyNotes,
     dose_notice: opts.doseNotice,
     spend_efficiency_index: sufficient ? result.compositeScore : null,
     interpretation_note: sufficient ? scoreInterpretation(scoreConstraints(contexts)) : null,
@@ -369,11 +367,9 @@ interface EvidenceMeta {
   outcome_mismatch_note: string | null;
   /** §9: a condition of the trials the reader needs, or null for most compounds. */
   study_context_note: string | null;
-  /** §4g: the total is above a published upper limit for supplements. */
-  limit_note: LimitNote | null;
 }
 
-/** One §4h entry. `context` and the limit are as much a part of it as the finding. */
+/** One §4h entry. `context` is as much a part of it as the finding. */
 export interface NoEffectEntry extends Omit<EvidenceMeta, 'outcome_mismatch_note' | 'study_context_note'> {
   compound_id: string;
   compound: string;
@@ -396,8 +392,10 @@ export interface ReportResponse {
   not_scored_note: string | null;
   /** True only for an "avoid" interaction BETWEEN two compounds in the stack. */
   safety_flag: boolean | null;
-  /** §11.4, for a "yes" to the medication-or-condition question. Independent of safety_flag. */
+  /** §11.4, for a "yes" to the pregnancy, medication or condition question. Independent of safety_flag. */
   clinician_note: { heading: string; body: string } | null;
+  /** §4i: published warnings and totals above every study. Shown first; null when there are none. */
+  safety_notes: SafetyNotes | null;
   /** Different compounds on one pathway (§9). Information only: never in the score or waste. */
   pathway_overlaps: PathwayOverlap[];
   /** §4g: a mineral left out because we do not know what its dose counts. */
@@ -469,7 +467,6 @@ function meta(c: CompoundContext): EvidenceMeta {
     sources: c.sources,
     outcome_mismatch_note: c.outcomeMismatchNote,
     study_context_note: studyContextNote(c.input.compoundId),
-    limit_note: c.limitNote,
   };
   // CLAIMS §4 hard gate: refuse to emit a claim object missing tier or sources.
   assertClaimCompliant({ evidenceTier: c.input.evidenceTier, sourceIds: c.input.contributingSourceIds }, c.input.canonicalName);
@@ -485,7 +482,6 @@ function noEffectEntry(n: NoEffectItem): NoEffectEntry {
     finding: n.text.finding,
     context: n.text.context,
     reference: n.text.reference,
-    limit_note: n.limitNote,
     monthly_cost: n.monthlyCost == null ? null : round2(n.monthlyCost),
     evidence_tier: tierLetter(ev.evidenceTier),
     tier_rationale: ev.tierRationale,
@@ -529,6 +525,15 @@ function dosesNote(c: CompoundContext): string | null {
   return studiedDosesNote({ lowMg, highMg });
 }
 
+/** Which section §4d puts this row in. Also read when choosing which compounds may carry a product link. */
+export const sectionOf = (c: CompoundContext): FindingSection =>
+  routeFinding({
+    evidenceTier: c.input.evidenceTier,
+    isRedundant: c.extra != null,
+    directionOfEvidence: c.directionOfEvidence,
+    withinStudiedRange: c.sub.withinStudiedRange,
+  });
+
 export function buildReport(
   contexts: CompoundContext[],
   result: StackScoreResult,
@@ -546,6 +551,7 @@ export function buildReport(
     safetyAnswer: SafetyAnswer | null;
     pathwayOverlaps: PathwayOverlap[];
     doseNotice: DoseNotice | null;
+    safetyNotes: SafetyNotes | null;
     noEffect: NoEffectItem[];
   },
 ): ReportResponse {
@@ -565,12 +571,7 @@ export function buildReport(
   for (const c of contexts) {
     // ONE decision, made in one place (CLAIMS_COMPLIANCE §4d). This loop no longer decides
     // anything about placement — it only builds the row for whichever section §4d names.
-    const section = routeFinding({
-      evidenceTier: c.input.evidenceTier,
-      isRedundant: c.extra != null,
-      directionOfEvidence: c.directionOfEvidence,
-      withinStudiedRange: c.sub.withinStudiedRange,
-    });
+    const section = sectionOf(c);
 
     if (section === 'stop') {
       // A redundant copy wastes its whole cost; anything else Stopped wastes the portion its
@@ -611,6 +612,7 @@ export function buildReport(
         : nothingScoredNote({ recognized: opts.recognizedCount, reviewed: opts.reviewedCount }),
     safety_flag: result.safetyFlag,
     pathway_overlaps: opts.pathwayOverlaps,
+    safety_notes: opts.safetyNotes,
     dose_notice: opts.doseNotice,
     // Only for "yes". "Prefer not to say" and "no" are covered by the disclaimer at the top of
     // every report, which already sends anyone with a medication or condition to a physician.

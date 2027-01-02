@@ -9,10 +9,8 @@
 // in the frontend (CLAIMS_COMPLIANCE §6 / BRAND_GUIDELINES §7), rendered adjacent to every link.
 import {
   TIER1_PRODUCTS,
-  TIER2_ITEMS,
   TIER3_BUNDLES,
   type CatalogProduct,
-  type CatalogTier2Item,
 } from './catalog.js';
 
 export type TierLetter = 'A' | 'B' | 'C' | 'D';
@@ -56,9 +54,12 @@ export interface StartBundle {
 export interface StartSection {
   /** Evidence-reviewed compounds in the stack, each with its product options. */
   tier1: StartTier1Group[];
-  /** "Also available" — not evidence-scored, no tier badge. */
-  tier2: CatalogTier2Item[];
-  /** Bundles relevant to the stack (overlap on >=1 contained compound). */
+  /**
+   * Always empty since 2027-01-02. It listed seven products for compounds the person does not take, on
+   * every report. Kept so that a page opened before the change can still read the response.
+   */
+  tier2: [];
+  /** Bundles whose reviewed compounds are all in the stack. */
   tier3: StartBundle[];
 }
 
@@ -68,29 +69,14 @@ export interface StartSection {
  *
  * - Tier 1: one group per recognized compound that has catalog products, in recognition order.
  *   Products are listed as given, no ranking (no price data; founder decision).
- * - Tier 2: a general "also available" list, not stack-dependent, MINUS any item whose category
- *   names a compound this user is holding as unreviewed — see below.
- * - Tier 3: a bundle is included only if the stack contains >=1 compound the bundle contains.
+ * - Tier 3: a bundle is included only if the stack contains EVERY reviewed compound in it. One shared
+ *   compound was enough until 2027-01-02, which offered NMN to people who only take TMG.
  *
- * `unreviewedNames` are the canonical names of compounds in THIS stack that are recognized but
- * have no scoring parameter (CLAIMS_COMPLIANCE §4e). Tier 2 already carries entries for CaAKG,
- * Quercetin and Spermidine, and all three became registry compounds in the 2026-08-05 batch —
- * so without this filter a user entering Quercetin would read "not yet reviewed, not scored"
- * and then be offered a Quercetin purchase link on the same page. §4e forbids exactly that: "An
- * unreviewed compound must not carry a purchase link."
- *
- * Deliberately narrow. It suppresses only the collision — same compound, same report. Whether
- * Tier 2 should link compounds the app has never assessed AT ALL is a real question, it
- * predates this change, and it is logged rather than decided here.
- *
- * Names only. No score, dose, tier or dollar figure crosses this boundary, so the firewall
- * (TECH_DOCS §4) is untouched: affiliate data still cannot reach scoring, and scoring output
- * still cannot reach affiliate selection.
+ * The caller leaves out compounds that must not carry a link: under Stop, too high a dose, or a caution
+ * that applies. That can only remove products. No score, dose or dollar figure crosses this boundary, and
+ * affiliate data still cannot reach scoring (TECH_DOCS §4).
  */
-export function buildStartSection(
-  recognized: RecognizedForStart[],
-  unreviewedNames: readonly string[] = [],
-): StartSection {
+export function buildStartSection(recognized: RecognizedForStart[]): StartSection {
   const byId = new Map<string, RecognizedForStart>();
   for (const r of recognized) if (!byId.has(r.compoundId)) byId.set(r.compoundId, r);
 
@@ -108,7 +94,7 @@ export function buildStartSection(
 
   const recognizedIds = new Set(byId.keys());
   const tier3: StartBundle[] = TIER3_BUNDLES.filter((b) =>
-    b.containsCompoundIds.some((id) => recognizedIds.has(id)),
+    b.containsCompoundIds.every((id) => recognizedIds.has(id)),
   ).map((b) => ({
     brand: b.brand,
     product: b.product,
@@ -117,14 +103,8 @@ export function buildStartSection(
     unreviewed_names: b.containsUnreviewedNames,
   }));
 
-  // "CaAKG" vs "Ca-AKG" must compare equal, so fold case and drop everything that is not a
-  // letter or digit before comparing.
-  const fold = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const blocked = new Set(unreviewedNames.map(fold));
-  const tier2 = blocked.size === 0 ? TIER2_ITEMS : TIER2_ITEMS.filter((i) => !blocked.has(fold(i.category)));
-
-  return { tier1, tier2, tier3 };
+  return { tier1, tier2: [], tier3 };
 }
 
 export { EXCLUDED_HREFS } from './catalog.js';
-export type { CatalogProduct, CatalogTier2Item } from './catalog.js';
+export type { CatalogProduct } from './catalog.js';

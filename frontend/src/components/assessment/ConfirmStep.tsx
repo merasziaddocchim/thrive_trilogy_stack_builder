@@ -9,7 +9,7 @@
 // A CORRECTED NAME IS MATCHED AGAIN. Until 2026-12-31 editing the name changed only the text on
 // screen: the item kept the compound id of the wrong guess, so the report scored exactly what the
 // user had just said they do not take. Items added by hand never got an id at all.
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { matchName } from '@/lib/data';
 import { SampleDataBanner } from '@/components/ui/SampleDataBanner';
 import { StepShell } from './StepShell';
@@ -158,6 +158,7 @@ function ItemRow({
   onRematch: () => void;
   onRemove: () => void;
 }) {
+  const fieldId = useId();
   const [editing, setEditing] = useState(!item.canonicalName);
   // Held locally so a half-entered dose ("250", no unit yet) survives a re-render without
   // being written to state as a dose. Only composeDose() promotes the pair to a real dose.
@@ -211,8 +212,9 @@ function ItemRow({
                   user is asked to fix an entry the screen does not show them. */}
               {item.rawText && <p className="text-xs text-muted">You typed: “{item.rawText}”</p>}
               <div>
-                <label className="text-xs font-600 text-muted">Compound name</label>
+                <label htmlFor={`${fieldId}-name`} className="text-xs font-600 text-muted">Compound name</label>
                 <input
+                  id={`${fieldId}-name`}
                   value={item.canonicalName ?? ''}
                   onChange={(e) =>
                     onChange({
@@ -242,8 +244,9 @@ function ItemRow({
                   the choice is the user's, made visibly, or there is no dose. */}
               <div className="flex gap-2">
                 <div className="flex-1">
-                  <label className="text-xs font-600 text-muted">{DOSE_FIELD_LABEL}</label>
+                  <label htmlFor={`${fieldId}-dose`} className="text-xs font-600 text-muted">{DOSE_FIELD_LABEL}</label>
                   <input
+                    id={`${fieldId}-dose`}
                     inputMode="decimal"
                     value={amountText}
                     onChange={(e) => {
@@ -255,8 +258,9 @@ function ItemRow({
                   />
                 </div>
                 <div className="w-28">
-                  <label className="text-xs font-600 text-muted">Unit</label>
+                  <label htmlFor={`${fieldId}-unit`} className="text-xs font-600 text-muted">Unit</label>
                   <select
+                    id={`${fieldId}-unit`}
                     value={item.dose?.unit ?? unitDraft}
                     onChange={(e) => {
                       setUnitDraft(e.target.value);
@@ -274,8 +278,9 @@ function ItemRow({
                 </div>
               </div>
               <div>
-                <label className="text-xs font-600 text-muted">Format</label>
+                <label htmlFor={`${fieldId}-format`} className="text-xs font-600 text-muted">Format</label>
                 <select
+                  id={`${fieldId}-format`}
                   value={item.deliveryFormat ?? ''}
                   onChange={(e) =>
                     onChange({

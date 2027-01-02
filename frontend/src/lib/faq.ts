@@ -29,7 +29,7 @@ export const HOMEPAGE_FAQ: readonly FaqItem[] = [
   },
   {
     q: 'Do affiliate links affect my score or recommendations?',
-    a: "No. Our scoring engine and affiliate links are built as two separate systems that can't influence each other. A product can't rank better because it pays us more, the same principle regulators apply to any ranking site that takes commissions.",
+    a: "No. Our scoring engine and affiliate links are two separate systems, and a commission can't change your score. Your findings can only remove product links, for example when a dose is too high. A product can't rank better because it pays us more, the same principle regulators apply to any ranking site that takes commissions.",
   },
   {
     q: 'How do you evidence-tier compounds?',

@@ -15,6 +15,7 @@ import { NotYetReviewed } from '@/components/report/NotYetReviewed';
 import { NoEffect } from '@/components/report/NoEffect';
 import { RelatedReading } from '@/components/report/RelatedReading';
 import { SafetyFlag } from '@/components/report/SafetyFlag';
+import { SafetyNotes } from '@/components/report/SafetyNotes';
 import { ClinicianNote } from '@/components/report/ClinicianNote';
 import { EmailCopy } from '@/components/report/EmailCopy';
 import { PathwayOverlaps } from '@/components/report/PathwayOverlap';
@@ -139,6 +140,8 @@ export default function ReportPage() {
           <SafetyFlag />
         </div>
       )}
+
+      <SafetyNotes notes={report.safety_notes} />
 
       {empty && <DoseNotice notice={report.dose_notice} />}
       {empty ? (

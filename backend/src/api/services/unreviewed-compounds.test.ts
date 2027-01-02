@@ -21,9 +21,7 @@ import {
   type StoredIntake,
   type UnreviewedCompound,
 } from './assessment-service.js';
-import { buildStartSection } from '../../affiliate-engine/index.js';
 import { recognizedSummaryWithUnreviewed } from '../../compliance/claim-templates.js';
-import { TIER2_ITEMS } from '../../affiliate-engine/catalog.js';
 
 const NMN: ResolvedEvidence = {
   canonicalName: 'NMN', goalTag: 'healthy_aging', rangeLowMg: 300, rangeHighMg: 500,
@@ -257,29 +255,3 @@ test('§4e: an unreviewed compound gets no Tier 1 affiliate group', async () => 
   assert.ok(!tier1Compounds.includes('Creatine'));
 });
 
-test('§4e: a Tier 2 entry is suppressed when its compound is unreviewed in THIS stack', () => {
-  // Quercetin is both a batch-2 registry compound and an existing Tier 2 catalogue entry.
-  const withQuercetin = buildStartSection([], ['Quercetin']);
-  assert.ok(
-    !withQuercetin.tier2.some((i) => i.category === 'Quercetin'),
-    'a purchase link must not sit beside a compound we say we have not reviewed',
-  );
-  // Ca-AKG proves the fold: catalogue "CaAKG" vs canonical "Ca-AKG".
-  const withCaAkg = buildStartSection([], ['Ca-AKG']);
-  assert.ok(!withCaAkg.tier2.some((i) => i.category === 'CaAKG'));
-});
-
-test('ANTI-VACUITY: those Tier 2 entries DO render when the compound is not in the stack', () => {
-  // Without this, the suppression test would pass against a Tier 2 list that simply never had
-  // a Quercetin entry — and the guard would be measuring nothing.
-  const untouched = buildStartSection([], []);
-  assert.ok(untouched.tier2.some((i) => i.category === 'Quercetin'), 'Quercetin is in the catalogue');
-  assert.ok(untouched.tier2.some((i) => i.category === 'CaAKG'), 'CaAKG is in the catalogue');
-  assert.equal(untouched.tier2.length, TIER2_ITEMS.length, 'nothing suppressed for an empty stack');
-});
-
-test('§4e: suppression is narrow — unrelated Tier 2 entries survive', () => {
-  const s = buildStartSection([], ['Quercetin']);
-  assert.equal(s.tier2.length, TIER2_ITEMS.length - 1, 'exactly one entry removed');
-  assert.ok(s.tier2.some((i) => i.category === 'Spermidine'), 'an unrelated entry must remain');
-});

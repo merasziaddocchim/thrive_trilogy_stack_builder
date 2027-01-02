@@ -76,20 +76,22 @@ test('alone in the stack: no score, a true reason, and no request for a dose', a
 
 test('two products make one entry with their total cost, and a missing price or dose is not a zero', async () => {
   const entry = async (...items: StoredStackItem[]) => (await run(items)).report.no_effect.items;
+  const limits = async (...items: StoredStackItem[]) => (await run(items)).report.safety_notes?.items ?? [];
   const both = await entry(iu(2000, 10), iu(3000, 15));
   assert.equal(both.length, 1);
   assert.equal(both[0].monthly_cost, 25);
-  assert.match(both[0].limit_note!.text, /^Your supplements add up to 5000 IU of vitamin D\. That is above 4000 IU/);
+  assert.match((await limits(iu(2000, 10), iu(3000, 15)))[0].text, /^Your supplements add up to 5000 IU of vitamin D\. That is above 4000 IU/);
   assert.equal((await entry(iu(2000, 10), iu(1000, null)))[0].monthly_cost, null);
-  assert.match((await entry(iu(5000), iu(null)))[0].limit_note!.text, /at least 5000 IU/);
-  assert.equal((await entry(iu(null)))[0].limit_note, null, 'listed even without a dose');
+  assert.match((await limits(iu(5000), iu(null)))[0].text, /at least 5000 IU/);
+  assert.equal((await entry(iu(null))).length, 1, 'listed even without a dose');
+  assert.deepEqual(await limits(iu(null)), []);
 });
 
 test('the US limit: silent at 4000 IU, stated above it, with its source', async () => {
-  const note = async (n: number) => (await run([iu(n)])).report.no_effect.items[0].limit_note;
+  const note = async (n: number) => (await run([iu(n)])).report.safety_notes?.items[0] ?? null;
   assert.equal(await note(4000), null);
   assert.match((await note(4001))!.text, /4001 IU/);
-  assert.match((await note(10000))!.source.url!, /^https:\/\/ods\.od\.nih\.gov\/factsheets\/VitaminD-/);
+  assert.match((await note(10000))!.source!.url!, /^https:\/\/ods\.od\.nih\.gov\/factsheets\/VitaminD-/);
 });
 
 test('IU converts for vitamin D only, and reads back as it was entered', () => {

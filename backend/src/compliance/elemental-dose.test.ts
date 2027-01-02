@@ -38,7 +38,8 @@ test('a confirmed dose is scored like any other', async () => {
   const { report, preview } = await run([mg(320, 'elemental')]);
   assert.equal(report.keep[0].compound, 'Magnesium');
   assert.equal(report.dose_notice, null);
-  assert.equal(preview.dose_comparisons[0].limit_note, null);
+  assert.equal(report.safety_notes, null);
+  assert.equal(preview.safety_notes, null);
 });
 
 test('any other answer, or none, leaves it out and says why on every surface', async () => {
@@ -74,7 +75,7 @@ test('while magnesium has no evidence, nothing about this is visible', async () 
 test('the US limit: silent at 350 mg, stated above it, added up across products', async () => {
   const noteFor = async (...items: StoredStackItem[]) => {
     const { report } = await run(items);
-    return [...report.stop, ...report.adjust, ...report.keep].map((r) => r.limit_note?.text).filter(Boolean);
+    return (report.safety_notes?.items ?? []).map((n) => n.text);
   };
   assert.deepEqual(await noteFor(mg(350, 'elemental')), []);
   const [one] = await noteFor(mg(400, 'elemental'));
@@ -85,7 +86,7 @@ test('the US limit: silent at 350 mg, stated above it, added up across products'
   assert.match(two[0]!, /add up to 400 mg/);
   // One product could not be counted, so the total is only a minimum.
   const partly = await run([mg(400, 'elemental'), mg(500, 'unsure')]);
-  assert.match(partly.report.keep[0].limit_note!.text, /at least 400 mg/);
+  assert.match(partly.report.safety_notes!.items[0].text, /at least 400 mg/);
   assert.equal(partly.report.dose_notice!.heading, 'We left some of your magnesium out of your score');
   assert.equal(limitNote(BERBERINE, 99999, false), null);
 });
@@ -93,8 +94,8 @@ test('the US limit: silent at 350 mg, stated above it, added up across products'
 test('the limit note moves no score and links its source', async () => {
   const { report } = await run([mg(400, 'elemental')]);
   assert.equal(report.composite_score, (await run([mg(340, 'elemental')])).report.composite_score);
-  assert.match(report.keep[0].limit_note!.source.url!, /^https:\/\/ods\.od\.nih\.gov\//);
-  assert.ok(renderReportEmail(report, 'https://x.test').text.includes(report.keep[0].limit_note!.text));
+  assert.match(report.safety_notes!.items[0].source!.url!, /^https:\/\/ods\.od\.nih\.gov\//);
+  assert.ok(renderReportEmail(report, 'https://x.test').text.includes(report.safety_notes!.items[0].text));
 });
 
 test('the answer survives the trip, and an old or unknown value never counts as a yes', () => {

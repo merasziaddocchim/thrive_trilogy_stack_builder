@@ -1,9 +1,9 @@
 'use client';
 // Affiliate "Start" surface, rendered from the firewalled affiliate-engine's start_section
-// (backend selects products; this is a pure renderer). Three visually + textually distinct tiers:
+// (backend selects products; this is a pure renderer). Two visually + textually distinct tiers
+// (a third, products for compounds the person does not take, was removed 2027-01-02):
 //   Tier 1 "Start"                — evidence-reviewed compounds in the stack, with tier badge.
-//   Tier 2 "Also available"       — NOT evidence-scored, no badge, explicitly flagged as such.
-//   Tier 3 "Bundles worth considering" — only when the stack overlaps a bundle's contents.
+//   Tier 3 "Bundles worth considering" — only when the stack holds every reviewed compound in it.
 // EVERY product link is an affiliate link, so EVERY link carries its OWN adjacent disclosure in
 // the same body size/font (CLAIMS_COMPLIANCE §6 four-factor test; BRAND §7). The evidence tier
 // badge reflects the COMPOUND, never the product/brand.
@@ -27,7 +27,7 @@ import { TierBadge } from '@/components/ui/EvidenceTier';
 import { AffiliateDisclosure, ContentLinkDisclosure } from './AffiliateDisclosure';
 
 // One affiliate product line: "Brand — Product" link + its own inline disclosure.
-function ProductLink({ item, suffix }: { item: StartProduct; suffix?: string }) {
+function ProductLink({ item }: { item: StartProduct }) {
   return (
     <li className="text-sm">
       <a
@@ -38,7 +38,6 @@ function ProductLink({ item, suffix }: { item: StartProduct; suffix?: string }) 
       >
         {item.brand} — {item.product}
       </a>
-      {suffix && <span className="text-muted"> · {suffix}</span>}
       <AffiliateDisclosure />
     </li>
   );
@@ -70,9 +69,9 @@ export function StartSection({
   /** Per-compound roundup articles. Start-section-only by compliance rule (CLAIMS §6). */
   roundups?: ArticleGroup[];
 }) {
-  const { tier1, tier2, tier3 } = section;
+  const { tier1, tier3 } = section;
   const nothing =
-    tier1.length === 0 && tier2.length === 0 && tier3.length === 0 && roundups.length === 0;
+    tier1.length === 0 && tier3.length === 0 && roundups.length === 0;
   if (nothing) return null;
 
   return (
@@ -102,24 +101,6 @@ export function StartSection({
               </div>
             ))}
           </div>
-        </section>
-      )}
-
-      {/* TIER 2 — "Also available": deliberately distinct (no left-accent, no badges) and honest
-          that these have NOT been evidence-scored. */}
-      {tier2.length > 0 && (
-        <section className="rounded-lg border border-dashed border-border bg-surface-subtle p-4">
-          <h3 className="text-sm font-700 text-headline">Also available</h3>
-          <p className="mt-1 text-sm text-muted">
-            These have not been evidence-scored and carry no Evidence Tier — they haven’t been
-            through the same review as the compounds above. Listed for convenience, not as a graded
-            recommendation.
-          </p>
-          <ul className="mt-3 space-y-1.5">
-            {tier2.map((i) => (
-              <ProductLink key={i.href} item={i} suffix={i.category} />
-            ))}
-          </ul>
         </section>
       )}
 

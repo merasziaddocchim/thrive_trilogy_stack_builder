@@ -10,6 +10,7 @@ import {
 import {
   buildPreview,
   buildReport,
+  sectionOf,
   type CompoundContext,
   type NoEffectItem,
   type OverlapGroup,
@@ -20,7 +21,7 @@ import {
 } from './report-builder.js';
 import { tierLetter, outcomeMismatchNote, combinedProductsNote, elementalDoseUnknownNote, NO_EFFECT_PREVIEW } from '../../compliance/claim-templates.js';
 import { elementalDose, type DoseBasis } from '../../compliance/elemental-dose.js';
-import { limitNote } from '../../compliance/supplement-limits.js';
+import { CAUTIONS, safetyNotes, type Taken } from '../../compliance/safety-notes.js';
 import { noEffectText } from '../../compliance/no-effect.js';
 import type { SourceLink } from '../../compliance/source-links.js';
 // The affiliate-engine is firewalled from scoring; the orchestrator (this file) is the seam that
@@ -44,7 +45,7 @@ export interface StoredStackItem {
   doseBasis?: DoseBasis | null;
 }
 
-/** The Safety screen's answer. The app never asks which medication or condition. */
+/** The Safety screen's answer. One question covers pregnancy, breastfeeding, medication and conditions. The app never asks which. */
 export const SAFETY_ANSWERS = ['yes', 'no', 'prefer_not_to_say'] as const;
 export type SafetyAnswer = (typeof SAFETY_ANSWERS)[number];
 
@@ -249,13 +250,11 @@ export async function assembleAssessment(
     if (!text) continue;
     const mine = intake.stackItems.filter((s) => s.compoundId === compoundId);
     const prices = mine.map(statedPrice);
-    const doses = mine.map((s) => s.labelDoseMg);
     noEffect.push({
       compoundId,
       evidence: ev,
       text,
       monthlyCost: prices.includes(null) ? null : prices.reduce<number>((sum, p) => sum + (p ?? 0), 0),
-      limitNote: limitNote(compoundId, doses.reduce<number>((sum, d) => sum + (d ?? 0), 0), doses.includes(null)),
     });
   }
   const isNoEffect = new Set(noEffect.map((n) => n.compoundId));
@@ -344,12 +343,29 @@ export async function assembleAssessment(
 
   const scored: ScoredItem[] = inputs.map((item, i) => ({ item, sub: result.subScores[i] }));
 
-  // A published limit covers everything taken together, extras included.
-  const totalMg = (id: string) => sumMg(entries.get(id) ?? []);
   const [unclearId] = unclearDose;
   const doseNotice = unclearId
-    ? elementalDoseUnknownNote({ mineral: elementalDose(unclearId)!.mineral, partly: totalMg(unclearId) > 0 })
+    ? elementalDoseUnknownNote({ mineral: elementalDose(unclearId)!.mineral, partly: entries.has(unclearId) })
     : null;
+
+  // §4i. Everything taken of one compound is added up, reviewed or not, scored or not.
+  const taken = new Map<string, Taken>();
+  for (const item of intake.stackItems) {
+    const id = item.compoundId;
+    const ev = id ? evidence.get(id) : undefined;
+    const name = ev?.canonicalName ?? (id ? unreviewedById.get(id)?.canonicalName : undefined);
+    if (!id || !name) continue;
+    const counted = elementalDose(id) && item.doseBasis !== 'elemental' ? null : item.labelDoseMg;
+    const t = taken.get(id);
+    taken.set(id, {
+      compoundId: id,
+      name,
+      totalMg: Number(((t?.totalMg ?? 0) + (counted ?? 0)).toPrecision(12)),
+      partial: (t?.partial ?? false) || counted == null,
+      topMg: ev?.rangeHighMg == null ? null : Math.max(ev.rangeHighMg, ev.studiedDoses?.highMg ?? 0),
+    });
+  }
+  const { notes, tooHigh } = safetyNotes([...taken.values()]);
 
   const contexts: CompoundContext[] = scored.map((s, i) => {
     const row = rows[i];
@@ -366,8 +382,6 @@ export async function assembleAssessment(
       reviewerName: ev.reviewerName,
       sourceShortName: ev.sourceShortName,
       sources: ev.sources ?? [],
-      // Once per compound, not again on the extras.
-      limitNote: row.isExtra ? null : limitNote(compoundId, totalMg(compoundId), unclearDose.has(compoundId) || unreadDoses.has(compoundId)),
       percentDelta: percentDelta(s.sub.effectiveDoseMg, s.item.rangeLowMg, s.item.rangeHighMg),
       outcomeMismatchNote: mismatchFor(ev),
       directionOfEvidence: ev.directionOfEvidence,
@@ -389,20 +403,24 @@ export async function assembleAssessment(
     // 'review' also covers a stack where all we reviewed is §4h: no dose would unlock a score.
     inputs.length === 0 ? (evidence.size === isNoEffect.size ? 'review' : 'dose') : spendKnown ? null : 'spend';
 
-  // Start section: keyed off the compounds PRESENT IN THE REPORT (the scored contexts), each
-  // with its established evidence tier. The affiliate-engine only selects founder-reviewed
-  // products; it cannot and does not influence any score above.
-  const recognizedForStart: RecognizedForStart[] = contexts.map((c) => ({
-    compoundId: c.input.compoundId,
-    canonicalName: c.input.canonicalName,
-    evidenceTier: tierLetter(c.input.evidenceTier),
-  }));
-  // §4e: unreviewed compounds are passed ONLY so their Tier 2 entries can be suppressed. They
-  // are never added to `recognizedForStart`, so they can never acquire a Tier 1 group.
-  const startSection = buildStartSection(
-    recognizedForStart,
-    notYetReviewed.map((u) => u.canonicalName),
+  // Start section. Products are offered only for compounds in the report, and a finding can only take one
+  // away (CLAIMS §6): none for a compound under Stop, none for one whose dose is already too high, and none
+  // that carries a caution when the person said they are pregnant, on a medication or have a condition.
+  // The engine still receives nothing but the compounds that are left.
+  const offered = new Set(
+    contexts
+      .filter((c) => !c.extra && sectionOf(c) !== 'stop')
+      .map((c) => c.input.compoundId)
+      .filter((id) => !tooHigh.has(id) && !(intake.safetyAnswer === 'yes' && CAUTIONS.has(id))),
   );
+  const recognizedForStart: RecognizedForStart[] = contexts
+    .filter((c) => offered.has(c.input.compoundId))
+    .map((c) => ({
+      compoundId: c.input.compoundId,
+      canonicalName: c.input.canonicalName,
+      evidenceTier: tierLetter(c.input.evidenceTier),
+    }));
+  const startSection = buildStartSection(recognizedForStart);
 
   // Article links: keyed off the same in-report compounds. Selection takes ONLY the compound
   // identity — no score, dose, tier, or dollar figure is passed in, so an article cannot
@@ -411,7 +429,9 @@ export async function assembleAssessment(
     compoundId: c.input.compoundId,
     canonicalName: c.input.canonicalName,
   }));
-  const articleLinks = buildArticleLinks(recognizedForArticles);
+  const allArticles = buildArticleLinks(recognizedForArticles);
+  // Roundups recommend products, so they follow the product links.
+  const articleLinks = { ...allArticles, start_roundups: allArticles.start_roundups.filter((g) => offered.has(g.compound_id)) };
 
   // §4e coverage. `scored` counts DISTINCT compounds behind the SEI, not stack items, so two
   // products of one compound do not inflate it. `total` is every compound the user ENTERED,
@@ -425,7 +445,7 @@ export async function assembleAssessment(
   const coverage = { scored: scoredCompoundIds.size, total: recognized.length + unrecognized };
 
   return {
-    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare, pathwayOverlaps, doseNotice }),
+    preview: buildPreview(recognized, contexts, result, overlaps, { blockedBy, coverage, usesShare, pathwayOverlaps, doseNotice, safetyNotes: notes }),
     report: buildReport(contexts, result, startSection, articleLinks, {
       notYetReviewed,
       coverage,
@@ -436,6 +456,7 @@ export async function assembleAssessment(
       safetyAnswer: intake.safetyAnswer ?? null,
       pathwayOverlaps,
       doseNotice,
+      safetyNotes: notes,
       noEffect,
     }),
   };

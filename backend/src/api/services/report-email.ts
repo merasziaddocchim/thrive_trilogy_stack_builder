@@ -41,7 +41,7 @@ type Finding = ReportResponse['stop'][number] | ReportResponse['adjust'][number]
 function row(f: Finding, sentence: string, cost: string | null): Row {
   return {
     title: f.compound,
-    lines: [sentence, ...[f.study_context_note, f.limit_note?.text].filter((x): x is string => !!x), ...(cost ? [cost] : [])],
+    lines: [sentence, ...(f.study_context_note ? [f.study_context_note] : []), ...(cost ? [cost] : [])],
     // CLAIMS §9: the tier is never shown without its rationale, date and reviewer. On the page
     // these sit behind a tap; an email has nothing to tap, so they are printed.
     // The outcome note comes first: its approved wording says the Evidence Tier is "below".
@@ -59,6 +59,16 @@ function blocks(r: ReportResponse, reportUrl: string): Block[] {
   ];
   if (r.clinician_note) out.push({ kind: 'note', ...r.clinician_note });
   if (r.safety_flag) out.push({ kind: 'note', ...SAFETY_FLAG_COPY });
+  if (r.safety_notes) {
+    out.push(
+      { kind: 'heading', text: r.safety_notes.heading },
+      { kind: 'p', text: r.safety_notes.intro },
+      {
+        kind: 'rows',
+        rows: r.safety_notes.items.map((n) => ({ title: n.compound, lines: [n.text], small: n.source ? [`Source: ${n.source.label}`] : [] })),
+      },
+    );
+  }
 
   out.push({ kind: 'heading', text: 'Spend Efficiency Index' });
   if (r.composite_score === null) {
@@ -99,7 +109,7 @@ function blocks(r: ReportResponse, reportUrl: string): Block[] {
         kind: 'rows',
         rows: r.no_effect.items.map((n) => ({
           title: n.compound,
-          lines: [n.finding, n.context, n.limit_note?.text, monthly(n.monthly_cost, 'month')].filter((x): x is string => !!x),
+          lines: [n.finding, n.context, monthly(n.monthly_cost, 'month')].filter((x): x is string => !!x),
           small: [`Evidence Tier ${n.evidence_tier}. ${n.tier_rationale} Last reviewed ${n.last_reviewed} by ${n.reviewer_name}.`],
         })),
       },

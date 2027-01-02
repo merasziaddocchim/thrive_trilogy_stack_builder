@@ -563,6 +563,52 @@ know the reader's level.
 Doses in IU are converted for vitamin D only, at 40 IU to 1 mcg (NIH). Every
 other compound's IU stays unconverted (§4b).
 
+## 4i. Safety notes (2027-01-02, rule and wording founder-approved the same day)
+
+The live app said nothing about 20 g of berberine a day and never mentioned
+pregnancy. A safety note now comes first on the Preview, the report and the
+emailed copy, above the score.
+
+- **A note is not a finding.** It moves no score, grades nothing and changes no
+  section. It may therefore be shown for a compound we have not reviewed; §4e
+  still holds for everything else about that compound.
+- **Too much:** the total of everything taken of a compound is above a US upper
+  limit, or above both our range and every dose in our studies. Everything of one
+  compound is added up first. The limits for magnesium (§4g) and vitamin D (§4h)
+  moved here from their rows, with the same words.
+- **Published cautions** on pregnancy, breastfeeding, medicines or the liver are
+  shown whenever the compound is in the stack, whatever the dose. Each was read on
+  the page it links to. A new one needs a source and founder approval.
+- **Zinc, selenium and vitamin C:** the three limits come from NIH fact sheets that
+  refuse automated reading. They were first seen in search results only. The founder
+  was asked to check them on the page and approved them (2027-01-02).
+- **No product link** is offered for a compound under Stop, for one with a "too
+  much" note, or, when the person answers yes to the health question, for one with
+  a caution (§6).
+- The health question covers pregnancy and breastfeeding. It stays one question and
+  never asks which one applies.
+
+> **Safety notes for what you take**
+> These are not part of your score. Talk to a physician or pharmacist if any of them applies to you.
+
+> Your daily total is 20000 mg of NMN. That is above the range we compare with and above every amount tested in the studies we reviewed, so we can't say it is safe. Talk to a physician before going on with this amount.
+> Your supplements add up to 100 mg of zinc. That is above 40 mg, the US daily upper limit for zinc from food and supplements together. If your label gives the weight of a whole compound, such as zinc gluconate, the zinc in it is less. Talk to a physician before going on with this amount.
+> Your supplements add up to 800 mcg of selenium. That is above 400 mcg, the US daily upper limit for selenium from food and supplements together. Talk to a physician before going on with this amount.
+> Your supplements add up to 5000 mg of vitamin C. That is above 2000 mg, the US daily upper limit for vitamin C from food and supplements together. Talk to a physician before going on with this amount.
+
+| Compound | Caution | Source |
+|---|---|---|
+| Berberine | People who are pregnant or breastfeeding should not use berberine, and it should not be given to infants. It might also interact with medicines. | NCCIH, In the News: Berberine |
+| Ashwagandha | Ashwagandha should be avoided during pregnancy and should not be used while breastfeeding. It might interact with some medicines, including those for diabetes, high blood pressure and the thyroid, and with sedatives. Liver injury has been reported, although rarely. | NCCIH, Ashwagandha |
+| Curcumin | Turmeric supplements may be unsafe during pregnancy. Liver damage has been reported in some people who used curcumin products made to absorb better. | NCCIH, Turmeric |
+| Green tea extract | Liver injury has been reported in some people who used green tea extracts, although it is uncommon. Green tea may also interact with medicines. | NCCIH, Green Tea |
+| CoQ10 | CoQ10 may interact with warfarin, a blood thinner, and with insulin. It may also not be compatible with some types of cancer treatment. | NCCIH, Coenzyme Q10 |
+| Melatonin | People with epilepsy, and people who take blood thinners, need to be under medical supervision when taking melatonin. Its safety in pregnancy and breastfeeding has not been studied enough. | NCCIH, Melatonin |
+| Vitamin K2 | In one study, low doses of vitamin K2 weakened the effect of a blood thinner of the same type as warfarin. Its authors say people who take these medicines should avoid vitamin K2 supplements. | Theuwissen 2013, doi:10.1111/jth.12203 |
+
+**The health question:**
+> Are you pregnant or breastfeeding, do you take a medication, or do you have a condition that could affect supplement safety? We don't ask which one — this only helps us flag when a clinician conversation may be worth having.
+
 ## 5. DSHEA / FDA structure-function boundary
 
 Source: 21 U.S.C. § 343(r)(6); 21 CFR 101.93(f)–(g); FDA Small Entity Compliance Guide on Structure/Function Claims.
@@ -611,7 +657,7 @@ The root site (thrivetrilogy.com) already has: About, Affiliate Disclosure, Cont
 3. **Analytics — Vercel Web Analytics is active; Google Analytics is not implemented** (corrected 2026-08-05, superseding the 2026-07-19 entry). Vercel Web Analytics was installed in PR #32 on 2026-08-04 and runs on every page of the app. It is the only analytics tool implemented anywhere. Per its vendor documentation it sets no cookies and writes nothing to the visitor's device; visitors are identified by a hash generated server-side from the incoming request, valid for a single day and then reset, so a visitor cannot be recognized across days or across sites. Recorded data points are anonymous, are not tied to an individual or to an IP address, and the service does not collect information that would allow a browsing session to be reconstructed across applications or websites. Data is used for aggregated statistics only. Because no personal information is sold, and none is disclosed for cross-context behavioral advertising, no CCPA or CPRA opt-out is required for this tool and a Global Privacy Control signal has nothing to act on. That conclusion rests on this tool's design as documented by its vendor, and holds for this tool only. **Rules that bind when ANY analytics, advertising, or visitor-tracking technology is added or changed — not only Google Analytics:** (a) the Privacy Policy, Cookie Policy, and Do Not Sell page must be updated *before* the technology becomes active; (b) if the technology sets a cookie, writes any persistent identifier to the visitor's device, or discloses personal information for cross-context behavioral advertising, then a *functional* opt-out that actually stops the data flow, plus a GPC-honoring decision, must ship in the same change; (c) the CCPA/CPRA posture must be re-decided at that point under the §11 conservative default. The 2026-07-19 version of this rule named Google Analytics specifically, and a different vendor was added without triggering it — the rule is vendor-agnostic from this correction forward. **Still open for Google Analytics specifically, if it is ever added:** its advertising-features configuration (Google Signals / ads personalization on or off), which determines whether it counts as "sharing".
 4. **Email (rewritten 2027-01-01, when report email was built).** The report opens without an email address. Where sending is set up, the report page offers an optional copy. Facts the legal pages must state:
    - **The address is used for that one send and then dropped.** It is not written to the session, any table, or any log. The report stays anonymous.
-   - **MailerSend delivers it** and therefore receives the address and the report's findings, including the medication-or-condition note when there is one. Open, click and content tracking are switched off on every email, in code.
+   - **MailerSend delivers it** and therefore receives the address and the report's findings, including the safety notes and the pregnancy, medication or condition note when there are any. Open, click and content tracking are switched off on every email, in code.
    - **The updates list is a separate, unticked box.** Ticking it sends the address, and nothing else, to **MailerLite**. Nothing about the stack or the answers may ever be sent there.
    - **No product, bundle or article links in the email.** It is a message the person asked for. Commission links would make it an advertisement, with the postal-address and opt-out rules of CAN-SPAM attached.
    - **Misuse limits** count by IP address in memory only: every request per minute, and report emails per day. They are cleared within a day and never saved or linked to a report.
@@ -632,6 +678,8 @@ Source: 16 CFR Part 255 (Guides Concerning Endorsements and Testimonials); FTC's
 **The precedent that matters most:** FTC describes a hypothetical headphone-ranking website. If the operator accepts payment in exchange for higher rankings, the rankings are deceptive **regardless of any objectivity disclaimer** — disclosing "we receive payments" does not cure it, because the payment determines the rank itself. If the operator does *not* take payment for rank, but does earn affiliate commissions on referrals, the site must **clearly and conspicuously disclose that it receives such payments.**
 
 **Direct implication for this product:** the diagnosis score and the "start" (affiliate) recommendations must be computed by genuinely independent logic — affiliate relationships must never influence `evidence_tier`, `recommended_range`, or the composite score. This has to be true, checkable, and stated, not just asserted. Suggested public claim: *"Your Stack Score is calculated independently of any affiliate relationship. Products we link to may earn us a commission; this never affects your score or evidence ratings."*
+
+**What may be offered (founder-approved 2027-01-02).** Products are shown only for reviewed compounds in the person's own stack, and a bundle only when the stack holds every reviewed compound in it. Findings can take a product away (§4i) and never add or rank one. The former "Also available" list, seven products unrelated to the stack, is gone.
 
 **FTC's four-factor "clear and conspicuous" test** — every disclosure on the platform should pass all four:
 1. **Proximity** — physically close to the claim/link it qualifies
@@ -787,9 +835,9 @@ Tier rationale, metabolic health:
 **A monthly spend range stood in for missing prices** (method: `TECH_DOCS.md` §2 Step 0):
 > "Where an item has no price of its own, this score and waste estimate give it an even share of the monthly spend range you chose."
 
-**The user said they take a medication or have a condition** (§11 item 4; rendered at the top of the report whenever the answer is "yes", whatever the stack holds):
+**The user answered yes to the pregnancy, medication or condition question** (pregnancy added and founder-approved 2027-01-02; §11 item 4; rendered at the top of the report whenever the answer is "yes", whatever the stack holds):
 > **Talk to a physician before changing your stack**
-> "You told us you take a medication or have a condition that could affect supplement safety. This report does not check your stack against medications or conditions, so go over it with a physician before you start, stop, or change anything."
+> "You told us you are pregnant or breastfeeding, take a medication, or have a condition that could affect supplement safety. This report does not fully check your stack against any of these, so go over it with a physician before you start, stop, or change anything."
 
 The last one is not a finding. It must not be styled as one, and it is separate from the interaction flag above, which reports two compounds in the stack.
 
@@ -837,6 +885,7 @@ When a new compound, claim, or user-facing sentence doesn't cleanly map to §4/�
 | 2027-01-01 | **§4a: trials must have measured the same outcome before they can restore a tier.** Settles the refinement left open on 2026-07-29 | Founder approval, 2027-01-01 (creatine review). No existing tier changes |
 | 2027-01-01 | §5b items 1 and 2 corrected, 4a and 4b added: deletion happens at the next sweep, hosting companies are third parties, and the operator and the companies are named. Legal page wording **approved by the founder the same day**. Not reviewed by a lawyer | Legal page review, 2027-01-01 |
 | 2027-01-01 | **Added §4h: nutrients with no added benefit found.** Takes vitamin D3 out of §4d's Stop rule. Rule and wording **approved by the founder the same day** | Vitamin D3 preparation, 2027-01-01. Massé 2026, Zhang 2019 (corrected 2020), Manson 2019 |
+| 2027-01-02 | New §4i: safety notes for high doses, pregnancy, medicines and the liver. §6: products only for compounds in the stack, and none under Stop, too high, or with a caution that applies. §5b: the lifestyle and "what matters most" questions are gone. Wording founder-approved | Audit of the live app, step 2 |
 | 2027-01-02 | §4d: products of one compound are added up before anything is called a duplicate. §4b: an uncertain match needs a yes. §4: short tier definitions for the methodology page. Wording founder-approved | Audit of the live app, step 1 |
 | 2027-01-02 | §4b, §4d, §4f, §9: the range is called ours, a dose that a reviewed study used is not waste, and every dose is per day. Wording **approved by the founder the same day** | Found on the live app: NR 2000 mg was "above the range used in human research" beside a cited trial at 2000 mg |
 | 2027-01-01 | §4d: the Adjust and Keep descriptions now speak only of the dose. They said "The right compound … Worth keeping" and "supported by evidence" above compounds recorded as mixed | Founder approval, 2027-01-01. Live for NR and resveratrol before this |
